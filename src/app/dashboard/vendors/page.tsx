@@ -1,0 +1,207 @@
+'use client';
+
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { vendorProfilesApi } from '@/lib/api-client';
+import { Search, Star, MapPin, Phone } from 'lucide-react';
+import Link from 'next/link';
+
+const CATEGORIES = [
+  { value: 'VENUE', label: 'Local' },
+  { value: 'CATERING', label: 'Buffet' },
+  { value: 'PHOTOGRAPHY', label: 'Fotografia' },
+  { value: 'VIDEOGRAPHY', label: 'Filmagem' },
+  { value: 'MUSIC_DJ', label: 'DJ' },
+  { value: 'MUSIC_BAND', label: 'Banda' },
+  { value: 'FLORIST', label: 'Florista' },
+  { value: 'DECORATION', label: 'Decoração' },
+  { value: 'CAKE', label: 'Bolo' },
+  { value: 'DRESS', label: 'Vestido' },
+  { value: 'SUIT', label: 'Traje' },
+  { value: 'MAKEUP', label: 'Maquiagem' },
+  { value: 'HAIR', label: 'Cabelo' },
+  { value: 'INVITATIONS', label: 'Convites' },
+  { value: 'FAVORS', label: 'Lembrancinhas' },
+  { value: 'TRANSPORT', label: 'Transporte' },
+  { value: 'ACCOMMODATION', label: 'Hospedagem' },
+  { value: 'OTHER', label: 'Outros' },
+];
+
+export default function VendorsMarketplacePage() {
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [city, setCity] = useState('');
+
+  const { data: vendors = [], isLoading } = useQuery({
+    queryKey: ['vendors', selectedCategory, searchTerm, city],
+    queryFn: async () => {
+      const params: any = {};
+      if (selectedCategory) params.category = selectedCategory;
+      if (searchTerm) params.query = searchTerm;
+      if (city) params.city = city;
+      
+      const { data } = await vendorProfilesApi.search(params);
+      return data;
+    },
+  });
+
+  return (
+    <div className="max-w-full overflow-hidden">
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <h1 className="text-3xl font-bold font-serif mb-2 break-words">Marketplace de Fornecedores</h1>
+          <p className="text-gray-600">Encontre e contrate fornecedores para seu casamento</p>
+        </div>
+
+        {/* Category Pills - Scrollable */}
+        <div className="w-full">
+          <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+            <Button
+              variant={!selectedCategory ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSelectedCategory('')}
+              className="shrink-0"
+            >
+              Todos
+            </Button>
+            {CATEGORIES.map((cat) => (
+              <Button
+                key={cat.value}
+                variant={selectedCategory === cat.value ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSelectedCategory(cat.value)}
+                className="shrink-0 whitespace-nowrap"
+              >
+                {cat.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Search Filters */}
+        <Card className="w-full">
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="relative w-full">
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Input
+                  placeholder="Buscar por nome..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 w-full"
+                />
+              </div>
+              <Input
+                placeholder="Cidade..."
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full"
+              />
+              <div className="flex items-center text-sm text-gray-600">
+                {vendors.length} {vendors.length === 1 ? 'fornecedor encontrado' : 'fornecedores encontrados'}
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Results */}
+        {isLoading ? (
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+            <p className="text-gray-500 mt-4">Carregando fornecedores...</p>
+          </div>
+        ) : vendors.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center text-gray-500">
+              <p className="font-semibold mb-2">Nenhum fornecedor encontrado</p>
+              <p className="text-sm">Tente ajustar os filtros de busca</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {vendors.map((vendor: any) => (
+              <Card key={vendor.id} className="hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col h-full">
+                <CardHeader className="flex-shrink-0">
+                  <div className="flex items-start justify-between gap-3 mb-2">
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-lg break-words line-clamp-2">
+                        {vendor.businessName}
+                      </CardTitle>
+                      <Badge variant="outline" className="mt-1">
+                        {CATEGORIES.find(c => c.value === vendor.category)?.label}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                      <span className="font-semibold text-sm">{vendor.rating.toFixed(1)}</span>
+                      <span className="text-xs text-gray-500">({vendor.reviewCount})</span>
+                    </div>
+                  </div>
+                  {vendor.priceRange && (
+                    <p className="text-sm font-semibold text-primary break-words">
+                      {vendor.priceRange}
+                    </p>
+                  )}
+                </CardHeader>
+                
+                <CardContent className="flex-1 flex flex-col">
+                  <p className="text-sm text-gray-600 mb-4 line-clamp-3 break-words">
+                    {vendor.description || 'Fornecedor profissional para seu casamento'}
+                  </p>
+                  
+                  <div className="space-y-2 text-sm mb-4">
+                    {vendor.city && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <MapPin className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{vendor.city}</span>
+                      </div>
+                    )}
+                    {vendor.phone && (
+                      <div className="flex items-center gap-2 text-gray-600">
+                        <Phone className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{vendor.phone}</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 mt-auto">
+                    <Link href={`/dashboard/vendors/${vendor.id}`} className="w-full">
+                      <Button variant="outline" className="w-full" size="sm">
+                        Ver Perfil
+                      </Button>
+                    </Link>
+                    <Link href={`/dashboard/vendors/${vendor.id}`} className="w-full">
+                      <Button size="sm" className="w-full">
+                        Contratar
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Become a Vendor CTA */}
+        <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+          <CardContent className="py-8 text-center">
+            <h3 className="font-serif text-2xl font-bold mb-2">É um fornecedor?</h3>
+            <p className="text-gray-600 mb-4 max-w-2xl mx-auto">
+              Cadastre-se e seja encontrado por casais que buscam seus serviços
+            </p>
+            <Link href="/auth/register-vendor">
+              <Button size="lg">
+                Cadastrar como Fornecedor
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
