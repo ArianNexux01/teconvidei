@@ -1,58 +1,41 @@
 'use client';
 
-import { Card, CardContent, CardDescription } from '@/components/ui/card';
-import { Check } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Check, ZoomIn } from 'lucide-react';
+import { api } from '@/lib/api';
+import { TemplatePreviewDialog } from '@/components/template-preview';
 
-interface Template {
-  id: string;
+interface TemplateInfo {
   name: string;
-  description: string;
-  preview: string;
+  displayName: string;
+  description: string | null;
+  category: string | null;
   colors: string[];
   tags: string[];
 }
 
-const templates: Template[] = [
-  {
-    id: 'floral-elegante',
-    name: 'Floral Elegante',
-    description: 'Design sofisticado com flores, borboletas e tipografia elegante',
-    preview: '🦋🌸',
-    colors: ['#f5f1e8', '#c4b5a0', '#8b7355'],
-    tags: ['Romântico', 'Clássico', 'Flores'],
-  },
-  {
-    id: 'rustico',
-    name: 'Rústico',
-    description: 'Estilo campo com texturas de madeira e tons terrosos',
-    preview: '🌿🪵',
-    colors: ['#f4ebe0', '#8b6f47', '#5a4a3a'],
-    tags: ['Rústico', 'Natural', 'Campo'],
-  },
-  {
-    id: 'classico',
-    name: 'Clássico Sofisticado',
-    description: 'Preto e dourado com ornamentos clássicos e monograma',
-    preview: '✨💛',
-    colors: ['#1a1a1a', '#d4af37', '#b8945f'],
-    tags: ['Luxo', 'Elegante', 'Formal'],
-  },
-  {
-    id: 'moderno',
-    name: 'Moderno',
-    description: 'Design assimétrico com cores vibrantes e layout contemporâneo',
-    preview: '🎨🌊',
-    colors: ['#00b894', '#00cec9', '#2d3436'],
-    tags: ['Moderno', 'Colorido', 'Jovem'],
-  },
-  {
-    id: 'botanico',
-    name: 'Botânico',
-    description: 'Verde natureza com folhas e elementos orgânicos',
-    preview: '🌱🍃',
-    colors: ['#e8f5e9', '#66bb6a', '#2e7d32'],
-    tags: ['Natural', 'Verde', 'Orgânico'],
-  },
+const CATEGORY_LABEL: Record<string, string> = {
+  romantic: 'Romântico',
+  rustic: 'Rústico',
+  classic: 'Clássico',
+  modern: 'Moderno',
+  botanical: 'Botânico',
+  minimalist: 'Minimalista',
+  vintage: 'Vintage',
+  boho: 'Boho',
+  tropical: 'Tropical',
+  african: 'Africano',
+  elegant: 'Elegante',
+};
+
+// Usado se a API não responder: os modelos de origem, só com o essencial
+const FALLBACK: TemplateInfo[] = [
+  { name: 'floral-elegante', displayName: 'Floral Elegante', description: null, category: 'romantic', colors: ['#f5f1e8', '#c4b5a0', '#8b7355'], tags: [] },
+  { name: 'rustico', displayName: 'Rústico', description: null, category: 'rustic', colors: ['#f4ebe0', '#8b6f47', '#5a4a3a'], tags: [] },
+  { name: 'classico', displayName: 'Clássico Sofisticado', description: null, category: 'classic', colors: ['#1a1a1a', '#d4af37', '#b8945f'], tags: [] },
+  { name: 'moderno', displayName: 'Moderno', description: null, category: 'modern', colors: ['#00b894', '#00cec9', '#2d3436'], tags: [] },
+  { name: 'botanico', displayName: 'Botânico', description: null, category: 'botanical', colors: ['#e8f5e9', '#66bb6a', '#2e7d32'], tags: [] },
 ];
 
 interface InvitationTemplateSelectorProps {
@@ -60,110 +43,132 @@ interface InvitationTemplateSelectorProps {
   onTemplateSelect: (templateId: string) => void;
 }
 
+/** Pré-visualização A4 do modelo, com as cores dele se a imagem não existir. */
+function Thumbnail({ template }: { template: TemplateInfo }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) {
+    return (
+      <div className="flex h-full w-full flex-col" aria-hidden>
+        {template.colors.map((color) => (
+          <div key={color} className="flex-1" style={{ backgroundColor: color }} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/templates/${template.name}.png`}
+      alt={`Pré-visualização do modelo ${template.displayName}`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className="h-full w-full object-cover object-top"
+    />
+  );
+}
+
 export function InvitationTemplateSelectorV2({
   selectedTemplate = 'floral-elegante',
   onTemplateSelect,
 }: InvitationTemplateSelectorProps) {
+  const [category, setCategory] = useState<string>('all');
+  const [previewing, setPreviewing] = useState<TemplateInfo | null>(null);
+
+  const { data, isLoading } = useQuery<TemplateInfo[]>({
+    queryKey: ['invitation-templates'],
+    queryFn: async () => (await api.get('/admin/templates/active')).data,
+    staleTime: 5 * 60 * 1000,
+    retry: 1,
+  });
+
+  const templates = data && data.length > 0 ? data : FALLBACK;
+
+  const categories = useMemo(() => {
+    const present = new Set(templates.map((t) => t.category).filter(Boolean) as string[]);
+    return ['all', ...Array.from(present)];
+  }, [templates]);
+
+  const visible = category === 'all' ? templates : templates.filter((t) => t.category === category);
+
   return (
     <div className="w-full">
       <div className="mb-4">
-        <h3 className="text-lg font-semibold mb-2">Escolha o Modelo do Convite</h3>
+        <h3 className="mb-1 text-lg font-semibold">Escolha o modelo do convite</h3>
         <p className="text-sm text-gray-600">
-          Selecione o design que melhor representa o estilo do seu casamento
+          {templates.length} modelos. Selecione o que melhor representa o estilo do seu evento.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {templates.map((template) => {
-          const isSelected = selectedTemplate === template.id;
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por estilo">
+        {categories.map((value) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={category === value}
+            onClick={() => setCategory(value)}
+            className={`rounded-full border px-3 py-1.5 text-sm ${
+              category === value ? 'border-brand bg-sand font-medium text-brand' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+            }`}
+          >
+            {value === 'all' ? 'Todos' : CATEGORY_LABEL[value] ?? value}
+          </button>
+        ))}
+      </div>
 
-          return (
-            <Card
-              key={template.id}
-              className={`cursor-pointer transition-all duration-200 hover:shadow-lg ${
-                isSelected
-                  ? 'ring-2 ring-pink-500 shadow-lg'
-                  : 'hover:border-pink-300'
-              }`}
-              onClick={() => onTemplateSelect(template.id)}
-            >
-              <CardContent className="p-4">
-                {/* Preview / Ícone */}
-                <div className="relative mb-3">
-                  <div
-                    className={`w-full h-32 rounded-lg flex items-center justify-center text-6xl ${
-                      isSelected ? 'bg-pink-50' : 'bg-gray-50'
-                    }`}
-                  >
-                    {template.preview}
-                  </div>
-                  
-                  {/* Badge de selecionado */}
+      {isLoading ? (
+        <p className="text-sm text-gray-500">A carregar modelos...</p>
+      ) : (
+        <div role="radiogroup" aria-label="Modelo do convite" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {visible.map((template) => {
+            const isSelected = selectedTemplate === template.name;
+
+            return (
+              <div key={template.name} className="relative">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                onClick={() => onTemplateSelect(template.name)}
+                className={`group block w-full overflow-hidden rounded-lg border bg-white text-left transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
+                  isSelected ? 'border-brand ring-2 ring-brand' : 'border-gray-200 hover:shadow-md'
+                }`}
+              >
+                <div className="relative aspect-[210/297] bg-gray-100">
+                  <Thumbnail template={template} />
                   {isSelected && (
-                    <div className="absolute top-2 right-2 w-8 h-8 bg-pink-500 rounded-full flex items-center justify-center shadow-lg">
-                      <Check className="w-5 h-5 text-white" />
-                    </div>
+                    <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white shadow">
+                      <Check className="h-4 w-4" aria-hidden />
+                    </span>
                   )}
                 </div>
-
-                {/* Nome do template */}
-                <h4 className="font-semibold text-lg mb-1">{template.name}</h4>
-
-                {/* Descrição */}
-                <CardDescription className="text-sm mb-3">
-                  {template.description}
-                </CardDescription>
-
-                {/* Paleta de cores */}
-                <div className="flex gap-2 mb-3">
-                  {template.colors.map((color, index) => (
-                    <div
-                      key={index}
-                      className="w-6 h-6 rounded-full border border-gray-200 shadow-sm"
-                      style={{ backgroundColor: color }}
-                      title={color}
-                    />
-                  ))}
+                <div className="p-3">
+                  <p className="font-medium text-gray-900">{template.displayName}</p>
+                  {template.category && (
+                    <p className="mt-0.5 text-xs text-gray-500">{CATEGORY_LABEL[template.category] ?? template.category}</p>
+                  )}
                 </div>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-1">
-                  {template.tags.map((tag, index) => (
-                    <span
-                      key={index}
-                      className={`text-xs px-2 py-1 rounded-full ${
-                        isSelected
-                          ? 'bg-pink-100 text-pink-700'
-                          : 'bg-gray-100 text-gray-600'
-                      }`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
-
-      {/* Legenda */}
-      <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-        <div className="flex items-start gap-2">
-          <div className="text-2xl">💡</div>
-          <div className="flex-1">
-            <p className="text-sm text-blue-900 font-medium mb-1">
-              Dica: Designs Profissionais Estilo Canva
-            </p>
-            <p className="text-xs text-blue-700">
-              Todos os templates foram cuidadosamente desenhados com tipografia elegante, 
-              ornamentos decorativos e layouts profissionais. Você pode alternar entre os 
-              modelos a qualquer momento!
-            </p>
-          </div>
+              </button>
+              {/* Fora do botão do modelo: um botão dentro de outro não é válido */}
+              <button
+                type="button"
+                onClick={() => setPreviewing(template)}
+                aria-label={`Ampliar a pré-visualização de ${template.displayName}`}
+                className="absolute left-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-800 shadow hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <ZoomIn className="h-5 w-5" aria-hidden />
+              </button>
+              </div>
+            );
+          })}
         </div>
-      </div>
+      )}
+
+      {previewing && (
+        <TemplatePreviewDialog title={previewing.displayName} name={previewing.name} onClose={() => setPreviewing(null)} />
+      )}
     </div>
   );
 }
-

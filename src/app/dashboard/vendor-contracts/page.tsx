@@ -134,7 +134,7 @@ export default function VendorContractsPage() {
         <div className="grid gap-6">
           {contracts.map((contract: any) => (
             <Card key={contract.id} className="overflow-hidden">
-              <CardHeader className="bg-gradient-to-r from-primary/5 to-primary/10">
+              <CardHeader className="bg-primary/5">
                 <div className="flex items-start justify-between">
                   <div>
                     <CardTitle className="text-xl">

@@ -213,7 +213,7 @@ export default function DashboardPage() {
       </div>
 
       {wedding && (
-        <Card className="bg-gradient-to-r from-pink-50 to-blue-50">
+        <Card className="bg-sand">
           <CardContent className="pt-6">
             <div className="flex items-start gap-4">
               <div className="bg-white p-3 rounded-lg">

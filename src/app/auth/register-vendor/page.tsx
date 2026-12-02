@@ -116,7 +116,7 @@ export default function RegisterVendorPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-pink-50 to-white p-4">
+    <div className="min-h-screen flex items-center justify-center bg-paper p-4">
       <div className="w-full max-w-2xl">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 font-serif text-3xl font-bold text-primary">

@@ -87,7 +87,7 @@ export default function ScanQRCodePage() {
       </div>
 
       {/* Instructions Card */}
-      <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+      <Card className="bg-primary/5 border-primary/20">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Camera className="h-5 w-5" />

@@ -28,6 +28,7 @@ import {
   Table2
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { PlanUsage } from '@/components/plan-usage';
 
 const rsvpStatuses: Record<string, { label: string; color: string; icon: any }> = {
   PENDING: { label: 'Pendente', color: 'bg-yellow-100 text-yellow-800', icon: Clock },
@@ -225,6 +226,8 @@ export default function GuestsPage() {
           {showAddForm ? 'Cancelar' : 'Adicionar Convidado'}
         </Button>
       </div>
+
+      <PlanUsage />
 
       {/* Statistics */}
       {stats && (

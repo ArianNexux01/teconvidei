@@ -1,434 +1,584 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Camera, CheckCircle2, XCircle, Heart, Home } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
 import Link from 'next/link';
 import LogoImage from 'next/image';
+import { Camera, CheckCircle2, Hash, KeyRound, ListChecks, LogOut, Search, XCircle } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  clearDoorSession,
+  doorApi,
+  doorErrorMessage,
+  loadDoorSession,
+  type DoorGuest,
+  type DoorGuestList,
+  type DoorInvite,
+  type DoorSession,
+} from '@/lib/door-session';
 import './scanner-styles.css';
 
-export default function PublicScanInvitePage() {
-  const router = useRouter();
-  const [scanning, setScanning] = useState(false);
-  const [scanner, setScanner] = useState<Html5QrcodeScanner | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [initializing, setInitializing] = useState(false);
+const RSVP_TEXT: Record<string, string> = {
+  ACCEPTED: 'Confirmou',
+  DECLINED: 'Recusou',
+  MAYBE: 'Talvez',
+  PENDING: 'Sem resposta',
+};
+
+const formatDateTime = (value: string) =>
+  new Date(value).toLocaleString('pt-PT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+/** O QR Code traz o link do convite ou só o token: o token é o último segmento. */
+function tokenFromScan(text: string): string {
+  try {
+    const parts = new URL(text).pathname.split('/').filter(Boolean);
+    return parts[parts.length - 1] || text;
+  } catch {
+    return text.trim();
+  }
+}
+
+export default function DoorPage() {
+  const [session, setSession] = useState<DoorSession | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Cleanup ao desmontar o componente
-    return () => {
-      if (scanner) {
-        scanner.clear().catch(console.error);
-      }
-    };
-  }, [scanner]);
+    setSession(loadDoorSession());
+    setReady(true);
+  }, []);
 
-  const startScanning = async () => {
-    try {
-      setError(null);
-      setInitializing(true);
-      setScanning(true);
-
-      console.log('🎥 Iniciando scanner de QR Code...');
-
-      // Verificar se o navegador suporta getUserMedia
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('Seu navegador não suporta acesso à câmera. Tente usar Chrome, Firefox ou Safari.');
-      }
-
-      // Solicitar permissão de câmera explicitamente
-      console.log('🔐 Solicitando permissão de câmera...');
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        console.log('✅ Permissão de câmera concedida!');
-        // Parar o stream temporário (html5-qrcode vai criar o seu próprio)
-        stream.getTracks().forEach(track => track.stop());
-      } catch (permError) {
-        console.error('❌ Erro ao solicitar permissão:', permError);
-        throw new Error('Permissão de câmera negada. Por favor, permita o acesso à câmera nas configurações do navegador.');
-      }
-
-      console.log('📹 Inicializando visualização da câmera...');
-
-      const html5QrcodeScanner = new Html5QrcodeScanner(
-        'qr-reader',
-        {
-          fps: 30, // Aumentar para 30 FPS para melhor detecção
-          qrbox: 250, // Simplificar (aceita número ou objeto)
-          aspectRatio: 1.777778, // 16:9 para melhor área de scan
-          showTorchButtonIfSupported: true,
-          // Configurações otimizadas para detecção
-          videoConstraints: {
-            facingMode: 'environment', // Câmera traseira em mobile
-            width: { min: 640, ideal: 1920, max: 1920 },
-            height: { min: 480, ideal: 1080, max: 1080 }
-          },
-          rememberLastUsedCamera: true,
-          showZoomSliderIfSupported: true,
-          defaultZoomValueIfSupported: 2,
-          // Configurações de decodificação
-          formatsToSupport: undefined, // Todos os formatos
-          experimentalFeatures: {
-            useBarCodeDetectorIfSupported: true // Usar API nativa se disponível
-          }
-        },
-        /* verbose= */ true, // Ativar logs para debug
-      );
-
-      html5QrcodeScanner.render(
-        (decodedText, decodedResult) => {
-          console.log('🎉🎉🎉 QR Code detectado com SUCESSO!');
-          console.log('📝 Texto decodificado:', decodedText);
-          console.log('📊 Resultado:', decodedResult);
-          
-          // Vibrar se disponível (feedback tátil)
-          if (navigator.vibrate) {
-            navigator.vibrate(200);
-          }
-          
-          // Sucesso ao ler QR Code
-          toast.success('QR Code lido com sucesso!', {
-            description: 'Redirecionando para validação...',
-            duration: 2000,
-          });
-          
-          html5QrcodeScanner.clear().catch(console.error);
-          setScanning(false);
-          setInitializing(false);
-
-          // Extrair token da URL
-          try {
-            const url = new URL(decodedText);
-            const pathParts = url.pathname.split('/');
-            const token = pathParts[pathParts.length - 1];
-
-            console.log('🔑 Token extraído da URL:', token);
-            // Redirecionar para página de validação
-            setTimeout(() => router.push(`/validate-invite/${token}`), 500);
-          } catch (error) {
-            console.log('🔑 Não é URL, usando texto direto como token:', decodedText);
-            // Se não for uma URL válida, assumir que é o token direto
-            setTimeout(() => router.push(`/validate-invite/${decodedText}`), 500);
-          }
-        },
-        (errorMessage) => {
-          // Apenas logar erros que não sejam de "nenhum código encontrado"
-          if (!errorMessage.includes('No MultiFormat Readers') && 
-              !errorMessage.includes('NotFoundException')) {
-            console.log('⚠️ Erro de scan:', errorMessage);
-          }
-        },
-      );
-
-      // Aguardar um pouco para o vídeo inicializar
-      setTimeout(() => {
-        setInitializing(false);
-        console.log('✅ Scanner inicializado com sucesso! Preview da câmera deve estar visível.');
-      }, 2000);
-
-      setScanner(html5QrcodeScanner);
-    } catch (err: any) {
-      console.error('❌ Erro ao iniciar scanner:', err);
-      setError(err.message || 'Erro ao acessar a câmera');
-      setScanning(false);
-      setInitializing(false);
-      toast.error(err.message || 'Erro ao acessar a câmera');
-    }
-  };
-
-  const stopScanning = () => {
-    if (scanner) {
-      scanner.clear().then(() => {
-        setScanning(false);
-        setScanner(null);
-        toast.info('Scanner pausado');
-      });
-    }
-  };
+  const leave = useCallback(() => {
+    clearDoorSession();
+    setSession(null);
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
-      {/* Header/Nav */}
-      <header className="border-b bg-white/80 backdrop-blur-sm sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2">
-              <LogoImage
-                src="/images/logo.svg"
-                alt="Te Convidei"
-                width={200}
-                height={40}
-                priority
-              />
-            </Link>
-            <div className="flex items-center gap-4">
-              <Link href="/" className="text-gray-600 hover:text-primary transition-colors">
-                <Home className="h-5 w-5" />
-              </Link>
-              <Link href="/auth/login">
-                <Button variant="outline" size="sm">
-                  Entrar
-                </Button>
-              </Link>
-            </div>
-          </div>
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+          <Link href="/" aria-label="Te Convidei, página inicial">
+            <LogoImage src="/images/logo.svg" alt="Te Convidei" width={160} height={32} priority />
+          </Link>
+          {session && (
+            <Button variant="outline" size="sm" onClick={leave}>
+              <LogOut className="mr-2 h-4 w-4" />
+              Sair
+            </Button>
+          )}
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="space-y-6">
-          {/* Title */}
-          <div className="text-center">
-            <h1 className="text-4xl font-bold font-serif mb-3 text-gray-900">
-              Validar Convite
-            </h1>
-            <p className="text-lg text-gray-600">
-              Escaneie o QR Code do seu convite para confirmar sua presença
-            </p>
-          </div>
-
-          {/* Instructions Card */}
-          <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Camera className="h-5 w-5" />
-                Como funciona
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ol className="list-decimal list-inside space-y-3 text-gray-700">
-                <li className="pl-2">Clique no botão <strong>"Iniciar Scanner"</strong> abaixo</li>
-                <li className="pl-2">Permita o acesso à câmera quando solicitado pelo navegador</li>
-                <li className="pl-2">
-                  Aponte a câmera para o <strong>QR Code</strong> do convite que você recebeu
-                </li>
-                <li className="pl-2">O sistema validará automaticamente seu convite</li>
-                <li className="pl-2">
-                  Você verá os detalhes do evento e poderá confirmar sua presença
-                </li>
-              </ol>
-            </CardContent>
-          </Card>
-
-          {/* Scanner Card */}
-          <Card className="shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>Scanner de QR Code</span>
-                {scanning && (
-                  <Badge variant="default" className="animate-pulse">
-                    <Camera className="h-3 w-3 mr-1" />
-                    Escaneando...
-                  </Badge>
-                )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Exibir erro se houver */}
-              {error && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
-                  <div className="flex items-start gap-3">
-                    <XCircle className="h-5 w-5 text-red-600 mt-0.5 shrink-0" />
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-red-800 mb-1">Erro ao acessar câmera</h4>
-                      <p className="text-sm text-red-700">{error}</p>
-                      <div className="mt-3 text-xs text-red-600">
-                        <strong>Possíveis soluções:</strong>
-                        <ul className="list-disc list-inside mt-1 space-y-1">
-                          <li>Verifique se você deu permissão para acessar a câmera</li>
-                          <li>Recarregue a página e tente novamente</li>
-                          <li>Verifique se outro app não está usando a câmera</li>
-                          <li>Tente usar um navegador diferente (Chrome, Firefox, Safari)</li>
-                        </ul>
-                      </div>
-                      <Button
-                        onClick={() => window.location.reload()}
-                        variant="outline"
-                        size="sm"
-                        className="mt-3"
-                      >
-                        Recarregar Página
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {!scanning && !error && (
-                <div className="text-center py-16">
-                  <div className="mx-auto mb-6 w-24 h-24 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full flex items-center justify-center">
-                    <Camera className="h-12 w-12 text-primary" />
-                  </div>
-                  <p className="text-gray-600 mb-8 text-lg">
-                    Clique no botão abaixo para ativar a câmera do seu dispositivo
-                  </p>
-                  <Button onClick={startScanning} size="lg" className="px-8">
-                    <Camera className="h-5 w-5 mr-2" />
-                    Iniciar Scanner
-                  </Button>
-                  <p className="text-sm text-gray-500 mt-4">
-                    Funciona em smartphones, tablets e computadores com câmera
-                  </p>
-                </div>
-              )}
-
-              {!scanning && error && (
-                <div className="text-center py-8">
-                  <Button onClick={startScanning} size="lg" className="px-8">
-                    <Camera className="h-5 w-5 mr-2" />
-                    Tentar Novamente
-                  </Button>
-                </div>
-              )}
-
-              {scanning && (
-                <>
-                  <div className="bg-gray-900 rounded-xl p-4 relative">
-                    {initializing && (
-                      <div className="absolute inset-0 flex items-center justify-center bg-gray-900 rounded-xl z-10">
-                        <div className="text-center text-white space-y-4">
-                          <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-white mx-auto"></div>
-                          <p className="text-lg font-semibold">Inicializando câmera...</p>
-                          <p className="text-sm text-gray-300">Aguarde alguns segundos</p>
-                        </div>
-                      </div>
-                    )}
-                    <div
-                      id="qr-reader"
-                      className="w-full mx-auto"
-                      style={{ minHeight: '400px' }}
-                    ></div>
-                  </div>
-
-                  {!initializing && (
-                    <div className="flex justify-center gap-4 mt-6">
-                      <Button onClick={stopScanning} variant="outline" size="lg">
-                        <XCircle className="h-5 w-5 mr-2" />
-                        Pausar Scanner
-                      </Button>
-                    </div>
-                  )}
-
-                  <div className="text-center mt-4 space-y-2">
-                    {initializing ? (
-                      <>
-                        <p className="text-sm text-gray-600">
-                          ⏳ <strong>Carregando preview da câmera...</strong>
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          A visualização da câmera aparecerá em breve
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="text-sm text-green-600 font-semibold">
-                          ✅ Câmera ativa! Aponte para o QR Code
-                        </p>
-                        <p className="text-xs text-gray-500">
-                          O scanner detectará automaticamente o código
-                        </p>
-                        <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                          <p className="text-xs font-semibold text-blue-800 mb-2">💡 Dicas para melhor detecção:</p>
-                          <ul className="text-xs text-blue-700 space-y-1 text-left">
-                            <li>• Mantenha o QR Code dentro do quadrado verde</li>
-                            <li>• Certifique-se que o QR Code está nítido (não tremido)</li>
-                            <li>• Boa iluminação ajuda muito</li>
-                            <li>• Distância ideal: 20-30cm da câmera</li>
-                            <li>• Se não detectar em 3s, mova mais perto ou longe</li>
-                          </ul>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Tips Card */}
-          <Card className="bg-gradient-to-br from-gray-50 to-white border-gray-200">
-            <CardContent className="pt-6">
-              <h3 className="font-semibold mb-4 flex items-center gap-2 text-lg">
-                💡 Dicas para melhor leitura
-              </h3>
-              <ul className="space-y-3 text-sm text-gray-700">
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Iluminação:</strong> Certifique-se de estar em um local bem iluminado
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Estabilidade:</strong> Mantenha o QR Code estável e centralizado na câmera
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Distância:</strong> Aproxime ou afaste a câmera até o QR Code ficar nítido
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>Compatibilidade:</strong> Funciona com QR Codes impressos ou em telas de celular
-                  </span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <XCircle className="h-5 w-5 text-red-600 mt-0.5 shrink-0" />
-                  <span>
-                    <strong>QR Code danificado?</strong> Entre em contato com os noivos para obter um novo convite
-                  </span>
-                </li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          {/* Help Section */}
-          <Card className="border-primary/30 bg-primary/5">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-4">
-                <div className="p-3 bg-primary/10 rounded-lg">
-                  <Heart className="h-6 w-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold mb-2">Precisa de ajuda?</h3>
-                  <p className="text-sm text-gray-700 mb-3">
-                    Se você está com dificuldades para escanear seu convite ou não recebeu o QR Code,
-                    entre em contato diretamente com os noivos.
-                  </p>
-                  <p className="text-xs text-gray-600">
-                    Você também pode acessar manualmente digitando o código do convite na página de validação.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        {!ready ? null : session ? (
+          <DoorConsole session={session} onExpired={leave} />
+        ) : (
+          <CodeGate onEnter={setSession} />
+        )}
       </main>
-
-      {/* Footer */}
-      <footer className="border-t bg-white mt-12">
-        <div className="container mx-auto px-4 py-8">
-          <div className="text-center text-gray-600 text-sm">
-            <p className="mb-2">
-              Feito com <Heart className="h-4 w-4 inline text-red-500" /> por <strong>Te Convidei</strong>
-            </p>
-            <p className="text-xs text-gray-500">
-              Plataforma completa para organização de casamentos
-            </p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
 
+/** Passo 1: o código criado pelo casal. */
+function CodeGate({ onEnter }: { onEnter: (session: DoorSession) => void }) {
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      onEnter(await doorApi.login(code));
+    } catch (e: any) {
+      setError(
+        e?.response?.status === 429
+          ? 'Demasiadas tentativas. Aguarde um minuto e tente outra vez.'
+          : e?.response?.status === 401
+            ? 'Código inválido. Peça o código aos noivos.'
+            : doorErrorMessage(e, 'Não foi possível validar o código.'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-md space-y-6 text-center">
+      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+        <KeyRound className="h-8 w-8 text-primary" />
+      </div>
+      <div>
+        <h1 className="font-serif text-3xl font-bold">Validação de entrada</h1>
+        <p className="mt-2 text-gray-600">Introduza o código que os noivos lhe deram para abrir a lista de convidados e o leitor de QR Code.</p>
+      </div>
+      <form onSubmit={submit} className="space-y-4 text-left">
+        <label htmlFor="door-code" className="block text-sm font-medium">
+          Código do evento
+        </label>
+        <Input
+          id="door-code"
+          value={code}
+          onChange={(e) => setCode(e.target.value.toUpperCase())}
+          placeholder="XXXX-XXXX"
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          maxLength={20}
+          className="h-12 text-center font-mono text-lg tracking-widest"
+          aria-describedby={error ? 'door-code-error' : undefined}
+        />
+        {error && (
+          <p id="door-code-error" role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <Button type="submit" size="lg" className="w-full" disabled={busy || code.replace(/[^A-Za-z0-9]/g, '').length < 6}>
+          {busy ? 'A verificar...' : 'Entrar'}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/** Passo 2: leitor de QR Code e lista de convidados. */
+function DoorConsole({ session, onExpired }: { session: DoorSession; onExpired: () => void }) {
+  const [tab, setTab] = useState<'scan' | 'code' | 'list'>('code');
+  const [list, setList] = useState<DoorGuestList | null>(null);
+  const [loadingList, setLoadingList] = useState(true);
+
+  const handleAuth = useCallback(
+    (error: any) => {
+      if (error?.response?.status === 401) {
+        toast.error('A sessão terminou. Introduza o código outra vez.');
+        onExpired();
+        return true;
+      }
+      return false;
+    },
+    [onExpired],
+  );
+
+  const refresh = useCallback(async () => {
+    try {
+      setList(await doorApi.guests());
+    } catch (e) {
+      if (!handleAuth(e)) toast.error(doorErrorMessage(e, 'Não foi possível carregar a lista.'));
+    } finally {
+      setLoadingList(false);
+    }
+  }, [handleAuth]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const stats = list?.stats;
+
+  return (
+    <div className="space-y-5">
+      <div className="text-center">
+        <h1 className="font-serif text-3xl font-bold">
+          {session.wedding.coupleName1} e {session.wedding.coupleName2}
+        </h1>
+        {stats && (
+          <p className="mt-1 text-gray-600" role="status">
+            {stats.checkedIn} de {stats.total} convidados já entraram
+          </p>
+        )}
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3" role="tablist">
+        <Button role="tab" aria-selected={tab === 'code'} variant={tab === 'code' ? 'default' : 'outline'} onClick={() => setTab('code')}>
+          <Hash className="mr-2 h-4 w-4" />
+          Código do convite
+        </Button>
+        <Button role="tab" aria-selected={tab === 'scan'} variant={tab === 'scan' ? 'default' : 'outline'} onClick={() => setTab('scan')}>
+          <Camera className="mr-2 h-4 w-4" />
+          Ler QR Code
+        </Button>
+        <Button role="tab" aria-selected={tab === 'list'} variant={tab === 'list' ? 'default' : 'outline'} onClick={() => setTab('list')}>
+          <ListChecks className="mr-2 h-4 w-4" />
+          Lista de convidados
+        </Button>
+      </div>
+
+      {tab === 'code' ? (
+        <CodePanel onAuthError={handleAuth} onChanged={refresh} />
+      ) : tab === 'scan' ? (
+        <ScanPanel onAuthError={handleAuth} onChanged={refresh} />
+      ) : (
+        <GuestList list={list} loading={loadingList} onAuthError={handleAuth} onChanged={refresh} />
+      )}
+    </div>
+  );
+}
+
+function ScanPanel({ onAuthError, onChanged }: { onAuthError: (e: any) => boolean; onChanged: () => void }) {
+  const [scanning, setScanning] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [invite, setInvite] = useState<{ token: string; data: DoorInvite } | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
+
+  const stop = useCallback(() => {
+    const scanner = scannerRef.current;
+    scannerRef.current = null;
+    scanner?.clear().catch(() => undefined);
+  }, []);
+
+  useEffect(() => stop, [stop]);
+
+  const onRead = useCallback(
+    async (text: string) => {
+      stop();
+      setScanning(false);
+      if (navigator.vibrate) navigator.vibrate(150);
+      const token = tokenFromScan(text);
+      try {
+        setInvite({ token, data: await doorApi.invite(token) });
+        setNotFound(false);
+      } catch (e: any) {
+        if (onAuthError(e)) return;
+        setInvite(null);
+        setNotFound(true);
+      }
+    },
+    [onAuthError, stop],
+  );
+
+  // O elemento #qr-reader só existe depois de "scanning" ficar verdadeiro: o scanner arranca aqui
+  useEffect(() => {
+    if (!scanning) return;
+    const scanner = new Html5QrcodeScanner(
+      'qr-reader',
+      {
+        fps: 15,
+        qrbox: 250,
+        showTorchButtonIfSupported: true,
+        rememberLastUsedCamera: true,
+        videoConstraints: { facingMode: 'environment' },
+      },
+      false,
+    );
+    scannerRef.current = scanner;
+    scanner.render(
+      (text) => void onRead(text),
+      () => undefined,
+    );
+    return stop;
+  }, [scanning, onRead, stop]);
+
+  const start = async () => {
+    setError(null);
+    setInvite(null);
+    setNotFound(false);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('Este navegador não dá acesso à câmara. Use a lista de convidados ou outro navegador.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      stream.getTracks().forEach((track) => track.stop());
+      setScanning(true);
+    } catch {
+      setError('Sem permissão para usar a câmara. Permita o acesso nas definições do navegador ou use a lista de convidados.');
+    }
+  };
+
+  const confirm = async () => {
+    if (!invite) return;
+    setBusy(true);
+    try {
+      await doorApi.checkInByToken(invite.token);
+      toast.success(`Entrada registada: ${invite.data.guest.firstName} ${invite.data.guest.lastName}`);
+      setInvite({ token: invite.token, data: await doorApi.invite(invite.token) });
+      onChanged();
+    } catch (e: any) {
+      if (onAuthError(e)) return;
+      if (e?.response?.status === 409) {
+        setInvite({ token: invite.token, data: await doorApi.invite(invite.token) });
+        onChanged();
+      } else {
+        toast.error(doorErrorMessage(e, 'Não foi possível registar a entrada.'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const used = !!invite?.data.validatedAt;
+
+  return (
+    <div className="space-y-4">
+      {error && (
+        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          {error}
+        </p>
+      )}
+
+      {notFound && (
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
+          <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <div>
+            <p className="font-semibold text-red-800">Convite não reconhecido</p>
+            <p className="text-sm text-red-700">Este QR Code não pertence a este evento. Procure o convidado na lista.</p>
+          </div>
+        </div>
+      )}
+
+      {invite && (
+        <Card className={used ? 'border-amber-300' : 'border-green-400'}>
+          <CardContent className="space-y-3 pt-6">
+            <p className={`text-sm font-semibold ${used ? 'text-amber-800' : 'text-green-700'}`} role="status">
+              {used ? 'Convite já utilizado' : 'Convite válido'}
+            </p>
+            <h2 className="font-serif text-3xl font-bold leading-tight">
+              {invite.data.guest.firstName} {invite.data.guest.lastName}
+            </h2>
+            <p className="text-sm text-gray-600">
+              {RSVP_TEXT[invite.data.guest.rsvpStatus] ?? invite.data.guest.rsvpStatus}
+              {invite.data.guest.tableName ? ` · ${invite.data.guest.tableName}` : ''}
+            </p>
+            {used ? (
+              <p className="rounded bg-amber-50 px-3 py-2 text-sm">
+                Entrada registada em {formatDateTime(invite.data.validatedAt!)}
+                {invite.data.validatedBy ? ` (${invite.data.validatedBy})` : ''}.
+              </p>
+            ) : (
+              <Button size="lg" className="w-full" onClick={confirm} disabled={busy}>
+                {busy ? 'A registar...' : 'Confirmar entrada'}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {scanning ? (
+        <Card>
+          <CardContent className="space-y-4 pt-6">
+            <div id="qr-reader" className="mx-auto w-full" style={{ minHeight: 320 }} />
+            <Button variant="outline" className="w-full" onClick={() => { stop(); setScanning(false); }}>
+              Parar leitor
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
+        <Button size="lg" className="w-full" onClick={start}>
+          <Camera className="mr-2 h-5 w-5" />
+          {invite || notFound ? 'Ler o próximo QR Code' : 'Iniciar leitor'}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function GuestList({
+  list,
+  loading,
+  onAuthError,
+  onChanged,
+}: {
+  list: DoorGuestList | null;
+  loading: boolean;
+  onAuthError: (e: any) => boolean;
+  onChanged: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const guests = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return (list?.guests ?? []).filter((guest) => {
+      if (onlyPending && guest.validatedAt) return false;
+      if (!needle) return true;
+      return `${guest.firstName} ${guest.lastName} ${guest.plusOneName ?? ''}`.toLowerCase().includes(needle);
+    });
+  }, [list, query, onlyPending]);
+
+  const checkIn = async (guest: DoorGuest) => {
+    setBusyId(guest.id);
+    try {
+      await doorApi.checkInGuest(guest.id);
+      toast.success(`Entrada registada: ${guest.firstName} ${guest.lastName}`);
+    } catch (e: any) {
+      if (onAuthError(e)) return;
+      if (e?.response?.status !== 409) toast.error(doorErrorMessage(e, 'Não foi possível registar a entrada.'));
+    } finally {
+      setBusyId(null);
+      onChanged();
+    }
+  };
+
+  if (loading) return <p className="py-8 text-center text-gray-600">A carregar convidados...</p>;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-gray-400" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Procurar convidado" className="pl-9" aria-label="Procurar convidado" />
+        </div>
+        <Button variant={onlyPending ? 'default' : 'outline'} onClick={() => setOnlyPending((value) => !value)} aria-pressed={onlyPending}>
+          Por entrar
+        </Button>
+      </div>
+
+      {guests.length === 0 ? (
+        <p className="py-8 text-center text-gray-600">Nenhum convidado encontrado.</p>
+      ) : (
+        <ul className="divide-y rounded-lg border bg-white">
+          {guests.map((guest) => (
+            <li key={guest.id} className="flex items-center justify-between gap-3 p-3">
+              <div className="min-w-0">
+                <p className="truncate font-medium">
+                  {guest.firstName} {guest.lastName}
+                  {guest.plusOne && <span className="ml-2 text-xs text-gray-500">+1{guest.plusOneName ? ` ${guest.plusOneName}` : ''}</span>}
+                </p>
+                <p className="text-xs text-gray-600">
+                  {RSVP_TEXT[guest.rsvpStatus] ?? guest.rsvpStatus}
+                  {guest.tableName ? ` · ${guest.tableName}` : ''}
+                </p>
+              </div>
+              {guest.validatedAt ? (
+                <span className="flex shrink-0 items-center gap-1 text-sm text-green-700">
+                  <CheckCircle2 className="h-4 w-4" />
+                  {formatDateTime(guest.validatedAt)}
+                </span>
+              ) : (
+                <Button size="sm" onClick={() => checkIn(guest)} disabled={busyId === guest.id}>
+                  {busyId === guest.id ? 'A registar...' : 'Registar entrada'}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+/** O convidado diz o código curto do convite (recebido por email e SMS) e o protocolo escreve-o aqui. */
+function CodePanel({ onAuthError, onChanged }: { onAuthError: (e: any) => boolean; onChanged: () => void }) {
+  const [code, setCode] = useState('');
+  const [invite, setInvite] = useState<DoorInvite | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [looking, setLooking] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const normalized = code.replace(/[^A-Za-z0-9]/g, '');
+
+  const lookup = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setLooking(true);
+    setNotFound(false);
+    setInvite(null);
+    try {
+      setInvite(await doorApi.inviteByCode(normalized));
+    } catch (e: any) {
+      if (onAuthError(e)) return;
+      if (e?.response?.status === 429) toast.error('Demasiadas pesquisas seguidas. Aguarde um instante.');
+      else setNotFound(true);
+    } finally {
+      setLooking(false);
+    }
+  };
+
+  const confirm = async () => {
+    if (!invite) return;
+    setBusy(true);
+    try {
+      await doorApi.checkInGuest(invite.guest.id);
+      toast.success(`Entrada registada: ${invite.guest.firstName} ${invite.guest.lastName}`);
+      onChanged();
+      // Pronto para o próximo convidado
+      setInvite(null);
+      setCode('');
+    } catch (e: any) {
+      if (onAuthError(e)) return;
+      if (e?.response?.status === 409) {
+        // Já tinha entrado: mostra quando e por quem
+        setInvite(await doorApi.inviteByCode(normalized));
+        onChanged();
+      } else {
+        toast.error(doorErrorMessage(e, 'Não foi possível registar a entrada.'));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const used = !!invite?.validatedAt;
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={lookup} className="space-y-3">
+        <label htmlFor="invite-code" className="block text-sm font-medium">
+          Código que o convidado recebeu por email ou SMS
+        </label>
+        <div className="flex gap-2">
+          <Input
+            id="invite-code"
+            value={code}
+            onChange={(e) => {
+              setCode(e.target.value.toUpperCase());
+              setNotFound(false);
+            }}
+            placeholder="XXX-XXX"
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={12}
+            className="h-12 text-center font-mono text-lg tracking-widest"
+          />
+          <Button type="submit" size="lg" disabled={looking || normalized.length < 6}>
+            {looking ? 'A procurar...' : 'Procurar'}
+          </Button>
+        </div>
+      </form>
+
+      {notFound && (
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4">
+          <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
+          <div>
+            <p className="font-semibold text-red-800">Código não encontrado</p>
+            <p className="text-sm text-red-700">Confirme as letras e os números, ou procure o convidado pelo nome na lista.</p>
+          </div>
+        </div>
+      )}
+
+      {invite && (
+        <Card className={used ? 'border-amber-300' : 'border-green-400'}>
+          <CardContent className="space-y-3 pt-6">
+            <p className={`text-sm font-semibold ${used ? 'text-amber-800' : 'text-green-700'}`} role="status">
+              {used ? 'Convite já utilizado' : 'Convite válido'}
+            </p>
+            <h2 className="font-serif text-3xl font-bold leading-tight">
+              {invite.guest.firstName} {invite.guest.lastName}
+            </h2>
+            <p className="text-sm text-gray-600">
+              {RSVP_TEXT[invite.guest.rsvpStatus] ?? invite.guest.rsvpStatus}
+              {invite.guest.tableName ? ` · ${invite.guest.tableName}` : ''}
+            </p>
+            {used ? (
+              <p className="rounded bg-amber-50 px-3 py-2 text-sm">
+                Entrada registada em {formatDateTime(invite.validatedAt!)}
+                {invite.validatedBy ? ` (${invite.validatedBy})` : ''}.
+              </p>
+            ) : (
+              <Button size="lg" className="w-full" onClick={confirm} disabled={busy}>
+                {busy ? 'A registar...' : 'Confirmar entrada'}
+              </Button>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

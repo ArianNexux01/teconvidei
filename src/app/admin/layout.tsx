@@ -3,148 +3,111 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Users, 
-  Heart, 
-  LogOut,
-  Menu,
-  X,
-  Settings
-} from 'lucide-react';
+import { LayoutDashboard, FileText, Users, Heart, LogOut, Menu, X, Settings, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth, UserRole } from '@/contexts/auth-context';
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const NAV_ITEMS = [
+  { name: 'Visão geral', href: '/admin', icon: LayoutDashboard },
+  { name: 'Utilizadores', href: '/admin/users', icon: Users },
+  { name: 'Eventos', href: '/admin/weddings', icon: Heart },
+  { name: 'Modelos de convite', href: '/admin/templates', icon: FileText },
+  { name: 'Configurações', href: '/admin/settings', icon: Settings },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { user, loading, logout } = useAuth();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [user, setUser] = useState<any>(null);
 
+  const isAdmin = user?.role === UserRole.ADMIN;
+
+  // A sessão vem sempre do servidor (/auth/me), nunca do localStorage, que qualquer pessoa pode editar.
+  // O acesso real aos dados é protegido pela API.
   useEffect(() => {
-    // Verificar se usuário é admin
-    const userStr = localStorage.getItem('user');
-    if (userStr) {
-      const userData = JSON.parse(userStr);
-      if (userData.role !== 'ADMIN') {
-        router.push('/dashboard');
-        return;
-      }
-      setUser(userData);
-    } else {
-      router.push('/auth/login');
+    if (loading) return;
+    if (!user) {
+      router.replace('/auth/login?next=/admin');
+    } else if (!isAdmin) {
+      router.replace('/dashboard');
     }
-  }, [router]);
+  }, [loading, user, isAdmin, router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-    localStorage.removeItem('user');
+  // Fecha o menu ao navegar
+  useEffect(() => {
+    setIsSidebarOpen(false);
+  }, [pathname]);
+
+  const handleLogout = async () => {
+    await logout();
     router.push('/auth/login');
   };
 
-  const navItems = [
-    {
-      name: 'Dashboard',
-      href: '/admin',
-      icon: LayoutDashboard,
-    },
-    {
-      name: 'Templates',
-      href: '/admin/templates',
-      icon: FileText,
-    },
-    {
-      name: 'Usuários',
-      href: '/admin/users',
-      icon: Users,
-    },
-    {
-      name: 'Casamentos',
-      href: '/admin/weddings',
-      icon: Heart,
-    },
-    {
-      name: 'Configurações',
-      href: '/admin/settings',
-      icon: Settings,
-    },
-  ];
-
-  if (!user) {
+  if (loading || !isAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600"></div>
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" aria-label="A carregar" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Top Bar */}
-      <header className="bg-white shadow-sm border-b border-gray-200 fixed top-0 left-0 right-0 z-10">
+      <header className="fixed left-0 right-0 top-0 z-30 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+              onClick={() => setIsSidebarOpen((open) => !open)}
               className="lg:hidden"
+              aria-label={isSidebarOpen ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={isSidebarOpen}
             >
               {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
-            
+
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-gradient-to-br from-pink-500 to-purple-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">TC</span>
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand">
+                <span className="text-sm font-bold text-white">TC</span>
               </div>
               <div>
-                <h1 className="text-lg font-bold text-gray-900">Te Convidei</h1>
-                <p className="text-xs text-gray-500">Painel Admin</p>
+                <h1 className="text-lg font-bold leading-tight text-gray-900">Te Convidei</h1>
+                <p className="text-xs text-gray-500">Administração</p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="text-right hidden sm:block">
+          <div className="flex items-center gap-3">
+            <div className="hidden text-right sm:block">
               <p className="text-sm font-medium text-gray-900">{user?.email}</p>
               <p className="text-xs text-gray-500">Administrador</p>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={handleLogout}
-              title="Sair"
-            >
+            <Button variant="ghost" size="icon" onClick={handleLogout} title="Sair" aria-label="Sair">
               <LogOut className="h-5 w-5 text-gray-600" />
             </Button>
           </div>
         </div>
       </header>
 
-      {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-16 bottom-0 w-64 bg-white border-r border-gray-200 overflow-y-auto z-20 ${
+        className={`fixed bottom-0 left-0 top-[57px] z-20 w-64 overflow-y-auto border-r border-gray-200 bg-white ${
           isSidebarOpen ? 'block' : 'hidden'
         } lg:block`}
       >
-        <nav className="p-4 space-y-1">
-          {navItems.map((item) => {
+        <nav className="space-y-1 p-4" aria-label="Administração">
+          {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = item.href === '/admin' ? pathname === '/admin' : pathname.startsWith(item.href);
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                  isActive
-                    ? 'bg-pink-50 text-pink-600 font-medium'
-                    : 'text-gray-700 hover:bg-gray-50'
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-colors ${
+                  isActive ? 'bg-sand font-medium text-brand' : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -155,22 +118,17 @@ export default function AdminLayout({
         </nav>
       </aside>
 
-      {/* Main Content */}
-      <main className="pt-20 lg:ml-64"
-      >
-        <div className="p-6">
-          {children}
-        </div>
+      <main className="pt-[73px] lg:ml-64">
+        <div className="p-4 sm:p-6">{children}</div>
       </main>
 
-      {/* Overlay para mobile */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-10 lg:hidden top-16"
+          className="fixed inset-0 top-[57px] z-10 bg-black/50 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
+          aria-hidden
         />
       )}
     </div>
   );
 }
-

@@ -16,14 +16,17 @@ import {
   Star,
   Code,
   X,
-  Check
+  Check,
+  FileText
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { toast } from 'sonner';
+import { TemplatePreviewDialog, TemplateThumb } from '@/components/template-preview';
 
 export default function AdminTemplatesPage() {
   const queryClient = useQueryClient();
   const [showEditor, setShowEditor] = useState(false);
+  const [previewing, setPreviewing] = useState<{ title: string; name?: string; html?: string } | null>(null);
   const [editingTemplate, setEditingTemplate] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: '',
@@ -244,12 +247,18 @@ export default function AdminTemplatesPage() {
                 </div>
 
                 <div>
-                  <Label>Preview (emoji)</Label>
-                  <Input
-                    value={formData.preview}
-                    onChange={(e) => setFormData({ ...formData, preview: e.target.value })}
-                    placeholder="🦋🌸"
-                  />
+                  <Label>Pré-visualização</Label>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-1 w-full"
+                    disabled={!formData.htmlContent.trim()}
+                    onClick={() =>
+                      setPreviewing({ title: formData.displayName || 'Novo modelo', html: formData.htmlContent })
+                    }
+                  >
+                    Ver o convite com o HTML atual
+                  </Button>
                 </div>
               </div>
 
@@ -290,8 +299,20 @@ export default function AdminTemplatesPage() {
           <Card key={template.id} className={!template.isActive ? 'opacity-60' : ''}>
             <CardHeader>
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-3xl">{template.preview}</span>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewing({ title: template.displayName, name: template.name })}
+                    className="shrink-0 overflow-hidden rounded border border-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    aria-label={`Ampliar a pré-visualização de ${template.displayName}`}
+                  >
+                    <TemplateThumb
+                      name={template.name}
+                      displayName={template.displayName}
+                      colors={template.colors}
+                      className="h-20 w-14"
+                    />
+                  </button>
                   <div>
                     <CardTitle className="text-lg">{template.displayName}</CardTitle>
                     <p className="text-xs text-gray-500">{template.name}</p>
@@ -323,6 +344,16 @@ export default function AdminTemplatesPage() {
 
               {/* Ações */}
               <div className="flex flex-wrap gap-2 pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setPreviewing({ title: template.displayName, name: template.name })}
+                  className="gap-1"
+                >
+                  <Eye className="h-3 w-3" />
+                  Pré-visualizar
+                </Button>
+
                 <Button
                   variant="outline"
                   size="sm"
@@ -394,6 +425,15 @@ export default function AdminTemplatesPage() {
           </Card>
         ))}
       </div>
+
+      {previewing && (
+        <TemplatePreviewDialog
+          title={previewing.title}
+          name={previewing.name}
+          html={previewing.html}
+          onClose={() => setPreviewing(null)}
+        />
+      )}
 
       {templates && templates.length === 0 && (
         <Card>

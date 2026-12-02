@@ -50,6 +50,19 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        // Paleta da landing page: papel quente, tinta e um único tom de destaque
+        paper: '#FBF7F2',
+        sand: '#F1E9DF',
+        hairline: '#E4D9CB',
+        ink: {
+          DEFAULT: '#221C1A',
+          soft: '#5B504B',
+        },
+        brand: {
+          DEFAULT: '#A83A5A',
+          dark: '#8C2F4A',
+        },
+        sage: '#4F6B55',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -59,6 +72,7 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-sans)'],
         serif: ['var(--font-serif)'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
       },
     },
   },
