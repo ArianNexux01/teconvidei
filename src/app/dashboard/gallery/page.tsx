@@ -6,12 +6,14 @@ import { toast } from 'sonner';
 import { galleryApi } from '@/lib/api-client';
 import { apiErrorMessage } from '@/lib/api';
 import { useWedding } from '@/hooks/use-wedding';
+import { mediaUrl } from '@/lib/media';
 
 type Status = 'APPROVED' | 'PENDING_APPROVAL' | 'REJECTED';
 
 interface Photo {
   id: string;
   url: string;
+  thumbnailUrl: string | null;
   caption: string | null;
   uploadedBy: string | null;
   status: Status;
@@ -55,6 +57,14 @@ export default function GalleryPage() {
 
   const approve = useMutation({ mutationFn: (id: string) => galleryApi.approve(id), onSuccess: refresh, onError });
   const reject = useMutation({ mutationFn: (id: string) => galleryApi.reject(id), onSuccess: refresh, onError });
+  const approveAll = useMutation({
+    mutationFn: () => galleryApi.approveAll(wedding.id),
+    onSuccess: () => {
+      toast.success('Fotos aprovadas.');
+      refresh();
+    },
+    onError,
+  });
   const remove = useMutation({
     mutationFn: (id: string) => galleryApi.delete(id),
     onSuccess: () => {
@@ -78,9 +88,16 @@ export default function GalleryPage() {
         <p className="mt-1 text-gray-600">Aprove as fotos enviadas pelos convidados antes de ficarem visíveis.</p>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700">
-        O envio de fotos pelos convidados ainda não está disponível. Quando estiver, as fotos aparecem aqui para aprovação.
-      </div>
+      {count('PENDING_APPROVAL') > 0 && (
+        <button
+          type="button"
+          disabled={approveAll.isPending}
+          onClick={() => approveAll.mutate()}
+          className="rounded-md border border-green-300 bg-white px-3 py-1.5 text-sm font-medium text-green-800 hover:bg-green-50 disabled:opacity-50"
+        >
+          Aprovar todas as pendentes ({count('PENDING_APPROVAL')})
+        </button>
+      )}
 
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por estado">
         {FILTERS.map((item) => {
@@ -115,7 +132,7 @@ export default function GalleryPage() {
             <li key={photo.id} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
               <div className="relative aspect-square bg-gray-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={photo.caption || 'Foto enviada por um convidado'} className="h-full w-full object-cover" />
+                <img src={mediaUrl(photo.thumbnailUrl || photo.url)} alt={photo.caption || 'Foto enviada por um convidado'} className="h-full w-full object-cover" />
                 <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-xs ${STATUS_STYLE[photo.status]}`}>
                   {STATUS_LABEL[photo.status]}
                 </span>

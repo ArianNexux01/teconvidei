@@ -5,6 +5,8 @@ import {
   Check,
   ClipboardCheck,
   KeyRound,
+  Camera,
+  Globe,
   Mail,
   Palette,
   ScanLine,
@@ -115,14 +117,14 @@ const FEATURES = [
   { icon: KeyRound, title: 'Entrada sem conta', text: 'O casal dá um código ao protocolo, que abre a lista e o leitor de QR Code sem precisar de conta.' },
   { icon: Users, title: 'Mesas', text: 'Distribua os convidados pelas mesas e peça uma sugestão de arranjo por grupo familiar.' },
   { icon: Wallet, title: 'Orçamento', text: 'Registe o valor previsto, o gasto e o pago por categoria, e consulte o resumo a qualquer momento.' },
+  { icon: Camera, title: 'Galeria colaborativa', text: 'Os convidados enviam fotos com o código do convite. Os noivos aprovam antes de ficarem visíveis.' },
+  { icon: Globe, title: 'Página do evento', text: 'Uma página pública com os detalhes, os mapas e a galeria, num endereço à escolha do casal.' },
   { icon: Store, title: 'Fornecedores', text: 'Encontre profissionais, envie pedidos de contrato e converse com eles na própria plataforma.' },
 ];
 
 const COMING_SOON = [
   'Lista de presentes para os convidados',
-  'Galeria de fotos colaborativa',
   'Cronograma de tarefas',
-  'Página pública do evento',
 ];
 
 const DOOR_POINTS = [
@@ -342,7 +344,7 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <li
                 key={title}

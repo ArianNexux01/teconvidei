@@ -22,6 +22,7 @@ export const weddingApi = {
   update: (id: string, data: any) => api.put(`/weddings/${id}`, data),
   togglePublic: (id: string, enabled: boolean) => 
     api.put(`/weddings/${id}/toggle-public`, { enabled }),
+  updateSlug: (id: string, slug: string) => api.put(`/weddings/${id}/slug`, { slug }),
 };
 
 // Guests API
@@ -98,13 +99,13 @@ export const giftsApi = {
 
 // Gallery API
 export const galleryApi = {
-  upload: (data: any) => api.post('/gallery/upload', data),
   getAll: (weddingId: string, status?: string) => {
     const query = status ? `?weddingId=${weddingId}&status=${status}` : `?weddingId=${weddingId}`;
     return api.get(`/gallery${query}`);
   },
   approve: (id: string) => api.put(`/gallery/${id}/approve`),
   reject: (id: string) => api.put(`/gallery/${id}/reject`),
+  approveAll: (weddingId: string) => api.put(`/gallery/approve-all?weddingId=${weddingId}`),
   delete: (id: string) => api.delete(`/gallery/${id}`),
 };
 
