@@ -188,7 +188,7 @@ export default function VendorsMarketplacePage() {
         )}
 
         {/* Become a Vendor CTA */}
-        <Card className="bg-gradient-to-r from-primary/10 to-primary/5 border-primary/20">
+        <Card className="bg-primary/5 border-primary/20">
           <CardContent className="py-8 text-center">
             <h3 className="font-serif text-2xl font-bold mb-2">É um fornecedor?</h3>
             <p className="text-gray-600 mb-4 max-w-2xl mx-auto">

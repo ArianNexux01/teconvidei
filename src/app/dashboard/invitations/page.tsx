@@ -7,15 +7,60 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Mail, Send, CheckCircle2, Clock, Eye, Users } from 'lucide-react';
+import { Mail, Send, CheckCircle2, Clock, Eye, Users, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { DoorCodeCard } from '@/components/door-code-card';
 
 const invitationStatuses: Record<string, { label: string; color: string; icon: any }> = {
   DRAFT: { label: 'Rascunho', color: 'bg-gray-100 text-gray-800', icon: Clock },
+  SENDING: { label: 'A enviar', color: 'bg-amber-100 text-amber-800', icon: Loader2 },
   SENT: { label: 'Enviado', color: 'bg-blue-100 text-blue-800', icon: Mail },
   OPENED: { label: 'Aberto', color: 'bg-purple-100 text-purple-800', icon: Eye },
   RESPONDED: { label: 'Respondido', color: 'bg-green-100 text-green-800', icon: CheckCircle2 },
 };
+
+/** Progresso do envio em segundo plano (e o resultado do último envio). */
+function SendProgress({ invitation }: { invitation: any }) {
+  const total: number = invitation.sendTotal ?? 0;
+  const sent: number = invitation.sendSent ?? 0;
+  const failed: number = invitation.sendFailed ?? 0;
+  const skipped: number = invitation.sendSkipped ?? 0;
+  const done = sent + failed + skipped;
+
+  if (invitation.status === 'SENDING') {
+    const ratio = total > 0 ? Math.min(done / total, 1) : 0;
+    return (
+      <div className="mb-3" role="status" aria-live="polite">
+        <p className="text-sm text-amber-900">
+          A enviar: {sent} de {total} convites enviados
+        </p>
+        <div className="mt-1 h-2 max-w-md rounded-full bg-gray-100" aria-hidden>
+          <div className="h-2 rounded-full bg-amber-500 transition-all" style={{ width: `${ratio * 100}%` }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (invitation.status === 'DRAFT' && invitation.sendError) {
+    return (
+      <p role="alert" className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        {invitation.sendError} {sent > 0 && `(${sent} já tinham sido enviados.)`}
+      </p>
+    );
+  }
+
+  if (total > 0 && (failed > 0 || skipped > 0)) {
+    return (
+      <p className="mb-3 text-sm text-gray-700">
+        {sent} enviados
+        {skipped > 0 && `, ${skipped} sem email nem telemóvel`}
+        {failed > 0 && `, ${failed} falharam`}.
+      </p>
+    );
+  }
+
+  return null;
+}
 
 export default function InvitationsPage() {
   const queryClient = useQueryClient();
@@ -51,6 +96,9 @@ export default function InvitationsPage() {
       return response.data;
     },
     enabled: !!wedding?.id,
+    // O envio corre em segundo plano: enquanto houver convites a enviar, consulta o progresso
+    refetchInterval: (query) =>
+      (query.state.data as any[] | undefined)?.some((inv) => inv.status === 'SENDING') ? 2000 : false,
   });
 
   // Create invitation mutation
@@ -77,12 +125,15 @@ export default function InvitationsPage() {
     mutationFn: (id: string) => apiClient.invitationsApi.send(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['invitations'] });
-      toast.success('Convite enviado com sucesso!');
+      toast.success('Envio iniciado. Pode continuar a usar a aplicação enquanto os convites seguem.');
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Erro ao enviar convite');
     },
   });
+
+  // Confirmação em dois passos (sem janela do browser): o primeiro clique pede confirmação
+  const [confirmSendId, setConfirmSendId] = useState<string | null>(null);
 
   const handleCreateInvitation = () => {
     if (selectedGuests.length === 0) {
@@ -93,9 +144,12 @@ export default function InvitationsPage() {
   };
 
   const handleSendInvitation = (id: string) => {
-    if (confirm('Tem certeza que deseja enviar este convite?')) {
-      sendInvitationMutation.mutate(id);
+    if (confirmSendId !== id) {
+      setConfirmSendId(id);
+      return;
     }
+    setConfirmSendId(null);
+    sendInvitationMutation.mutate(id);
   };
 
   const toggleGuestSelection = (guestId: string) => {
@@ -146,6 +200,8 @@ export default function InvitationsPage() {
           {showCreateForm ? 'Cancelar' : 'Criar Convite'}
         </Button>
       </div>
+
+      <DoorCodeCard weddingId={wedding.id} />
 
       {/* Statistics */}
       <div className="grid md:grid-cols-4 gap-4">
@@ -306,6 +362,8 @@ export default function InvitationsPage() {
                           </Badge>
                         </div>
 
+                        <SendProgress invitation={invitation} />
+
                         <div className="space-y-1">
                           <p className="text-sm font-medium">Convidados:</p>
                           <div className="flex flex-wrap gap-1">
@@ -333,14 +391,21 @@ export default function InvitationsPage() {
                       </div>
 
                       {invitation.status === 'DRAFT' && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleSendInvitation(invitation.id)}
-                          disabled={sendInvitationMutation.isPending}
-                        >
-                          <Send className="h-4 w-4 mr-2" />
-                          Enviar
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          {confirmSendId === invitation.id && (
+                            <Button size="sm" variant="ghost" onClick={() => setConfirmSendId(null)}>
+                              Cancelar
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            onClick={() => handleSendInvitation(invitation.id)}
+                            disabled={sendInvitationMutation.isPending}
+                          >
+                            <Send className="h-4 w-4 mr-2" />
+                            {confirmSendId === invitation.id ? 'Confirmar envio' : 'Enviar'}
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>

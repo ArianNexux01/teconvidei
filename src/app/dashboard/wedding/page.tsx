@@ -59,8 +59,6 @@ export default function WeddingInfoPage() {
   // Create wedding mutation
   const createWeddingMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      console.log('📤 CREATE WEDDING - Frontend');
-      console.log('📦 Dados:', data);
       
       return apiClient.weddingApi.create({
         coupleName1: data.coupleName1,
@@ -89,11 +87,6 @@ export default function WeddingInfoPage() {
     mutationFn: async (data: typeof formData) => {
       if (!wedding?.id) throw new Error('Wedding ID not found');
       
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-      console.log('📤 UPDATE WEDDING - Frontend');
-      console.log('📋 Wedding ID:', wedding.id);
-      console.log('📦 Form Data:', data);
-      console.log('📊 Campos:', Object.keys(data).join(', '));
       
       const payload = {
         coupleName1: data.coupleName1,
@@ -107,8 +100,6 @@ export default function WeddingInfoPage() {
         invitationTemplate: data.invitationTemplate || 'floral-elegante',
       };
       
-      console.log('📤 Payload:', JSON.stringify(payload, null, 2));
-      console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
       
       return apiClient.weddingApi.update(wedding.id, payload);
     },
@@ -147,6 +138,7 @@ export default function WeddingInfoPage() {
         ceremonyTime: wedding.ceremonyTime || '',
         receptionTime: wedding.receptionTime || '',
         story: wedding.story || '',
+        invitationTemplate: wedding.invitationTemplate || 'floral-elegante',
       });
       setIsEditing(false);
     }
@@ -203,7 +195,7 @@ export default function WeddingInfoPage() {
       {!isEditing && !showCreateForm && wedding && (
         <div className="space-y-6">
           {/* Card Principal */}
-          <Card className="bg-gradient-to-br from-pink-50 via-white to-blue-50">
+          <Card className="bg-sand">
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="bg-pink-100 p-3 rounded-full">

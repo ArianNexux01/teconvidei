@@ -1,157 +1,165 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { galleryApi } from '@/lib/api-client';
+import { apiErrorMessage } from '@/lib/api';
 import { useWedding } from '@/hooks/use-wedding';
-import { Image, Upload, CheckCircle, XCircle, Clock } from 'lucide-react';
+
+type Status = 'APPROVED' | 'PENDING_APPROVAL' | 'REJECTED';
+
+interface Photo {
+  id: string;
+  url: string;
+  caption: string | null;
+  uploadedBy: string | null;
+  status: Status;
+}
+
+const STATUS_LABEL: Record<Status, string> = {
+  APPROVED: 'Aprovada',
+  PENDING_APPROVAL: 'Pendente',
+  REJECTED: 'Rejeitada',
+};
+
+const STATUS_STYLE: Record<Status, string> = {
+  APPROVED: 'bg-green-100 text-green-800',
+  PENDING_APPROVAL: 'bg-amber-100 text-amber-800',
+  REJECTED: 'bg-red-100 text-red-800',
+};
+
+const FILTERS: { value: Status | 'ALL'; label: string }[] = [
+  { value: 'ALL', label: 'Todas' },
+  { value: 'PENDING_APPROVAL', label: 'Pendentes' },
+  { value: 'APPROVED', label: 'Aprovadas' },
+  { value: 'REJECTED', label: 'Rejeitadas' },
+];
 
 export default function GalleryPage() {
+  const queryClient = useQueryClient();
   const { data: wedding } = useWedding();
+  const [filter, setFilter] = useState<Status | 'ALL'>('ALL');
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
-  const { data: photos = [] } = useQuery({
-    queryKey: ['photos', wedding?.id],
-    queryFn: async () => {
-      if (!wedding?.id) return [];
-      const { data } = await galleryApi.getAll(wedding.id);
-      return data;
-    },
+  const queryKey = ['photos', wedding?.id];
+
+  const { data: photos = [], isLoading } = useQuery<Photo[]>({
+    queryKey,
     enabled: !!wedding?.id,
+    queryFn: async () => (await galleryApi.getAll(wedding.id)).data,
   });
 
-  const stats = {
-    total: photos.length,
-    approved: photos.filter((p: any) => p.status === 'APPROVED').length,
-    pending: photos.filter((p: any) => p.status === 'PENDING_APPROVAL').length,
-    rejected: photos.filter((p: any) => p.status === 'REJECTED').length,
-  };
+  const refresh = () => queryClient.invalidateQueries({ queryKey });
+  const onError = (error: unknown) => toast.error(apiErrorMessage(error, 'Não foi possível concluir a ação.'));
+
+  const approve = useMutation({ mutationFn: (id: string) => galleryApi.approve(id), onSuccess: refresh, onError });
+  const reject = useMutation({ mutationFn: (id: string) => galleryApi.reject(id), onSuccess: refresh, onError });
+  const remove = useMutation({
+    mutationFn: (id: string) => galleryApi.delete(id),
+    onSuccess: () => {
+      setConfirmingId(null);
+      refresh();
+    },
+    onError,
+  });
+
+  const count = (status: Status) => photos.filter((p) => p.status === status).length;
+  const visible = filter === 'ALL' ? photos : photos.filter((p) => p.status === filter);
+  const busy = approve.isPending || reject.isPending || remove.isPending;
+
+  const action =
+    'rounded-md border px-2.5 py-1 text-xs font-medium disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-serif mb-2">Galeria de Fotos</h1>
-        <p className="text-gray-600">Gerencie as fotos compartilhadas pelos convidados</p>
+        <h1 className="text-3xl font-bold text-gray-900">Galeria de fotos</h1>
+        <p className="mt-1 text-gray-600">Aprove as fotos enviadas pelos convidados antes de ficarem visíveis.</p>
       </div>
 
-      {/* Stats */}
-      <div className="grid md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Total</p>
-                <p className="text-2xl font-bold">{stats.total}</p>
-              </div>
-              <Image className="h-8 w-8 text-blue-600" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Aprovadas</p>
-                <p className="text-2xl font-bold">{stats.approved}</p>
-              </div>
-              <CheckCircle className="h-8 w-8 text-green-600" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Pendentes</p>
-                <p className="text-2xl font-bold">{stats.pending}</p>
-              </div>
-              <Clock className="h-8 w-8 text-yellow-600" />
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-600">Rejeitadas</p>
-                <p className="text-2xl font-bold">{stats.rejected}</p>
-              </div>
-              <XCircle className="h-8 w-8 text-red-600" />
-            </div>
-          </CardContent>
-        </Card>
+      <div className="rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-700">
+        O envio de fotos pelos convidados ainda não está disponível. Quando estiver, as fotos aparecem aqui para aprovação.
       </div>
 
-      {/* Gallery */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle>Fotos</CardTitle>
-              <CardDescription>Aprove ou rejeite fotos enviadas pelos convidados</CardDescription>
-            </div>
-            <Button>
-              <Upload className="h-4 w-4 mr-2" />
-              Upload de Fotos
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {photos.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
-              <Image className="h-12 w-12 mx-auto mb-4 text-gray-300" />
-              <p className="font-semibold mb-2">Nenhuma foto ainda</p>
-              <p className="text-sm">As fotos enviadas pelos convidados aparecerão aqui</p>
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-4 gap-4">
-              {photos.map((photo: any) => (
-                <div key={photo.id} className="relative group">
-                  <div className="aspect-square bg-gray-200 rounded-lg overflow-hidden">
-                    <img
-                      src={photo.url}
-                      alt={photo.caption || 'Foto do casamento'}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
-                    {photo.status === 'PENDING_APPROVAL' && (
-                      <>
-                        <Button size="sm" variant="secondary">
-                          <CheckCircle className="h-4 w-4 mr-1" />
-                          Aprovar
-                        </Button>
-                        <Button size="sm" variant="destructive">
-                          <XCircle className="h-4 w-4 mr-1" />
-                          Rejeitar
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                  <div className="absolute top-2 right-2">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs ${
-                        photo.status === 'APPROVED'
-                          ? 'bg-green-100 text-green-800'
-                          : photo.status === 'REJECTED'
-                          ? 'bg-red-100 text-red-800'
-                          : 'bg-yellow-100 text-yellow-800'
-                      }`}
-                    >
-                      {photo.status === 'APPROVED'
-                        ? 'Aprovada'
-                        : photo.status === 'REJECTED'
-                        ? 'Rejeitada'
-                        : 'Pendente'}
-                    </span>
-                  </div>
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por estado">
+        {FILTERS.map((item) => {
+          const total = item.value === 'ALL' ? photos.length : count(item.value);
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={filter === item.value}
+              onClick={() => setFilter(item.value)}
+              className={`rounded-full border px-3 py-1.5 text-sm ${
+                filter === item.value ? 'border-brand bg-sand font-medium text-brand' : 'border-gray-200 bg-white text-gray-700'
+              }`}
+            >
+              {item.label} ({total})
+            </button>
+          );
+        })}
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-gray-500">A carregar...</p>
+      ) : visible.length === 0 ? (
+        <div className="rounded-lg border border-gray-200 bg-white p-10 text-center">
+          <p className="font-medium text-gray-900">Nenhuma foto</p>
+          <p className="mt-1 text-sm text-gray-600">As fotos enviadas pelos convidados aparecerão aqui.</p>
+        </div>
+      ) : (
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {visible.map((photo) => (
+            <li key={photo.id} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+              <div className="relative aspect-square bg-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={photo.url} alt={photo.caption || 'Foto enviada por um convidado'} className="h-full w-full object-cover" />
+                <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-xs ${STATUS_STYLE[photo.status]}`}>
+                  {STATUS_LABEL[photo.status]}
+                </span>
+              </div>
+
+              <div className="space-y-2 p-3">
+                {(photo.caption || photo.uploadedBy) && (
+                  <p className="text-sm text-gray-600">
+                    {photo.caption}
+                    {photo.uploadedBy && <span className="block text-xs text-gray-500">por {photo.uploadedBy}</span>}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  {photo.status !== 'APPROVED' && (
+                    <button type="button" disabled={busy} onClick={() => approve.mutate(photo.id)} className={`${action} border-green-300 text-green-800 hover:bg-green-50`}>
+                      Aprovar
+                    </button>
+                  )}
+                  {photo.status !== 'REJECTED' && (
+                    <button type="button" disabled={busy} onClick={() => reject.mutate(photo.id)} className={`${action} border-gray-300 text-gray-700 hover:bg-gray-50`}>
+                      Rejeitar
+                    </button>
+                  )}
+                  {confirmingId === photo.id ? (
+                    <>
+                      <button type="button" disabled={busy} onClick={() => remove.mutate(photo.id)} className={`${action} border-red-400 bg-red-600 text-white hover:bg-red-700`}>
+                        Confirmar remoção
+                      </button>
+                      <button type="button" onClick={() => setConfirmingId(null)} className={`${action} border-gray-300 text-gray-700`}>
+                        Cancelar
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => setConfirmingId(photo.id)} className={`${action} border-red-300 text-red-700 hover:bg-red-50`}>
+                      Remover
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
-

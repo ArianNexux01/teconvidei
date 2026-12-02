@@ -1,148 +1,259 @@
 'use client';
 
+import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { FileText, Users, Heart, TrendingUp, Calendar, MessageSquare } from 'lucide-react';
-import { apiClient } from '@/lib/api-client';
+import { api, apiErrorMessage } from '@/lib/api';
+import { BarList, DailyBars, Kpi, LABELS, Panel, StackedBar, formatDate, formatKz, formatNumber, label } from '@/components/admin/widgets';
+
+interface PlatformStats {
+  generatedAt: string;
+  users: { total: number; active: number; newLast30Days: number; byRole: Record<string, number> };
+  weddings: {
+    total: number;
+    newLast30Days: number;
+    upcoming: number;
+    byStatus: Record<string, number>;
+    byEventType: Record<string, number>;
+    byPlan: Record<string, number>;
+  };
+  guests: { total: number; invitationSent: number; checkedIn: number; byRsvp: Record<string, number> };
+  invitations: { total: number; byStatus: Record<string, number> };
+  revenue: {
+    totalPaidKz: number;
+    paidCount: number;
+    paidLast30DaysKz: number;
+    paidLast30DaysCount: number;
+    byStatus: Record<string, { count: number; amountKz: number }>;
+    recent: {
+      id: string;
+      status: string;
+      method: string;
+      amountKz: number;
+      simulated: boolean;
+      createdAt: string;
+      user: { email: string };
+      plan: { name: string };
+      wedding: { coupleName1: string; coupleName2: string } | null;
+    }[];
+  };
+  marketplace: { vendorProfiles: number; vendorProfilesActive: number; contractsByStatus: Record<string, number> };
+  content: { gifts: number; photos: number };
+  series: { days: number; signups: { day: string; count: number }[]; weddings: { day: string; count: number }[] };
+}
 
 export default function AdminDashboard() {
-  // Buscar estatísticas de templates
-  const { data: templateStats } = useQuery({
-    queryKey: ['template-stats'],
-    queryFn: async () => {
-      const response = await apiClient.api.get('/admin/templates/stats');
-      return response.data;
-    },
+  const { data, isLoading, error, dataUpdatedAt } = useQuery<PlatformStats>({
+    queryKey: ['admin-platform-stats'],
+    queryFn: async () => (await api.get('/admin/platform/stats')).data,
+    refetchInterval: 60_000,
   });
 
-  const stats = [
-    {
-      title: 'Templates Ativos',
-      value: templateStats?.active || 0,
-      icon: FileText,
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-    },
-    {
-      title: 'Total de Templates',
-      value: templateStats?.total || 0,
-      icon: TrendingUp,
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
-    },
-    {
-      title: 'Casamentos',
-      value: '-',
-      icon: Heart,
-      color: 'text-pink-600',
-      bgColor: 'bg-pink-50',
-    },
-    {
-      title: 'Usuários',
-      value: '-',
-      icon: Users,
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-    },
-  ];
+  const { data: templateStats } = useQuery({
+    queryKey: ['template-stats'],
+    queryFn: async () => (await api.get('/admin/templates/stats')).data,
+  });
+
+  if (isLoading) {
+    return <p className="text-sm text-gray-500">A carregar estatísticas...</p>;
+  }
+
+  if (error || !data) {
+    return (
+      <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        {apiErrorMessage(error, 'Não foi possível carregar as estatísticas.')}
+      </div>
+    );
+  }
+
+  const rsvpTotal = data.guests.total;
+  const answered = (data.guests.byRsvp.ACCEPTED ?? 0) + (data.guests.byRsvp.DECLINED ?? 0) + (data.guests.byRsvp.MAYBE ?? 0);
+  const responseRate = rsvpTotal > 0 ? Math.round((answered / rsvpTotal) * 100) : 0;
+  const checkInRate =
+    data.guests.invitationSent > 0 ? Math.round((data.guests.checkedIn / data.guests.invitationSent) * 100) : 0;
+
+  const rsvpSegments = ['ACCEPTED', 'DECLINED', 'MAYBE', 'PENDING'].map((key) => ({
+    key,
+    label: LABELS.rsvp[key as keyof typeof LABELS.rsvp],
+    value: data.guests.byRsvp[key] ?? 0,
+  }));
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900">Dashboard Admin</h1>
-        <p className="text-gray-600 mt-1">Visão geral da plataforma Te Convidei</p>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900">Visão geral da plataforma</h1>
+          <p className="mt-1 text-gray-600">
+            Atualizado às {new Date(dataUpdatedAt || data.generatedAt).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
+          </p>
+        </div>
+        <nav className="flex gap-4 text-sm font-medium text-brand">
+          <Link href="/admin/users" className="hover:underline">Utilizadores</Link>
+          <Link href="/admin/weddings" className="hover:underline">Eventos</Link>
+          <Link href="/admin/templates" className="hover:underline">Modelos de convite</Link>
+        </nav>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => {
-          const Icon = stat.icon;
-          return (
-            <Card key={stat.title}>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-600">{stat.title}</p>
-                    <p className="text-3xl font-bold text-gray-900 mt-2">{stat.value}</p>
-                  </div>
-                  <div className={`${stat.bgColor} p-3 rounded-lg`}>
-                    <Icon className={`h-6 w-6 ${stat.color}`} />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+      {/* Indicadores principais */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi
+          title="Utilizadores"
+          value={formatNumber(data.users.total)}
+          detail={`${formatNumber(data.users.newLast30Days)} novos nos últimos 30 dias`}
+        />
+        <Kpi
+          title="Eventos"
+          value={formatNumber(data.weddings.total)}
+          detail={`${formatNumber(data.weddings.upcoming)} por realizar`}
+        />
+        <Kpi
+          title="Convidados"
+          value={formatNumber(data.guests.total)}
+          detail={`${responseRate}% já responderam`}
+        />
+        <Kpi
+          title="Receita"
+          value={formatKz(data.revenue.totalPaidKz)}
+          detail={`${formatKz(data.revenue.paidLast30DaysKz)} nos últimos 30 dias`}
+        />
       </div>
 
-      {/* Templates por Categoria */}
-      {templateStats?.byCategory && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Templates por Categoria</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {templateStats.byCategory.map((cat: any) => (
-                <div key={cat.category} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="w-2 h-2 bg-pink-500 rounded-full"></div>
-                    <span className="text-sm text-gray-700 capitalize">{cat.category || 'Sem categoria'}</span>
-                  </div>
-                  <span className="text-sm font-medium text-gray-900">{cat._count} templates</span>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      {/* Crescimento */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Panel title="Novos utilizadores" hint="Registos por dia, últimos 30 dias">
+          <DailyBars data={data.series.signups} caption="Registos" />
+        </Panel>
+        <Panel title="Novos eventos" hint="Eventos criados por dia, últimos 30 dias">
+          <DailyBars data={data.series.weddings} caption="Eventos" />
+        </Panel>
+      </div>
 
-      {/* Atividades Recentes */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
-            Atividades Recentes
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-sm text-gray-500 text-center py-8">
-            Nenhuma atividade recente
+      {/* Eventos e utilizadores */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Eventos por plano">
+          <BarList data={data.weddings.byPlan} labels={LABELS.plan} />
+        </Panel>
+        <Panel title="Eventos por estado">
+          <BarList data={data.weddings.byStatus} labels={LABELS.weddingStatus} />
+          <div className="mt-5 border-t border-gray-100 pt-4">
+            <p className="mb-3 text-sm font-medium text-gray-700">Por tipo</p>
+            <BarList data={data.weddings.byEventType} labels={LABELS.eventType} />
           </div>
-        </CardContent>
-      </Card>
+        </Panel>
+        <Panel title="Utilizadores por papel" hint={`${formatNumber(data.users.active)} de ${formatNumber(data.users.total)} contas ativas`}>
+          <BarList data={data.users.byRole} labels={LABELS.role} />
+        </Panel>
+      </div>
 
-      {/* Links Rápidos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="bg-pink-50 p-3 rounded-lg">
-                <FileText className="h-6 w-6 text-pink-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900">Gerenciar Templates</h3>
-                <p className="text-sm text-gray-600">Criar e editar templates de convites</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Convites e presença */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Respostas dos convidados" hint={`Taxa de resposta: ${responseRate}%`}>
+          <StackedBar segments={rsvpSegments} />
+        </Panel>
+        <Panel title="Convites" hint={`${formatNumber(data.invitations.total)} convites criados`}>
+          <BarList data={data.invitations.byStatus} labels={LABELS.invitation} />
+        </Panel>
+        <Panel title="Entrada nos eventos" hint="Convites validados à porta">
+          <p className="text-3xl font-semibold tracking-tight text-gray-900">
+            {formatNumber(data.guests.checkedIn)}
+            <span className="ml-2 text-base font-normal text-gray-500">de {formatNumber(data.guests.invitationSent)} convidados com convite enviado</span>
+          </p>
+          <div className="mt-4 h-2 rounded-full bg-gray-100" aria-hidden>
+            <div className="h-2 rounded-full bg-sage" style={{ width: `${checkInRate}%` }} />
+          </div>
+          <p className="mt-2 text-sm text-gray-500">{checkInRate}% já entraram</p>
+        </Panel>
+      </div>
 
-        <Card className="hover:shadow-lg transition-shadow cursor-pointer">
-          <CardContent className="p-6">
-            <div className="flex items-center gap-4">
-              <div className="bg-purple-50 p-3 rounded-lg">
-                <Users className="h-6 w-6 text-purple-600" />
+      {/* Receita */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Pagamentos por estado" hint="Só pagamentos reais">
+          {Object.keys(data.revenue.byStatus).length === 0 ? (
+            <p className="text-sm text-gray-500">Ainda não há pagamentos.</p>
+          ) : (
+            <ul className="space-y-3 text-sm">
+              {Object.entries(data.revenue.byStatus).map(([status, info]) => (
+                <li key={status} className="flex items-baseline justify-between">
+                  <span className="text-gray-700">{label(LABELS.payment, status)}</span>
+                  <span className="tabular-nums text-gray-900">
+                    <strong className="font-medium">{formatNumber(info.count)}</strong>
+                    <span className="ml-2 text-gray-500">{formatKz(info.amountKz)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <div className="lg:col-span-2">
+          <Panel title="Últimos pagamentos">
+            {data.revenue.recent.length === 0 ? (
+              <p className="text-sm text-gray-500">Ainda não há pagamentos.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="text-xs uppercase tracking-wide text-gray-500">
+                    <tr>
+                      <th className="pb-2 pr-4 font-medium">Data</th>
+                      <th className="pb-2 pr-4 font-medium">Conta</th>
+                      <th className="pb-2 pr-4 font-medium">Plano</th>
+                      <th className="pb-2 pr-4 text-right font-medium">Valor</th>
+                      <th className="pb-2 font-medium">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {data.revenue.recent.map((p) => (
+                      <tr key={p.id}>
+                        <td className="py-2 pr-4 text-gray-600">{formatDate(p.createdAt)}</td>
+                        <td className="py-2 pr-4 text-gray-900">{p.user.email}</td>
+                        <td className="py-2 pr-4 text-gray-700">{p.plan.name}</td>
+                        <td className="py-2 pr-4 text-right tabular-nums text-gray-900">{formatKz(p.amountKz)}</td>
+                        <td className="py-2 text-gray-700">
+                          {label(LABELS.payment, p.status)}
+                          {p.simulated && <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">teste</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              <div>
-                <h3 className="font-semibold text-gray-900">Gerenciar Usuários</h3>
-                <p className="text-sm text-gray-600">Ver e administrar usuários da plataforma</p>
-              </div>
+            )}
+          </Panel>
+        </div>
+      </div>
+
+      {/* Marketplace e conteúdo */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Panel title="Fornecedores" hint={`${formatNumber(data.marketplace.vendorProfilesActive)} de ${formatNumber(data.marketplace.vendorProfiles)} perfis ativos`}>
+          <p className="mb-3 text-sm font-medium text-gray-700">Contratos por estado</p>
+          <BarList data={data.marketplace.contractsByStatus} empty="Ainda não há contratos" />
+        </Panel>
+        <Panel title="Conteúdo">
+          <dl className="space-y-3 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-gray-700">Presentes na lista</dt>
+              <dd className="font-medium tabular-nums text-gray-900">{formatNumber(data.content.gifts)}</dd>
             </div>
-          </CardContent>
-        </Card>
+            <div className="flex justify-between">
+              <dt className="text-gray-700">Fotos enviadas</dt>
+              <dd className="font-medium tabular-nums text-gray-900">{formatNumber(data.content.photos)}</dd>
+            </div>
+          </dl>
+        </Panel>
+        {templateStats && (
+          <Panel title="Modelos de convite">
+            <dl className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-gray-700">Ativos</dt>
+                <dd className="font-medium tabular-nums text-gray-900">{templateStats.active ?? 0}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-gray-700">Total</dt>
+                <dd className="font-medium tabular-nums text-gray-900">{templateStats.total ?? 0}</dd>
+              </div>
+            </dl>
+          </Panel>
+        )}
       </div>
     </div>
   );
 }
-

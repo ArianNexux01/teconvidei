@@ -1,593 +1,561 @@
-'use client';
-
 import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
-  Heart,
-  CheckCircle,
-  Users,
-  Gift,
-  Calendar,
-  Map,
-  Mail,
-  Table2,
-  DollarSign,
-  Camera,
-  Clock,
-  Star,
-  Sparkles,
   ArrowRight,
-  Shield,
-  Zap,
-  Phone,
-  Quote,
-  TrendingUp,
-  MessageCircle
+  Check,
+  ClipboardCheck,
+  KeyRound,
+  Mail,
+  Palette,
+  ScanLine,
+  Smartphone,
+  Sparkles,
+  Store,
+  Users,
+  Wallet,
 } from 'lucide-react';
+import { HeroVisual, CheckInVisual } from '@/components/landing/visuals';
 
-export default function HomePage() {
+interface Plan {
+  code: string;
+  name: string;
+  description: string | null;
+  priceKz: number;
+  maxGuests: number | null;
+  features: string[];
+}
+
+// Valores usados se a API não responder. Os preços reais vêm de GET /plans.
+const FALLBACK_PLANS: Plan[] = [
+  { code: 'FREE', name: 'Gratuito', description: 'Para começar a organizar o seu evento.', priceKz: 0, maxGuests: 50, features: ['Até 50 convidados', 'Convites digitais com QR Code', 'Confirmação de presença online', 'Mesas e orçamento'] },
+  { code: 'ESSENTIAL', name: 'Essencial', description: 'Tudo o que precisa para um evento de média dimensão.', priceKz: 15000, maxGuests: 200, features: ['Até 200 convidados', 'Convites digitais com QR Code', 'Confirmação de presença online', 'Mesas e orçamento'] },
+  { code: 'COMPLETE', name: 'Completo', description: 'Sem limites de convidados nem de fotos.', priceKz: 35000, maxGuests: null, features: ['Convidados ilimitados', 'Convites digitais com QR Code', 'Confirmação de presença online', 'Mesas e orçamento'] },
+];
+
+async function getPlans(): Promise<Plan[]> {
+  const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+  try {
+    const res = await fetch(`${api}/plans`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return FALLBACK_PLANS;
+    const plans = (await res.json()) as Plan[];
+    return Array.isArray(plans) && plans.length > 0 ? plans : FALLBACK_PLANS;
+  } catch {
+    return FALLBACK_PLANS;
+  }
+}
+
+function formatKz(value: number): string {
+  if (value === 0) return 'Grátis';
+  return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} Kz`;
+}
+
+const focus =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper';
+
+const primaryButton = `inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(168,58,90,0.7)] transition-all hover:-translate-y-0.5 hover:bg-brand-dark hover:shadow-[0_16px_32px_-12px_rgba(168,58,90,0.75)] ${focus}`;
+
+const outlineButton = `inline-flex items-center justify-center gap-2 rounded-full border border-ink/80 px-7 py-3.5 text-sm font-semibold transition-colors hover:bg-ink hover:text-paper ${focus}`;
+
+const eyebrow = 'text-xs font-semibold uppercase tracking-[0.2em] text-brand';
+
+// Reveal ao carregar; desligado para quem pede menos movimento
+const reveal = 'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-4 motion-safe:duration-700 motion-safe:fill-mode-both';
+
+const TRUST = [
+  { icon: Users, text: 'Os convidados não precisam de conta' },
+  { icon: Palette, text: '40 modelos de convite' },
+  { icon: Wallet, text: 'Pagamento único por evento' },
+];
+
+const CHANNELS = [
+  { icon: Mail, text: 'Convite por email e SMS' },
+  { icon: ClipboardCheck, text: 'Confirmação online' },
+  { icon: ScanLine, text: 'Entrada por QR Code ou código' },
+  { icon: Users, text: 'Mesas e orçamento' },
+];
+
+const SHOWCASE = [
+  { name: 'Pêssego Dourado', style: 'Aguarela e ouro', file: 'pessego-dourado' },
+  { name: 'Damasco Salva', style: 'Ornamental', file: 'damasco-salva' },
+  { name: 'Rosas Bordô', style: 'Gala', file: 'rosas-bordo' },
+  { name: 'Marinho e Rosa', style: 'Romântico', file: 'marinho-rosa' },
+  { name: 'Ramos Dourados', style: 'Minimalista', file: 'ramos-dourados' },
+  { name: 'Videira Lavanda', style: 'Delicado', file: 'videira-lavanda' },
+];
+
+const STEPS = [
+  {
+    icon: Users,
+    title: 'Crie o evento e a lista',
+    text: 'Adicione os convidados um a um ou importe uma lista em CSV. Cada convidado fica com o seu convite, o seu QR Code e um código curto.',
+  },
+  {
+    icon: Mail,
+    title: 'Envie os convites',
+    text: 'Por email, com o convite em PDF no modelo que escolheu, e por SMS, com o código e o link para responder.',
+  },
+  {
+    icon: ClipboardCheck,
+    title: 'Acompanhe as respostas',
+    text: 'Veja quem aceitou, quem recusou e quem ainda não respondeu. Fica registado quem leva acompanhante e as restrições alimentares.',
+  },
+  {
+    icon: ScanLine,
+    title: 'Valide a entrada',
+    text: 'À porta, o protocolo lê o QR Code ou escreve o código que o convidado recebeu. Cada convite só entra uma vez.',
+  },
+];
+
+const FEATURES = [
+  { icon: Palette, title: 'Convites digitais', text: '40 modelos de convite em PDF, do clássico ao africano, com os nomes do casal e o QR Code de cada convidado.' },
+  { icon: ClipboardCheck, title: 'Confirmação de presença', text: 'O convidado responde por um link, sem criar conta. Aceita, recusa e indica se leva acompanhante.' },
+  { icon: KeyRound, title: 'Entrada sem conta', text: 'O casal dá um código ao protocolo, que abre a lista e o leitor de QR Code sem precisar de conta.' },
+  { icon: Users, title: 'Mesas', text: 'Distribua os convidados pelas mesas e peça uma sugestão de arranjo por grupo familiar.' },
+  { icon: Wallet, title: 'Orçamento', text: 'Registe o valor previsto, o gasto e o pago por categoria, e consulte o resumo a qualquer momento.' },
+  { icon: Store, title: 'Fornecedores', text: 'Encontre profissionais, envie pedidos de contrato e converse com eles na própria plataforma.' },
+];
+
+const COMING_SOON = [
+  'Lista de presentes para os convidados',
+  'Galeria de fotos colaborativa',
+  'Cronograma de tarefas',
+  'Página pública do evento',
+];
+
+const DOOR_POINTS = [
+  'O casal cria um código e entrega-o ao protocolo, sem conta',
+  'O convidado mostra o QR Code ou diz o código que recebeu por SMS ou email',
+  'Um convite já usado é recusado, com a hora da primeira entrada',
+];
+
+const FAQ = [
+  {
+    q: 'Os convidados precisam de criar conta?',
+    a: 'Não. Recebem o convite por email ou SMS e respondem através de um link pessoal. Só quem organiza o evento tem conta.',
+  },
+  {
+    q: 'Como funciona a validação à entrada?',
+    a: 'O casal cria um código na plataforma e entrega-o a quem recebe os convidados. Com esse código, sem conta, o protocolo vê a lista de convidados e lê o QR Code. Se o convidado não tiver o QR à mão, basta dizer o código curto do convite, que recebeu por email e SMS. Se o convite já tiver sido usado, a plataforma avisa.',
+  },
+  {
+    q: 'Como se paga?',
+    a: 'Por Multicaixa Express ou por Referência Multicaixa, num único pagamento por evento. Não há mensalidades. Se mudar para um plano superior mais tarde, paga apenas a diferença.',
+  },
+  {
+    q: 'O que acontece se ultrapassar o limite de convidados do plano?',
+    a: 'Não consegue adicionar mais convidados até mudar de plano. Os que já adicionou e os convites já enviados continuam a funcionar.',
+  },
+  {
+    q: 'Serve para eventos que não sejam casamentos?',
+    a: 'Hoje a plataforma está pensada para casamentos. Aniversários e eventos de empresa estão previstos.',
+  },
+];
+
+export default async function HomePage() {
+  const plans = await getPlans();
+  const highlighted = plans.length >= 3 ? plans[1].code : null;
+
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navbar */}
-      <nav className="border-b bg-white/95 backdrop-blur-sm sticky top-0 z-50 shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center hover:opacity-80 transition-opacity">
-            <Image
-              src="/images/logo.svg"
-              alt="Te Convidei"
-              width={160}
-              height={48}
-              priority
-            />
+    <div className="min-h-screen bg-paper text-ink">
+      {/* Cabeçalho */}
+      <header className="sticky top-0 z-50 border-b border-hairline/80 bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
+          <Link href="/" className={`rounded-sm ${focus}`} aria-label="Te Convidei, página inicial">
+            <Image src="/images/logo.svg" alt="Te Convidei" width={150} height={39} priority />
           </Link>
-          <div className="flex items-center gap-3">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/scan-invite">
-                <Camera className="mr-2 h-4 w-4" />
-                Validar Convite
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/auth/login">Entrar</Link>
-            </Button>
-            <Button asChild size="sm" className="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600">
-              <Link href="/auth/register">
-                <Heart className="mr-2 h-4 w-4" />
-                Começar Grátis
-              </Link>
-            </Button>
+
+          <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-ink-soft md:flex">
+            <a href="#modelos" className={`rounded-sm hover:text-ink ${focus}`}>Modelos</a>
+            <a href="#como-funciona" className={`rounded-sm hover:text-ink ${focus}`}>Como funciona</a>
+            <a href="#funcionalidades" className={`rounded-sm hover:text-ink ${focus}`}>Funcionalidades</a>
+            <a href="#precos" className={`rounded-sm hover:text-ink ${focus}`}>Preços</a>
+            <a href="#perguntas" className={`rounded-sm hover:text-ink ${focus}`}>Perguntas</a>
+          </nav>
+
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link href="/auth/login" className={`rounded-sm px-2 py-2 text-sm font-medium hover:text-brand ${focus}`}>
+              Entrar
+            </Link>
+            <Link href="/auth/register" className={`${primaryButton} !px-5 !py-2.5`}>
+              Criar conta
+            </Link>
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-pink-50 via-white to-white py-20 md:py-32 overflow-hidden">
-        {/* Decorative circles */}
-        <div className="absolute top-20 left-10 w-72 h-72 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-        <div className="absolute top-40 right-10 w-72 h-72 bg-rose-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute -bottom-20 left-1/2 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
-
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-white rounded-full border border-pink-200 mb-6 shadow-sm hover:shadow-md transition-shadow">
-            <Sparkles className="h-4 w-4 text-pink-500" />
-            <span className="text-sm font-medium text-gray-700">Mais de 1000 casais já confiam em nós</span>
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-32 -top-24 h-[28rem] w-[28rem] rounded-full bg-[#F7D9D4] opacity-70 blur-3xl" />
+            <div className="absolute -right-24 top-10 h-[26rem] w-[26rem] rounded-full bg-[#EADCF2] opacity-60 blur-3xl" />
+            <div className="absolute bottom-0 left-1/3 h-72 w-72 rounded-full bg-[#F8E7CF] opacity-60 blur-3xl" />
           </div>
 
-          <h1 className="font-serif text-5xl md:text-7xl font-bold text-gray-900 mb-6 leading-tight">
-            Organize o casamento dos <br />
-            <span className="bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 bg-clip-text text-transparent animate-gradient">
-              seus sonhos
-            </span>
-          </h1>
-
-          <p className="text-xl text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
-            Plataforma completa com IA para ajudar você a planejar cada detalhe.
-            <br />Simples, elegante e eficiente. 💕
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Button asChild size="lg" className="text-lg bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-lg hover:shadow-xl transition-all hover:scale-105">
-              <Link href="/auth/register">
-                <Heart className="mr-2 h-5 w-5" />
-                Começar Grátis Agora
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="lg" className="text-lg border-2 hover:bg-pink-50 hover:border-pink-300 transition-all">
-              <Link href="/auth/login">
-                Já tenho conta
-              </Link>
-            </Button>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            {[
-              { value: '1.2K+', label: 'Casamentos', icon: Heart },
-              { value: '50K+', label: 'Convidados', icon: Users },
-              { value: '5K+', label: 'Fornecedores', icon: Star },
-              { value: '98%', label: 'Satisfação', icon: TrendingUp },
-            ].map((stat, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 border border-gray-100">
-                <stat.icon className="h-6 w-6 text-pink-500 mx-auto mb-2" />
-                <div className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-rose-600 bg-clip-text text-transparent">{stat.value}</div>
-                <div className="text-sm text-gray-600 font-medium">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section - MELHORADO */}
-      <section className="py-24 bg-gradient-to-b from-white via-gray-50 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <Badge className="mb-4 bg-pink-100 text-pink-700 hover:bg-pink-200 px-4 py-2">
-              Funcionalidades Completas
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-4">
-              Tudo que você precisa em um só lugar
-            </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-              Ferramentas profissionais e intuitivas para transformar o planejamento do seu casamento
-              em uma experiência memorável e sem estresse
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
-            {[
-              {
-                icon: Users,
-                title: 'Gestão de Convidados',
-                description: 'Liste, organize e acompanhe confirmações. Envie convites digitais lindos e personalizados.',
-                gradient: 'from-blue-500 to-cyan-500',
-                lightBg: 'bg-blue-50',
-                darkColor: 'text-blue-700'
-              },
-              {
-                icon: Table2,
-                title: 'Mesas e Disposição',
-                description: 'Organize visualmente onde cada convidado vai sentar. Drag & drop intuitivo e sugestões automáticas.',
-                gradient: 'from-purple-500 to-pink-500',
-                lightBg: 'bg-purple-50',
-                darkColor: 'text-purple-700'
-              },
-              {
-                icon: DollarSign,
-                title: 'Controle Financeiro',
-                description: 'Orçamento detalhado, gráficos em tempo real e alertas inteligentes para não estourar o budget.',
-                gradient: 'from-emerald-500 to-teal-500',
-                lightBg: 'bg-emerald-50',
-                darkColor: 'text-emerald-700'
-              },
-              {
-                icon: Calendar,
-                title: 'Timeline e Tarefas',
-                description: 'Cronograma completo com checklist automático baseado na data do casamento. Nunca perca um prazo!',
-                gradient: 'from-orange-500 to-red-500',
-                lightBg: 'bg-orange-50',
-                darkColor: 'text-orange-700'
-              },
-              {
-                icon: Gift,
-                title: 'Lista de Presentes',
-                description: 'Crie sua lista ou fundo financeiro. Pagamentos online seguros e notificações em tempo real.',
-                gradient: 'from-pink-500 to-rose-500',
-                lightBg: 'bg-pink-50',
-                darkColor: 'text-pink-700'
-              },
-              {
-                icon: Camera,
-                title: 'Galeria Colaborativa',
-                description: 'Convidados enviam fotos ao vivo. Crie um álbum coletivo das memórias mais especiais.',
-                gradient: 'from-indigo-500 to-purple-500',
-                lightBg: 'bg-indigo-50',
-                darkColor: 'text-indigo-700'
-              },
-              {
-                icon: Map,
-                title: 'Site do Casamento',
-                description: 'Página personalizada com todas as infos. 3 templates lindos, domínio próprio e 100% responsivo.',
-                gradient: 'from-teal-500 to-cyan-500',
-                lightBg: 'bg-teal-50',
-                darkColor: 'text-teal-700'
-              },
-              {
-                icon: Star,
-                title: 'Marketplace',
-                description: 'Encontre os melhores fornecedores da região. Avaliações reais, portfólio e chat direto.',
-                gradient: 'from-yellow-500 to-amber-500',
-                lightBg: 'bg-yellow-50',
-                darkColor: 'text-yellow-700'
-              },
-              {
-                icon: Heart,
-                title: 'Padrinhos VIP',
-                description: 'Área exclusiva para coordenar com madrinhas e padrinhos. Chat de grupo e tarefas colaborativas.',
-                gradient: 'from-red-500 to-pink-500',
-                lightBg: 'bg-red-50',
-                darkColor: 'text-red-700'
-              },
-            ].map((feature, idx) => (
-              <Card
-                key={idx}
-                className={`group border-0 shadow-md hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 ${feature.lightBg} overflow-hidden relative`}
-              >
-                {/* Gradient decoration */}
-                <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${feature.gradient}`}></div>
-
-                <CardHeader className="pb-4">
-                  <div className={`inline-flex p-4 rounded-2xl bg-gradient-to-br ${feature.gradient} mb-4 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300 shadow-lg`}>
-                    <feature.icon className="h-7 w-7 text-white" />
-                  </div>
-                  <CardTitle className={`text-xl font-bold ${feature.darkColor} group-hover:text-gray-900 transition-colors`}>
-                    {feature.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription className="text-base text-gray-700 leading-relaxed">
-                    {feature.description}
-                  </CardDescription>
-                </CardContent>
-
-                {/* Hover effect decoration */}
-                <div className={`absolute bottom-0 right-0 w-32 h-32 bg-gradient-to-br ${feature.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300 rounded-full blur-2xl -mb-16 -mr-16`}></div>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials - NOVO */}
-      <section className="py-20 bg-gradient-to-r from-pink-500 via-rose-500 to-pink-500">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-white mb-4">
-              O que os casais dizem
-            </h2>
-            <p className="text-white/90 text-lg max-w-2xl mx-auto">
-              Histórias reais de quem já organizou o casamento dos sonhos com a gente
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                name: 'Maria & João',
-                date: 'Casados em Jun/2024',
-                text: 'Simplesmente PERFEITO! Conseguimos organizar tudo em 3 meses. A plataforma é super intuitiva e nos salvou muito tempo.',
-                rating: 5
-              },
-              {
-                name: 'Ana & Carlos',
-                date: 'Casados em Ago/2024',
-                text: 'O controle de orçamento foi essencial. Não gastamos mais do que planejamos e ainda conseguimos economizar!',
-                rating: 5
-              },
-              {
-                name: 'Julia & Pedro',
-                date: 'Casados em Set/2024',
-                text: 'A galeria colaborativa foi incrível! Recebemos mais de 500 fotos dos convidados no mesmo dia. Amamos! 💕',
-                rating: 5
-              },
-            ].map((testimonial, idx) => (
-              <Card key={idx} className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-1">
-                <CardContent className="pt-6">
-                  <Quote className="h-8 w-8 text-pink-300 mb-4" />
-                  <p className="text-gray-700 mb-4 leading-relaxed italic">
-                    "{testimonial.text}"
-                  </p>
-                  <div className="flex items-center gap-1 mb-3">
-                    {[...Array(testimonial.rating)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <div className="font-bold text-gray-900">{testimonial.name}</div>
-                  <div className="text-sm text-gray-500">{testimonial.date}</div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-24 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-16">
-            <Badge className="mb-4 bg-purple-100 text-purple-700 hover:bg-purple-200 px-4 py-2">
-              Processo Simples
-            </Badge>
-            <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-4">
-              Como funciona?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Três passos simples para começar a organizar o casamento perfeito
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {[
-              {
-                step: '01',
-                title: 'Crie sua conta grátis',
-                description: 'Cadastro rápido em menos de 2 minutos. Sem cartão de crédito. Sem pegadinhas.',
-                icon: Zap,
-                color: 'from-yellow-400 to-orange-500'
-              },
-              {
-                step: '02',
-                title: 'Configure seu evento',
-                description: 'Adicione data, local e informações básicas. Nosso assistente te guia em cada passo.',
-                icon: Heart,
-                color: 'from-pink-400 to-rose-500'
-              },
-              {
-                step: '03',
-                title: 'Organize com facilidade',
-                description: 'Use todas as ferramentas para gerenciar convidados, orçamento, fornecedores e muito mais.',
-                icon: CheckCircle,
-                color: 'from-green-400 to-emerald-500'
-              },
-            ].map((step, idx) => (
-              <div key={idx} className="relative group">
-                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all border-2 border-gray-100 hover:border-pink-200 h-full">
-                  <div className={`absolute -top-6 left-8 bg-gradient-to-r ${step.color} text-white w-16 h-16 rounded-2xl flex items-center justify-center text-2xl font-bold shadow-xl group-hover:scale-110 transition-transform`}>
-                    {step.step}
-                  </div>
-                  <div className={`inline-flex p-3 rounded-xl bg-gradient-to-br ${step.color} mb-6 mt-6`}>
-                    <step.icon className="h-6 w-6 text-white" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-gray-900 mb-3">{step.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{step.description}</p>
-                </div>
-                {idx < 2 && (
-                  <div className="hidden lg:block absolute top-1/2 -right-4 transform translate-x-1/2 -translate-y-1/2 z-10">
-                    <div className="bg-pink-100 rounded-full p-2">
-                      <ArrowRight className="h-6 w-6 text-pink-500" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits */}
-      <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
-            <div>
-              <Badge className="mb-4 bg-green-100 text-green-700 hover:bg-green-200 px-4 py-2">
-                Por que escolher?
-              </Badge>
-              <h2 className="text-4xl md:text-5xl font-serif font-bold text-gray-900 mb-6">
-                Tecnologia + Amor = Casamento Perfeito
-              </h2>
-              <p className="text-lg text-gray-600 mb-8">
-                Desenvolvemos a plataforma pensando em cada detalhe da sua jornada.
-                Do noivado à lua de mel, estamos com você! 💍
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-12 sm:px-8 md:pb-24 md:pt-16 lg:grid-cols-12 lg:gap-8 lg:pt-20">
+            <div className={`lg:col-span-6 ${reveal}`}>
+              <p className="inline-flex items-center gap-2 rounded-full border border-hairline bg-white/80 px-4 py-1.5 text-xs font-medium text-ink-soft shadow-sm backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
+                Convites, confirmações e entrada num só lugar
               </p>
-              <div className="space-y-6">
-                {[
-                  {
-                    icon: Shield,
-                    title: 'Segurança Total',
-                    description: 'Criptografia de ponta e proteção LGPD. Seus dados estão seguros conosco.',
-                    color: 'text-green-600',
-                    bg: 'bg-green-100'
-                  },
-                  {
-                    icon: Zap,
-                    title: 'Super Rápido',
-                    description: 'Interface moderna e responsiva. Tudo acontece em tempo real, sem demoras.',
-                    color: 'text-yellow-600',
-                    bg: 'bg-yellow-100'
-                  },
-                  {
-                    icon: MessageCircle,
-                    title: 'Suporte Dedicado',
-                    description: 'Time de especialistas pronto para ajudar via chat, email ou telefone.',
-                    color: 'text-blue-600',
-                    bg: 'bg-blue-100'
-                  },
-                  {
-                    icon: Heart,
-                    title: 'Feito com Amor',
-                    description: 'Cada pixel foi pensado para tornar seu planejamento mais leve e feliz.',
-                    color: 'text-pink-600',
-                    bg: 'bg-pink-100'
-                  },
-                ].map((benefit, idx) => (
-                  <div key={idx} className="flex gap-4 items-start group">
-                    <div className={`p-3 ${benefit.bg} rounded-xl group-hover:scale-110 transition-transform shadow-sm`}>
-                      <benefit.icon className={`h-6 w-6 ${benefit.color}`} />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900 mb-1">{benefit.title}</h3>
-                      <p className="text-gray-600 leading-relaxed">{benefit.description}</p>
-                    </div>
-                  </div>
+              <h1 className="mt-6 text-balance font-display text-[2.6rem] leading-[1.04] tracking-tight sm:text-5xl lg:text-[3.6rem]">
+                Saiba <span className="italic text-brand">quem vem</span> ao seu casamento e receba cada convidado à porta.
+              </h1>
+              <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-ink-soft">
+                Envie convites com QR Code por email e SMS, receba as confirmações online, organize as mesas e valide a
+                entrada no telemóvel. Comece grátis, com até 50 convidados.
+              </p>
+              <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link href="/auth/register" className={primaryButton}>
+                  Criar conta grátis
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+                <a
+                  href="#modelos"
+                  className={`rounded-sm text-sm font-medium underline decoration-hairline decoration-2 underline-offset-8 hover:decoration-brand ${focus}`}
+                >
+                  Ver os modelos
+                </a>
+              </div>
+              <ul className="mt-10 grid gap-3 text-sm text-ink-soft sm:grid-cols-1">
+                {TRUST.map(({ icon: Icon, text }) => (
+                  <li key={text} className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-hairline">
+                      <Icon className="h-4 w-4 text-brand" aria-hidden />
+                    </span>
+                    {text}
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-tr from-pink-200 to-rose-200 rounded-3xl transform rotate-3 opacity-50"></div>
-              <div className="relative bg-white rounded-3xl shadow-2xl p-8 border-4 border-pink-100 backdrop-blur">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-5 bg-gradient-to-r from-pink-50 to-rose-50 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex items-center gap-3">
-                      <Users className="h-8 w-8 text-pink-500" />
-                      <span className="font-semibold text-gray-700">Total de Convidados</span>
-                    </div>
-                    <span className="text-3xl font-bold text-pink-600">156</span>
-                  </div>
-                  <div className="flex items-center justify-between p-5 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex items-center gap-3">
-                      <CheckCircle className="h-8 w-8 text-green-500" />
-                      <span className="font-semibold text-gray-700">Confirmados</span>
-                    </div>
-                    <span className="text-3xl font-bold text-green-600">142</span>
-                  </div>
-                  <div className="flex items-center justify-between p-5 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                    <div className="flex items-center gap-3">
-                      <DollarSign className="h-8 w-8 text-blue-500" />
-                      <span className="font-semibold text-gray-700">Orçamento Usado</span>
-                    </div>
-                    <span className="text-3xl font-bold text-blue-600">78%</span>
-                  </div>
-                  <div className="p-5 bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl text-center shadow-sm hover:shadow-md transition-shadow">
-                    <Clock className="h-10 w-10 text-purple-600 mx-auto mb-2" />
-                    <p className="text-2xl font-bold text-gray-900">45 dias</p>
-                    <p className="text-sm text-gray-600">para o grande dia!</p>
-                  </div>
-                </div>
-              </div>
+            <div className={`lg:col-span-6 ${reveal} motion-safe:delay-150`}>
+              <HeroVisual />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA Section */}
-      <section className="py-24 bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 text-white relative overflow-hidden">
-        {/* Decorative elements */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-10 left-10 w-64 h-64 border-4 border-white rounded-full"></div>
-          <div className="absolute bottom-10 right-10 w-96 h-96 border-4 border-white rounded-full"></div>
-        </div>
+        {/* Faixa de canais */}
+        <section aria-label="Resumo" className="border-y border-hairline bg-white">
+          <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-y-5 px-5 py-6 sm:px-8 md:grid-cols-4">
+            {CHANNELS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center justify-center gap-3 text-sm font-medium text-ink md:justify-start">
+                <Icon className="h-5 w-5 shrink-0 text-brand" aria-hidden />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <div className="container mx-auto px-4 text-center relative z-10">
-          <h2 className="text-4xl md:text-6xl font-serif font-bold mb-6">
-            Pronto para começar sua jornada?
-          </h2>
-          <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto opacity-95 leading-relaxed">
-            Junte-se a milhares de casais que já estão vivendo a melhor fase das suas vidas
-            com organização e tranquilidade
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button asChild size="lg" variant="secondary" className="text-lg shadow-2xl hover:shadow-3xl transition-all hover:scale-105 px-8 py-6">
-              <Link href="/auth/register">
-                <Heart className="mr-2 h-5 w-5" />
-                Criar Conta Grátis
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="text-lg border-2 border-white text-white hover:bg-white/20 backdrop-blur-sm px-8 py-6">
-              <Link href="/auth/register-vendor">
-                <Star className="mr-2 h-5 w-5" />
-                Sou Fornecedor
-              </Link>
-            </Button>
-          </div>
-          <p className="mt-8 text-white/80 text-sm">
-            💳 Sem cartão de crédito • ✨ Começe grátis • 🔒 100% Seguro
-          </p>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-16">
-        <div className="container mx-auto px-4">
-          <div className="grid md:grid-cols-4 gap-12 mb-12">
-            <div>
-              <Image
-                src="/images/logo.svg"
-                alt="Te Convidei"
-                width={140}
-                height={42}
-                className="mb-4 brightness-0 invert"
-              />
-              <p className="text-sm text-gray-400 leading-relaxed mb-4">
-                A plataforma mais completa para organizar o casamento dos seus sonhos.
+        {/* Modelos */}
+        <section id="modelos" className="relative scroll-mt-16 overflow-hidden">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+            <div className="mx-auto max-w-2xl text-center">
+              <p className={eyebrow}>Modelos de convite</p>
+              <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+                Um convite com a sua cara
+              </h2>
+              <p className="mt-5 text-pretty leading-relaxed text-ink-soft">
+                Escolha entre 40 modelos, do aguarela ao africano, do minimalista ao de gala. Cada convidado recebe o
+                convite com o seu nome, o QR Code e o código de entrada.
               </p>
-              <div className="flex gap-3">
-                {/* Social icons could go here */}
+            </div>
+
+            <ul className="mt-14 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 lg:gap-x-8">
+              {SHOWCASE.map((template, index) => (
+                <li key={template.file} className={index % 3 === 1 ? 'sm:mt-10' : ''}>
+                  <div className="group overflow-hidden rounded-md bg-white shadow-[0_22px_50px_-28px_rgba(34,28,26,0.55)] ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-28px_rgba(34,28,26,0.65)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/landing/${template.file}.webp`}
+                      alt={`Convite do modelo ${template.name}`}
+                      width={640}
+                      height={905}
+                      loading="lazy"
+                      decoding="async"
+                      className="block h-auto w-full"
+                    />
+                  </div>
+                  <p className="mt-4 font-display text-lg leading-tight">{template.name}</p>
+                  <p className="text-sm text-ink-soft">{template.style}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-14 text-center">
+              <Link href="/auth/register" className={outlineButton}>
+                Ver os 40 modelos
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        {/* Como funciona */}
+        <section id="como-funciona" className="scroll-mt-16 border-y border-hairline bg-sand">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
+            <div className="max-w-2xl">
+              <p className={eyebrow}>Como funciona</p>
+              <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+                Do convite à entrada, em quatro passos
+              </h2>
+              <p className="mt-5 leading-relaxed text-ink-soft">
+                Sem folhas de cálculo, sem mensagens a perguntar quem já respondeu e sem listas em papel à porta.
+              </p>
+            </div>
+
+            <ol className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+              {STEPS.map(({ icon: Icon, title, text }, index) => (
+                <li
+                  key={title}
+                  className="relative rounded-2xl border border-hairline bg-white p-7 shadow-[0_18px_40px_-30px_rgba(34,28,26,0.5)]"
+                >
+                  <span className="absolute right-6 top-5 font-display text-5xl leading-none text-brand/15" aria-hidden>
+                    {index + 1}
+                  </span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <h3 className="mt-6 text-lg font-semibold">
+                    <span className="sr-only">Passo {index + 1}: </span>
+                    {title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Funcionalidades */}
+        <section id="funcionalidades" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="max-w-2xl">
+            <p className={eyebrow}>Funcionalidades</p>
+            <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+              O que já pode fazer hoje
+            </h2>
+            <p className="mt-5 leading-relaxed text-ink-soft">
+              Estas funcionalidades estão disponíveis em todos os planos, dentro dos limites de convidados de cada um.
+            </p>
+          </div>
+
+          <ul className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, text }) => (
+              <li
+                key={title}
+                className="group rounded-2xl border border-hairline bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-[0_24px_50px_-30px_rgba(168,58,90,0.5)]"
+              >
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-sand text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{text}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-8 rounded-2xl border border-dashed border-hairline bg-white/60 p-6 sm:p-8">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-soft">A caminho</h3>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {COMING_SOON.map((item) => (
+                <li key={item} className="rounded-full border border-hairline bg-white px-4 py-1.5 text-sm text-ink-soft">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Validação à entrada */}
+        <section className="relative overflow-hidden bg-ink text-paper">
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute -right-20 -top-20 h-96 w-96 rounded-full bg-brand/30 blur-3xl" />
+            <div className="absolute -bottom-24 left-0 h-80 w-80 rounded-full bg-[#7D5AA6]/25 blur-3xl" />
+          </div>
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-20 lg:py-28">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#F2C879]">
+                <Smartphone className="h-4 w-4" aria-hidden />
+                Validação de entrada
+              </p>
+              <h2 className="mt-4 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+                À porta, saiba logo quem pode entrar
+              </h2>
+              <p className="mt-5 max-w-lg leading-relaxed text-paper/75">
+                Quem recebe os convidados não precisa de conta nem de instalar nada. Abre a página no telemóvel, escreve o
+                código do evento e fica com a lista e o leitor à mão.
+              </p>
+              <ul className="mt-8 space-y-4">
+                {DOOR_POINTS.map((point) => (
+                  <li key={point} className="flex gap-3 text-paper/90">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10">
+                      <Check className="h-3.5 w-3.5 text-[#F2C879]" aria-hidden />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <CheckInVisual />
+          </div>
+        </section>
+
+        {/* Preços */}
+        <section id="precos" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className={eyebrow}>Preços</p>
+            <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+              Pague uma vez por evento
+            </h2>
+            <p className="mt-5 leading-relaxed text-ink-soft">
+              Sem mensalidades. O plano gratuito não tem prazo e pode mudar de plano quando precisar.
+            </p>
+          </div>
+
+          <div className="mt-14 grid items-stretch gap-6 md:grid-cols-3">
+            {plans.map((plan) => {
+              const isHighlighted = plan.code === highlighted;
+              return (
+                <article
+                  key={plan.code}
+                  className={`relative flex flex-col rounded-3xl border bg-white p-8 transition-shadow ${
+                    isHighlighted
+                      ? 'border-brand shadow-[0_30px_60px_-30px_rgba(168,58,90,0.55)] md:-translate-y-3'
+                      : 'border-hairline shadow-[0_18px_40px_-32px_rgba(34,28,26,0.5)]'
+                  }`}
+                >
+                  {isHighlighted && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand px-4 py-1 text-xs font-semibold text-white">
+                      Mais escolhido
+                    </span>
+                  )}
+                  <h3 className="text-lg font-semibold">{plan.name}</h3>
+                  <p className="mt-4 font-display text-5xl tracking-tight">{formatKz(plan.priceKz)}</p>
+                  <p className="mt-1 text-sm text-ink-soft">
+                    {plan.priceKz === 0 ? 'Sem prazo' : 'Pagamento único por evento'}
+                  </p>
+                  {plan.description && <p className="mt-4 min-h-[2.75rem] text-sm leading-relaxed text-ink-soft">{plan.description}</p>}
+
+                  <ul className="mt-6 space-y-3 border-t border-hairline pt-6 text-sm">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex gap-3">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sage/10">
+                          <Check className="h-3 w-3 text-sage" aria-hidden />
+                        </span>
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-auto flex flex-col pt-8">
+                    <Link href="/auth/register" className={isHighlighted ? primaryButton : outlineButton}>
+                      {plan.priceKz === 0 ? 'Começar grátis' : `Escolher ${plan.name}`}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          <p className="mt-8 text-center text-sm text-ink-soft">
+            Pagamento por Multicaixa Express ou Referência Multicaixa. Ao mudar para um plano superior, paga apenas a
+            diferença.
+          </p>
+        </section>
+
+        {/* Fornecedores */}
+        <section className="border-y border-hairline bg-sand">
+          <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-8 md:flex-row md:items-center">
+            <div className="flex max-w-2xl gap-5">
+              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-brand shadow-sm ring-1 ring-hairline sm:flex">
+                <Store className="h-6 w-6" aria-hidden />
+              </span>
+              <div>
+                <h2 className="font-display text-2xl tracking-tight sm:text-3xl">Presta serviços para eventos?</h2>
+                <p className="mt-3 leading-relaxed text-ink-soft">
+                  Fotografia, catering, decoração, música e muito mais. Crie o perfil da sua empresa e receba pedidos de
+                  casais e organizadores.
+                </p>
               </div>
             </div>
+            <Link href="/auth/register-vendor" className={`${outlineButton} shrink-0 bg-white/60`}>
+              Registar a minha empresa
+            </Link>
+          </div>
+        </section>
 
-            <div>
-              <h3 className="font-bold text-white mb-4 text-lg">Para Casais</h3>
-              <ul className="space-y-3 text-sm">
-                <li><Link href="/auth/register" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Criar Conta
-                </Link></li>
-                <li><Link href="/auth/login" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Fazer Login
-                </Link></li>
-                <li><Link href="#" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Funcionalidades
-                </Link></li>
-              </ul>
+        {/* Perguntas */}
+        <section id="perguntas" className="mx-auto max-w-3xl scroll-mt-16 px-5 py-20 sm:px-8 lg:py-28">
+          <div className="text-center">
+            <p className={eyebrow}>Perguntas</p>
+            <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+              Perguntas frequentes
+            </h2>
+          </div>
+          <div className="mt-12 space-y-3">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group rounded-2xl border border-hairline bg-white px-6 open:shadow-[0_18px_40px_-32px_rgba(34,28,26,0.5)]">
+                <summary
+                  className={`flex cursor-pointer list-none items-center justify-between gap-6 rounded-2xl py-5 text-left font-medium [&::-webkit-details-marker]:hidden ${focus}`}
+                >
+                  {item.q}
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sand text-lg leading-none text-brand transition-transform group-open:rotate-45"
+                    aria-hidden
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="max-w-2xl pb-6 leading-relaxed text-ink-soft">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* Chamada final */}
+        <section className="px-5 pb-20 sm:px-8 lg:pb-28">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-dark via-brand to-[#C2587A] px-6 py-16 text-center text-white sm:px-12 lg:py-24">
+            <div aria-hidden className="pointer-events-none absolute inset-0">
+              <div className="absolute -left-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
+              <div className="absolute -bottom-20 -right-10 h-80 w-80 rounded-full bg-[#F2C879]/20 blur-3xl" />
             </div>
-
-            <div>
-              <h3 className="font-bold text-white mb-4 text-lg">Para Fornecedores</h3>
-              <ul className="space-y-3 text-sm">
-                <li><Link href="/auth/register-vendor" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Cadastrar Empresa
-                </Link></li>
-                <li><Link href="#" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Planos
-                </Link></li>
-                <li><Link href="#" className="hover:text-pink-400 transition-colors flex items-center gap-2">
-                  <ArrowRight className="h-3 w-3" /> Suporte
-                </Link></li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-bold text-white mb-4 text-lg">Contato</h3>
-              <ul className="space-y-3 text-sm">
-                <li className="flex items-center gap-2 hover:text-pink-400 transition-colors">
-                  <Mail className="h-4 w-4" />
-                  contato@casamento.app
-                </li>
-                <li className="flex items-center gap-2 hover:text-pink-400 transition-colors">
-                  <Phone className="h-4 w-4" />
-                  (11) 99999-9999
-                </li>
-              </ul>
+            <div className="relative">
+              <h2 className="mx-auto max-w-2xl text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">
+                Comece pelo plano gratuito
+              </h2>
+              <p className="mx-auto mt-5 max-w-xl text-balance leading-relaxed text-white/85">
+                Crie o evento, adicione os primeiros convidados e envie o primeiro convite hoje.
+              </p>
+              <Link
+                href="/auth/register"
+                className="mt-9 inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-brand-dark shadow-lg transition-all hover:-translate-y-0.5 hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand"
+              >
+                Criar conta grátis
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
             </div>
           </div>
+        </section>
+      </main>
 
-          <div className="border-t border-gray-800 pt-8 text-center">
-            <p className="text-sm text-gray-400">
-              &copy; {new Date().getFullYear()} Te Convidei. Todos os direitos reservados.
-            </p>
-            <p className="text-xs text-gray-500 mt-2">
-              Feito com 💕 para casais apaixonados
-            </p>
+      {/* Rodapé */}
+      <footer className="border-t border-hairline bg-white">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-soft sm:px-8 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
+            <Image src="/images/logo.svg" alt="Te Convidei" width={110} height={29} />
+            <p>&copy; {new Date().getFullYear()} Te Convidei</p>
           </div>
+          <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-2">
+            <Link href="/auth/login" className={`rounded-sm hover:text-ink ${focus}`}>Entrar</Link>
+            <Link href="/auth/register" className={`rounded-sm hover:text-ink ${focus}`}>Criar conta</Link>
+            <Link href="/auth/register-vendor" className={`rounded-sm hover:text-ink ${focus}`}>Sou fornecedor</Link>
+            <Link href="/scan-invite" className={`rounded-sm hover:text-ink ${focus}`}>Validar entrada</Link>
+          </nav>
         </div>
       </footer>
-
-      <style jsx>{`
-        @keyframes blob {
-          0%, 100% { transform: translate(0, 0) scale(1); }
-          33% { transform: translate(30px, -50px) scale(1.1); }
-          66% { transform: translate(-20px, 20px) scale(0.9); }
-        }
-        .animate-blob {
-          animation: blob 7s infinite;
-        }
-        .animation-delay-2000 {
-          animation-delay: 2s;
-        }
-        .animation-delay-4000 {
-          animation-delay: 4s;
-        }
-        @keyframes gradient {
-          0%, 100% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-        }
-        .animate-gradient {
-          background-size: 200% 200%;
-          animation: gradient 3s ease infinite;
-        }
-      `}</style>
     </div>
   );
 }

@@ -64,7 +64,7 @@ export default function VendorProfileManagementPage() {
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['my-vendor-profile'],
-    queryFn: () => apiClient.vendorProfilesApi.getMyProfile(),
+    queryFn: async () => (await apiClient.vendorProfilesApi.getMyProfile()).data,
     retry: false,
   });
 

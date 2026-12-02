@@ -48,8 +48,11 @@ export const invitationsApi = {
   markAsResponded: (token: string) => 
     api.put(`/invitations/token/${token}/responded`),
   validateToken: (token: string) => api.get(`/invitations/validate/${token}`),
-  checkIn: (token: string, validatedBy: string) => 
-    api.post(`/invitations/validate/${token}/checkin`, { validatedBy }),
+  // Requer sessão do organizador: quem valida é identificado pelo servidor
+  checkIn: (token: string) => api.post(`/invitations/validate/${token}/checkin`),
+  // Resposta do convidado pelo link pessoal, sem login
+  getRsvp: (token: string) => api.get(`/rsvp/${token}`),
+  respondRsvp: (token: string, data: any) => api.post(`/rsvp/${token}`, data),
 };
 
 // Seating API
@@ -81,10 +84,14 @@ export const budgetApi = {
 // Gifts API
 export const giftsApi = {
   create: (data: any) => api.post('/gifts', data),
+  // Vista do casal (autenticada), com as contribuições
   getAll: (weddingId: string) => api.get(`/gifts?weddingId=${weddingId}`),
-  markAsPurchased: (id: string, purchasedBy: string) => 
-    api.put(`/gifts/${id}/purchase`, { purchasedBy }),
-  contribute: (id: string, data: any) => 
+  // Vista pública para convidados, sem dados de quem contribuiu
+  getPublic: (weddingId: string) => api.get(`/gifts/public?weddingId=${weddingId}`),
+  // Ações de convidado: identificam-se com o token pessoal do convite
+  markAsPurchased: (id: string, invitationToken: string) =>
+    api.put(`/gifts/${id}/purchase`, { invitationToken }),
+  contribute: (id: string, data: { invitationToken: string; amount: number; message?: string }) =>
     api.post(`/gifts/${id}/contribute`, data),
   delete: (id: string) => api.delete(`/gifts/${id}`),
 };
@@ -104,33 +111,13 @@ export const galleryApi = {
 // Vendor Profiles API
 export const vendorProfilesApi = {
   create: (data: any) => api.post('/vendor-profiles', data),
-  getMyProfile: () => {
-    console.log('📡 API Call: GET /vendor-profiles/my-profile');
-    return api.get('/vendor-profiles/my-profile');
-  },
-  updateMyProfile: (data: any) => {
-    console.log('📡 API Call: PUT /vendor-profiles/my-profile');
-    return api.put('/vendor-profiles/my-profile', data);
-  },
-  search: (params: any) => {
-    console.log('📡 API Call: GET /vendor-profiles/search', params);
-    return api.get('/vendor-profiles/search', { params });
-  },
-  getByCategory: (category: string) => {
-    console.log('📡 API Call: GET /vendor-profiles/category/' + category);
-    return api.get(`/vendor-profiles/category/${category}`);
-  },
-  getById: (id: string) => {
-    console.log('📡 API Call: GET /vendor-profiles/' + id);
-    console.log('📡 ID type:', typeof id, 'ID value:', id);
-    const url = `/vendor-profiles/${id}`;
-    console.log('📡 Full URL:', url);
-    return api.get(url);
-  },
-  review: (vendorProfileId: string, weddingId: string, rating: number, comment?: string) => {
-    console.log('📡 API Call: POST /vendor-profiles/' + vendorProfileId + '/review');
-    return api.post(`/vendor-profiles/${vendorProfileId}/review`, { weddingId, rating, comment });
-  },
+  getMyProfile: () => api.get('/vendor-profiles/my-profile'),
+  updateMyProfile: (data: any) => api.put('/vendor-profiles/my-profile', data),
+  search: (params: any) => api.get('/vendor-profiles/search', { params }),
+  getByCategory: (category: string) => api.get(`/vendor-profiles/category/${category}`),
+  getById: (id: string) => api.get(`/vendor-profiles/${id}`),
+  review: (vendorProfileId: string, weddingId: string, rating: number, comment?: string) =>
+    api.post(`/vendor-profiles/${vendorProfileId}/review`, { weddingId, rating, comment }),
 };
 
 // Vendor Contracts API

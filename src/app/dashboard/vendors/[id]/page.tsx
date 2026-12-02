@@ -41,12 +41,6 @@ export default function VendorProfilePage() {
   const vendorId = params.id as string;
 
   // Debug logs
-  console.log('🔧 VendorProfilePage mounted');
-  console.log('🔧 useParams():', params);
-  console.log('🔧 params.id:', params.id);
-  console.log('🔧 vendorId (as string):', vendorId);
-  console.log('🔧 vendorId type:', typeof vendorId);
-  console.log('🔧 Current URL:', typeof window !== 'undefined' ? window.location.href : 'SSR');
 
   const [showContractForm, setShowContractForm] = useState(false);
   const [proposedPrice, setProposedPrice] = useState('');
@@ -73,13 +67,10 @@ export default function VendorProfilePage() {
   const { data: vendor, isLoading, error: vendorError } = useQuery({
     queryKey: ['vendor-profile', vendorId],
     queryFn: async () => {
-      console.log('🔍 Fetching vendor with ID:', vendorId);
       try {
         const response = await apiClient.vendorProfilesApi.getById(vendorId);
-        console.log('✅ Vendor API response:', response);
         // The API returns data directly in response.data
         const vendorData = response.data;
-        console.log('✅ Vendor data:', vendorData);
         return vendorData;
       } catch (error: any) {
         console.error('❌ Error fetching vendor:', error);
