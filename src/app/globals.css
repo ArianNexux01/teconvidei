@@ -81,3 +81,45 @@
   }
 }
 
+
+/* Página pública do evento. Por omissão tem as cores da casa; com um convite escolhido, a página
+   sobrepõe estas variáveis com as cores e os tipos de letra desse convite. Cores em canais "r g b". */
+.ev-theme {
+  --ev-bg: 251 247 242;
+  --ev-ink: 34 28 26;
+  --ev-names: 34 28 26;
+  --ev-accent: 168 58 90;
+  --ev-label: 168 58 90;
+  --ev-on-accent: 255 255 255;
+  --ev-card: 255 255 255;
+  --ev-card-alpha: 1;
+  --ev-font-display: var(--font-display), Georgia, serif;
+  --ev-font-body: var(--font-sans);
+  --ev-font-label: var(--font-sans);
+  --ev-names-style: normal;
+  --ev-names-weight: 400;
+  --ev-names-transform: none;
+  --ev-names-spacing: normal;
+  --ev-label-transform: uppercase;
+  --ev-label-spacing: 0.3em;
+  --ev-label-weight: 500;
+  /* Títulos em maiúsculas espaçadas ocupam mais: encolhem */
+  --ev-title-scale: 1;
+}
+
+.ev-names {
+  font-family: var(--ev-font-display);
+  font-style: var(--ev-names-style);
+  font-weight: var(--ev-names-weight);
+  text-transform: var(--ev-names-transform);
+  letter-spacing: var(--ev-names-spacing);
+  color: rgb(var(--ev-names));
+}
+
+.ev-label {
+  font-family: var(--ev-font-label);
+  text-transform: var(--ev-label-transform);
+  letter-spacing: var(--ev-label-spacing);
+  font-weight: var(--ev-label-weight);
+  color: rgb(var(--ev-label));
+}

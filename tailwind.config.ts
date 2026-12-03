@@ -6,6 +6,8 @@ const config: Config = {
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    // As cores dos estados (convite, resposta) estão definidas em lib/
+    './src/lib/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
     container: {
@@ -63,6 +65,22 @@ const config: Config = {
           dark: '#8C2F4A',
         },
         sage: '#4F6B55',
+        // Rosa empoeirado para superfícies suaves (fundos, seleções, ilustrações)
+        blush: {
+          DEFAULT: '#F6E6EA',
+          soft: '#FCF4F5',
+          deep: '#E8C4CF',
+        },
+        // Página pública do evento: cores do convite escolhido (variáveis definidas em .ev-theme)
+        ev: {
+          bg: 'rgb(var(--ev-bg) / <alpha-value>)',
+          ink: 'rgb(var(--ev-ink) / <alpha-value>)',
+          names: 'rgb(var(--ev-names) / <alpha-value>)',
+          accent: 'rgb(var(--ev-accent) / <alpha-value>)',
+          label: 'rgb(var(--ev-label) / <alpha-value>)',
+          'on-accent': 'rgb(var(--ev-on-accent) / <alpha-value>)',
+          card: 'rgb(var(--ev-card) / var(--ev-card-alpha))',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -73,6 +91,9 @@ const config: Config = {
         sans: ['var(--font-sans)'],
         serif: ['var(--font-serif)'],
         display: ['var(--font-display)', 'Georgia', 'serif'],
+        'ev-display': ['var(--ev-font-display)'],
+        'ev-body': ['var(--ev-font-body)'],
+        'ev-label': ['var(--ev-font-label)'],
       },
     },
   },

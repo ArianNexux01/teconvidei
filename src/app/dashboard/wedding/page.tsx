@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Petal } from '@/components/ui/petal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -75,7 +76,7 @@ export default function WeddingInfoPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-wedding'] });
       setIsEditing(false);
-      toast.success('Casamento criado com sucesso! 💕');
+      toast.success('Evento criado.');
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Erro ao criar casamento');
@@ -106,7 +107,7 @@ export default function WeddingInfoPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-wedding'] });
       setIsEditing(false);
-      toast.success('Informações atualizadas com sucesso! 💕');
+      toast.success('Informações atualizadas.');
     },
     onError: (error: any) => {
       toast.error(error.response?.data?.message || 'Erro ao atualizar casamento');
@@ -174,13 +175,13 @@ export default function WeddingInfoPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-serif text-3xl font-bold mb-2">
-            {wedding ? 'Informações do Casamento' : 'Criar Casamento'} 💕
+          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">
+            {wedding ? 'O meu evento' : 'Criar evento'}
           </h1>
-          <p className="text-gray-600">
+          <p className="text-ink-soft">
             {wedding
-              ? 'Visualize e edite as informações do seu grande dia'
-              : 'Preencha as informações principais do seu casamento'}
+              ? 'Os detalhes do vosso grande dia, tal como aparecem nos convites.'
+              : 'Preencha as informações principais do evento.'}
           </p>
         </div>
         {wedding && !isEditing && (
@@ -195,21 +196,22 @@ export default function WeddingInfoPage() {
       {!isEditing && !showCreateForm && wedding && (
         <div className="space-y-6">
           {/* Card Principal */}
-          <Card className="bg-sand">
-            <CardHeader>
+          <Card className="relative overflow-hidden border-blush-deep/60 bg-gradient-to-br from-blush-soft via-white to-blush">
+            <Petal className="absolute -right-10 -top-14 h-44 w-44 text-blush-deep/45" />
+            <CardHeader className="relative">
               <div className="flex items-center gap-3">
-                <div className="bg-pink-100 p-3 rounded-full">
-                  <Heart className="h-6 w-6 text-pink-600" />
+                <div className="rounded-full bg-white p-3 shadow-sm ring-1 ring-blush-deep/60">
+                  <Heart className="h-6 w-6 text-brand" fill="currentColor" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl">
-                    {wedding.coupleName1} & {wedding.coupleName2}
+                  <CardTitle className="text-3xl sm:text-4xl">
+                    {[wedding.coupleName1, wedding.coupleName2].filter((n: string | null) => n?.trim()).join(' & ')}
                   </CardTitle>
                   <CardDescription className="text-base">
                     {wedding.weddingDate && (
                       <span className="flex items-center gap-2 mt-1">
                         <Calendar className="h-4 w-4" />
-                        {new Date(wedding.weddingDate).toLocaleDateString('pt-BR', {
+                        {new Date(wedding.weddingDate).toLocaleDateString('pt-PT', {
                           weekday: 'long',
                           day: '2-digit',
                           month: 'long',
@@ -221,11 +223,11 @@ export default function WeddingInfoPage() {
                 </div>
               </div>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="relative space-y-4">
               {wedding.story && (
-                <div className="p-4 bg-white/70 rounded-lg border border-pink-100">
-                  <h3 className="font-semibold text-sm text-gray-700 mb-2">Nossa História</h3>
-                  <p className="text-gray-600 whitespace-pre-wrap">{wedding.story}</p>
+                <div className="rounded-2xl border border-blush-deep/60 bg-white/80 p-4">
+                  <h3 className="font-semibold text-sm text-ink-soft mb-2">Nossa História</h3>
+                  <p className="text-ink-soft whitespace-pre-wrap">{wedding.story}</p>
                 </div>
               )}
             </CardContent>
@@ -237,7 +239,7 @@ export default function WeddingInfoPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <MapPin className="h-5 w-5 text-blue-600" />
+                  <MapPin className="h-5 w-5 text-brand" />
                   Local do Evento
                 </CardTitle>
               </CardHeader>
@@ -245,18 +247,18 @@ export default function WeddingInfoPage() {
                 {wedding.venueName ? (
                   <>
                     <div>
-                      <Label className="text-xs text-gray-500">Nome do Local</Label>
+                      <Label className="text-xs text-ink-soft/80">Nome do Local</Label>
                       <p className="font-medium">{wedding.venueName}</p>
                     </div>
                     {wedding.venueAddress && (
                       <div>
-                        <Label className="text-xs text-gray-500">Endereço</Label>
-                        <p className="text-sm text-gray-600">{wedding.venueAddress}</p>
+                        <Label className="text-xs text-ink-soft/80">Endereço</Label>
+                        <p className="text-sm text-ink-soft">{wedding.venueAddress}</p>
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-gray-400 italic">Nenhum local definido</p>
+                  <p className="text-sm text-ink-soft/60 italic">Nenhum local definido</p>
                 )}
               </CardContent>
             </Card>
@@ -265,7 +267,7 @@ export default function WeddingInfoPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
-                  <Clock className="h-5 w-5 text-purple-600" />
+                  <Clock className="h-5 w-5 text-brand" />
                   Horários
                 </CardTitle>
               </CardHeader>
@@ -274,19 +276,19 @@ export default function WeddingInfoPage() {
                   <>
                     {wedding.ceremonyTime && (
                       <div>
-                        <Label className="text-xs text-gray-500">Cerimônia</Label>
+                        <Label className="text-xs text-ink-soft/80">Cerimônia</Label>
                         <p className="font-medium">{wedding.ceremonyTime}</p>
                       </div>
                     )}
                     {wedding.receptionTime && (
                       <div>
-                        <Label className="text-xs text-gray-500">Recepção</Label>
+                        <Label className="text-xs text-ink-soft/80">Recepção</Label>
                         <p className="font-medium">{wedding.receptionTime}</p>
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-gray-400 italic">Nenhum horário definido</p>
+                  <p className="text-sm text-ink-soft/60 italic">Nenhum horário definido</p>
                 )}
               </CardContent>
             </Card>
@@ -299,9 +301,9 @@ export default function WeddingInfoPage() {
             </CardHeader>
             <CardContent className="grid md:grid-cols-2 gap-4">
               <div>
-                <Label className="text-xs text-gray-500">Data de Criação</Label>
+                <Label className="text-xs text-ink-soft/80">Data de Criação</Label>
                 <p className="text-sm">
-                  {new Date(wedding.createdAt).toLocaleDateString('pt-BR', {
+                  {new Date(wedding.createdAt).toLocaleDateString('pt-PT', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric',
@@ -309,9 +311,9 @@ export default function WeddingInfoPage() {
                 </p>
               </div>
               <div>
-                <Label className="text-xs text-gray-500">Última Atualização</Label>
+                <Label className="text-xs text-ink-soft/80">Última Atualização</Label>
                 <p className="text-sm">
-                  {new Date(wedding.updatedAt).toLocaleDateString('pt-BR', {
+                  {new Date(wedding.updatedAt).toLocaleDateString('pt-PT', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric',
@@ -341,7 +343,7 @@ export default function WeddingInfoPage() {
               {/* Nomes do Casal */}
               <div className="space-y-4">
                 <h3 className="font-semibold flex items-center gap-2">
-                  <Heart className="h-5 w-5 text-pink-600" />
+                  <Heart className="h-5 w-5 text-brand" />
                   Informações do Casal
                 </h3>
                 <div className="grid md:grid-cols-2 gap-4">
@@ -371,7 +373,7 @@ export default function WeddingInfoPage() {
               {/* Data */}
               <div className="space-y-4">
                 <h3 className="font-semibold flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-blue-600" />
+                  <Calendar className="h-5 w-5 text-brand" />
                   Data do Casamento
                 </h3>
                 <div>
@@ -389,7 +391,7 @@ export default function WeddingInfoPage() {
               {/* Local */}
               <div className="space-y-4">
                 <h3 className="font-semibold flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-green-600" />
+                  <MapPin className="h-5 w-5 text-brand" />
                   Local do Evento
                 </h3>
                 <div>
@@ -415,7 +417,7 @@ export default function WeddingInfoPage() {
               {/* Horários */}
               <div className="space-y-4">
                 <h3 className="font-semibold flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-purple-600" />
+                  <Clock className="h-5 w-5 text-brand" />
                   Horários
                 </h3>
                 <div className="grid md:grid-cols-2 gap-4">
@@ -458,7 +460,7 @@ export default function WeddingInfoPage() {
               {/* Seletor de Template de Convite */}
               <div className="space-y-4 pt-6 border-t">
                 <div className="flex items-center gap-2 mb-4">
-                  <Palette className="h-5 w-5 text-pink-600" />
+                  <Palette className="h-5 w-5 text-brand" />
                   <h3 className="font-semibold text-lg">Design do Convite</h3>
                 </div>
                 <InvitationTemplateSelectorV2

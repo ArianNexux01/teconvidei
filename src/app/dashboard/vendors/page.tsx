@@ -54,8 +54,8 @@ export default function VendorsMarketplacePage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-3xl font-bold font-serif mb-2 break-words">Marketplace de Fornecedores</h1>
-          <p className="text-gray-600">Encontre e contrate fornecedores para seu casamento</p>
+          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2 break-words">Marketplace de Fornecedores</h1>
+          <p className="text-ink-soft">Encontre e contrate fornecedores para seu casamento</p>
         </div>
 
         {/* Category Pills - Scrollable */}
@@ -88,7 +88,7 @@ export default function VendorsMarketplacePage() {
           <CardContent className="pt-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="relative w-full">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-ink-soft/60" />
                 <Input
                   placeholder="Buscar por nome..."
                   value={searchTerm}
@@ -102,7 +102,7 @@ export default function VendorsMarketplacePage() {
                 onChange={(e) => setCity(e.target.value)}
                 className="w-full"
               />
-              <div className="flex items-center text-sm text-gray-600">
+              <div className="flex items-center text-sm text-ink-soft">
                 {vendors.length} {vendors.length === 1 ? 'fornecedor encontrado' : 'fornecedores encontrados'}
               </div>
             </div>
@@ -112,12 +112,12 @@ export default function VendorsMarketplacePage() {
         {/* Results */}
         {isLoading ? (
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="text-gray-500 mt-4">Carregando fornecedores...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand/40 mx-auto"></div>
+            <p className="text-ink-soft/80 mt-4">Carregando fornecedores...</p>
           </div>
         ) : vendors.length === 0 ? (
           <Card>
-            <CardContent className="py-12 text-center text-gray-500">
+            <CardContent className="py-12 text-center text-ink-soft/80">
               <p className="font-semibold mb-2">Nenhum fornecedor encontrado</p>
               <p className="text-sm">Tente ajustar os filtros de busca</p>
             </CardContent>
@@ -139,30 +139,30 @@ export default function VendorsMarketplacePage() {
                     <div className="flex items-center gap-1 shrink-0">
                       <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
                       <span className="font-semibold text-sm">{vendor.rating.toFixed(1)}</span>
-                      <span className="text-xs text-gray-500">({vendor.reviewCount})</span>
+                      <span className="text-xs text-ink-soft/80">({vendor.reviewCount})</span>
                     </div>
                   </div>
                   {vendor.priceRange && (
-                    <p className="text-sm font-semibold text-primary break-words">
+                    <p className="text-sm font-semibold text-brand break-words">
                       {vendor.priceRange}
                     </p>
                   )}
                 </CardHeader>
                 
                 <CardContent className="flex-1 flex flex-col">
-                  <p className="text-sm text-gray-600 mb-4 line-clamp-3 break-words">
+                  <p className="text-sm text-ink-soft mb-4 line-clamp-3 break-words">
                     {vendor.description || 'Fornecedor profissional para seu casamento'}
                   </p>
                   
                   <div className="space-y-2 text-sm mb-4">
                     {vendor.city && (
-                      <div className="flex items-center gap-2 text-gray-600">
+                      <div className="flex items-center gap-2 text-ink-soft">
                         <MapPin className="h-4 w-4 shrink-0" />
                         <span className="truncate">{vendor.city}</span>
                       </div>
                     )}
                     {vendor.phone && (
-                      <div className="flex items-center gap-2 text-gray-600">
+                      <div className="flex items-center gap-2 text-ink-soft">
                         <Phone className="h-4 w-4 shrink-0" />
                         <span className="truncate">{vendor.phone}</span>
                       </div>
@@ -188,10 +188,10 @@ export default function VendorsMarketplacePage() {
         )}
 
         {/* Become a Vendor CTA */}
-        <Card className="bg-primary/5 border-primary/20">
+        <Card className="bg-blush-soft border-blush-deep/60">
           <CardContent className="py-8 text-center">
             <h3 className="font-serif text-2xl font-bold mb-2">É um fornecedor?</h3>
-            <p className="text-gray-600 mb-4 max-w-2xl mx-auto">
+            <p className="text-ink-soft mb-4 max-w-2xl mx-auto">
               Cadastre-se e seja encontrado por casais que buscam seus serviços
             </p>
             <Link href="/auth/register-vendor">

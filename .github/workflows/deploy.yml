@@ -52,6 +52,8 @@ jobs:
           # O endereço da API fica incorporado no build do Next.js
           build-args: |
             NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://api.convideite.com' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://convideite.com' }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
           tags: |
             ${{ env.REGISTRY }}/${{ steps.meta.outputs.owner }}/teconvidei-frontend:${{ github.sha }}
             ${{ env.REGISTRY }}/${{ steps.meta.outputs.owner }}/teconvidei-frontend:latest

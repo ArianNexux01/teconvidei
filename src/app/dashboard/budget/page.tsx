@@ -9,7 +9,7 @@ import { budgetApi } from '@/lib/api-client';
 import { useWedding } from '@/hooks/use-wedding';
 import { useToast } from '@/hooks/use-toast';
 import { formatCurrency } from '@/lib/utils';
-import { Plus, DollarSign, TrendingUp, TrendingDown } from 'lucide-react';
+import { Plus, DollarSign, TrendingUp, TrendingDown, Heart } from 'lucide-react';
 
 const CATEGORIES = [
   'VENUE',
@@ -112,8 +112,8 @@ export default function BudgetPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-serif mb-2">Orçamento</h1>
-        <p className="text-gray-600">Controle seus gastos e mantenha tudo organizado</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Orçamento</h1>
+        <p className="text-ink-soft">Controle seus gastos e mantenha tudo organizado</p>
       </div>
 
       {/* Summary Cards */}
@@ -122,12 +122,12 @@ export default function BudgetPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Estimado</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm text-ink-soft">Estimado</p>
+                <p className="mt-1 font-display text-3xl text-ink">
                   {formatCurrency(summary?.totalEstimated || 0)}
                 </p>
               </div>
-              <DollarSign className="h-8 w-8 text-blue-600" />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><DollarSign className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
@@ -135,12 +135,12 @@ export default function BudgetPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Real</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm text-ink-soft">Real</p>
+                <p className="mt-1 font-display text-3xl text-ink">
                   {formatCurrency(summary?.totalActual || 0)}
                 </p>
               </div>
-              <TrendingUp className="h-8 w-8 text-purple-600" />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><TrendingUp className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
@@ -148,12 +148,12 @@ export default function BudgetPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Pago</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm text-ink-soft">Pago</p>
+                <p className="mt-1 font-display text-3xl text-ink">
                   {formatCurrency(summary?.totalPaid || 0)}
                 </p>
               </div>
-              <DollarSign className="h-8 w-8 text-green-600" />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><DollarSign className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
@@ -161,12 +161,12 @@ export default function BudgetPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">A Pagar</p>
-                <p className="text-2xl font-bold">
+                <p className="text-sm text-ink-soft">A Pagar</p>
+                <p className="mt-1 font-display text-3xl text-ink">
                   {formatCurrency(summary?.remaining || 0)}
                 </p>
               </div>
-              <TrendingDown className="h-8 w-8 text-orange-600" />
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><TrendingDown className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
@@ -175,8 +175,8 @@ export default function BudgetPage() {
       {/* Difference Alert */}
       {difference !== 0 && (
         <div
-          className={`p-4 rounded-lg ${
-            difference > 0 ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'
+          className={`rounded-[1.5rem] px-5 py-4 ${
+            difference > 0 ? 'bg-[#EEF3EF] text-sage' : 'bg-red-50 text-red-800'
           }`}
         >
           {difference > 0 ? (
@@ -204,11 +204,11 @@ export default function BudgetPage() {
         <CardContent>
           {/* Add Form */}
           {isAdding && (
-            <div className="mb-6 p-4 border rounded-lg bg-gray-50">
+            <div className="mb-6 rounded-[1.5rem] border border-blush-deep/60 bg-blush-soft p-5">
               <h3 className="font-semibold mb-4">Novo Item</h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <select
-                  className="border rounded-md px-3 py-2"
+                  className="h-11 rounded-xl border border-hairline/80 bg-white px-4 text-sm focus:outline-none focus:ring-4 focus:ring-blush"
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                 >
@@ -244,22 +244,23 @@ export default function BudgetPage() {
           {/* Items List */}
           <div className="space-y-3">
             {items.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                Nenhum item no orçamento ainda
+              <div className="flex flex-col items-center py-8 text-center text-ink-soft/80">
+                <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-blush text-brand"><Heart className="h-5 w-5" aria-hidden /></span>
+                Ainda não há custos registados. Comece pelos maiores: local, comida e decoração.
               </div>
             ) : (
               items.map((item: any) => (
-                <div key={item.id} className="flex items-center justify-between p-4 border rounded-lg">
+                <div key={item.id} className="flex items-center justify-between rounded-2xl border border-hairline/70 p-4 transition-colors hover:bg-blush-soft/60">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 bg-primary/10 text-primary text-xs rounded">
+                      <span className="px-2 py-1 bg-blush-soft text-brand text-xs rounded">
                         {categoryLabels[item.category]}
                       </span>
                       <h3 className="font-semibold">{item.name}</h3>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-gray-600">Estimado</p>
+                    <p className="text-sm text-ink-soft">Estimado</p>
                     <p className="font-semibold">{formatCurrency(item.estimatedCost)}</p>
                   </div>
                 </div>

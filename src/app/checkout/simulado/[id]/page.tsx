@@ -29,12 +29,15 @@ export default function SimulatedCheckoutPage() {
     retry: false,
   });
 
+  // Volta para onde o pagamento começou: o plano ou os convites impressos
+  const returnPath = payment?.kind === 'print_order' ? '/dashboard/convites-impressos' : '/dashboard/plano';
+
   const simulate = async (outcome: string) => {
     setBusy(true);
     setError(null);
     try {
       await api.post(`/payments/${id}/simulate/${outcome}`);
-      window.location.href = `/dashboard/plano?pagamento=${outcome === 'paid' ? 'sucesso' : 'falhou'}`;
+      window.location.href = `${returnPath}?pagamento=${outcome === 'paid' ? 'sucesso' : 'falhou'}`;
     } catch (e) {
       setError(apiErrorMessage(e, 'Não foi possível simular o pagamento.'));
       setBusy(false);
@@ -79,8 +82,8 @@ export default function SimulatedCheckoutPage() {
             </div>
 
             {payment.status !== 'PENDING' && (
-              <a href="/dashboard/plano" className="mt-4 block text-center text-sm font-medium text-brand underline">
-                Voltar ao plano
+              <a href={returnPath} className="mt-4 block text-center text-sm font-medium text-brand underline">
+                Voltar
               </a>
             )}
             {error && (

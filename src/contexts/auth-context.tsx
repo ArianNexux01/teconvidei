@@ -13,11 +13,14 @@ export enum UserRole {
 
 export interface User {
   id: string;
-  email: string;
+  /** Contas criadas só com telefone não têm email. */
+  email: string | null;
+  phone: string | null;
+  name: string | null;
   role: UserRole;
   isActive: boolean;
-  createdAt: string;
-  updatedAt: string;
+  hasPassword?: boolean;
+  hasGoogle?: boolean;
 }
 
 interface AuthContextData {

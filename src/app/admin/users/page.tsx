@@ -10,7 +10,9 @@ const PAGE_SIZE = 20;
 
 interface UserRow {
   id: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
+  name: string | null;
   role: string;
   isActive: boolean;
   createdAt: string;
@@ -43,14 +45,14 @@ export default function AdminUsersPage() {
 
       <form onSubmit={submit} className="flex max-w-md gap-2" role="search">
         <label htmlFor="user-search" className="sr-only">
-          Pesquisar por email
+          Pesquisar por email, telefone ou nome
         </label>
         <input
           id="user-search"
           type="search"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Pesquisar por email"
+          placeholder="Pesquisar por email, telefone ou nome"
           className="h-10 flex-1 rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
         <button type="submit" className="h-10 rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">
@@ -80,7 +82,7 @@ export default function AdminUsersPage() {
                 <tbody className="divide-y divide-gray-100">
                   {data.items.map((user) => (
                     <tr key={user.id}>
-                      <td className="py-3 pr-4 text-gray-900">{user.email}</td>
+                      <td className="py-3 pr-4 text-gray-900">{user.email || user.phone || user.name}</td>
                       <td className="py-3 pr-4 text-gray-700">{label(LABELS.role, user.role)}</td>
                       <td className="py-3 pr-4">
                         <span

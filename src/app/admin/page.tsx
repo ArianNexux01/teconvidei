@@ -31,8 +31,9 @@ interface PlatformStats {
       amountKz: number;
       simulated: boolean;
       createdAt: string;
-      user: { email: string };
-      plan: { name: string };
+      user: { email: string | null; phone: string | null };
+      plan: { name: string } | null;
+      printOrder: { quantity: number } | null;
       wedding: { coupleName1: string; coupleName2: string } | null;
     }[];
   };
@@ -204,8 +205,13 @@ export default function AdminDashboard() {
                     {data.revenue.recent.map((p) => (
                       <tr key={p.id}>
                         <td className="py-2 pr-4 text-gray-600">{formatDate(p.createdAt)}</td>
-                        <td className="py-2 pr-4 text-gray-900">{p.user.email}</td>
-                        <td className="py-2 pr-4 text-gray-700">{p.plan.name}</td>
+                        <td className="py-2 pr-4 text-gray-900">{p.user.email || p.user.phone}</td>
+                        <td className="py-2 pr-4 text-gray-700">{p.plan
+                            ? p.plan.name
+                            : p.printOrder
+                              ? `Convites impressos (${p.printOrder.quantity})`
+                              : '—'}
+                        </td>
                         <td className="py-2 pr-4 text-right tabular-nums text-gray-900">{formatKz(p.amountKz)}</td>
                         <td className="py-2 text-gray-700">
                           {label(LABELS.payment, p.status)}

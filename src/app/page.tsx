@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -17,6 +18,18 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HeroVisual, CheckInVisual } from '@/components/landing/visuals';
+import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
+
+// O canónico fica só nesta página: no layout seria herdado por todas as outras
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+  openGraph: {
+    ...BASE_OPEN_GRAPH,
+    url: '/',
+    title: 'Te Convidei | Convites e confirmações para o seu evento',
+    description: SITE_DESCRIPTION,
+  },
+};
 
 interface Plan {
   code: string;
@@ -160,13 +173,62 @@ export default async function HomePage() {
   const plans = await getPlans();
   const highlighted = plans.length >= 3 ? plans[1].code : null;
 
+  // Dados estruturados: a organização, o site, o serviço com os preços e as perguntas frequentes
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        logo: `${SITE_URL}/images/logo.png`,
+        areaServed: { '@type': 'Country', name: 'Angola' },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}/#website`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        inLanguage: 'pt-AO',
+        publisher: { '@id': `${SITE_URL}/#organization` },
+      },
+      {
+        '@type': 'SoftwareApplication',
+        name: SITE_NAME,
+        url: SITE_URL,
+        description: SITE_DESCRIPTION,
+        applicationCategory: 'LifestyleApplication',
+        operatingSystem: 'Web',
+        inLanguage: 'pt-AO',
+        publisher: { '@id': `${SITE_URL}/#organization` },
+        offers: plans.map((plan) => ({
+          '@type': 'Offer',
+          name: plan.name,
+          description: plan.description ?? undefined,
+          price: plan.priceKz,
+          priceCurrency: 'AOA',
+        })),
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: FAQ.map((item) => ({
+          '@type': 'Question',
+          name: item.q,
+          acceptedAnswer: { '@type': 'Answer', text: item.a },
+        })),
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
       {/* Cabeçalho */}
       <header className="sticky top-0 z-50 border-b border-hairline/80 bg-paper/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
           <Link href="/" className={`rounded-sm ${focus}`} aria-label="Te Convidei, página inicial">
-            <Image src="/images/logo.svg" alt="Te Convidei" width={150} height={39} priority />
+            <Image src="/images/logo.png" alt="Te Convidei" width={150} height={39} priority />
           </Link>
 
           <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-ink-soft md:flex">
@@ -547,7 +609,7 @@ export default async function HomePage() {
       <footer className="border-t border-hairline bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-soft sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
-            <Image src="/images/logo.svg" alt="Te Convidei" width={110} height={29} />
+            <Image src="/images/logo.png" alt="Te Convidei" width={110} height={29} />
             <p>&copy; {new Date().getFullYear()} Te Convidei</p>
           </div>
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-2">

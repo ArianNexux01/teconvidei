@@ -98,7 +98,7 @@ export function EventGallery({
   return (
     <div className="space-y-8">
       {photos.length === 0 ? (
-        <p className="rounded-2xl border border-hairline bg-white p-8 text-center text-ink/70">
+        <p className="rounded-2xl border border-ev-ink/15 bg-ev-card p-8 text-center text-ev-ink/70">
           {uploadsOpen ? 'Ainda não há fotos. Seja o primeiro a partilhar um momento.' : 'Ainda não há fotos nesta galeria.'}
         </p>
       ) : (
@@ -111,7 +111,7 @@ export function EventGallery({
                   trigger.current = event.currentTarget;
                   setOpenIndex(index);
                 }}
-                className="block w-full overflow-hidden rounded-xl bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="block w-full overflow-hidden rounded-xl bg-ev-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ev-accent"
                 aria-label={photo.caption ? `Ampliar foto: ${photo.caption}` : 'Ampliar foto'}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -133,7 +133,7 @@ export function EventGallery({
             type="button"
             onClick={loadMore}
             disabled={loading}
-            className="rounded-full border border-hairline bg-white px-5 py-2.5 text-sm font-medium text-ink hover:bg-sand disabled:opacity-50"
+            className="rounded-full border border-ev-ink/15 bg-ev-card px-5 py-2.5 text-sm font-medium text-ev-ink hover:bg-ev-ink/5 disabled:opacity-50"
           >
             {loading ? 'A carregar...' : `Ver mais (${total - photos.length})`}
           </button>
@@ -143,7 +143,7 @@ export function EventGallery({
       {uploadsOpen ? (
         <PhotoUploader slug={slug} moderated={moderated} onUploaded={refresh} />
       ) : (
-        <p className="text-center text-sm text-ink/60">O envio de fotos está encerrado.</p>
+        <p className="text-center text-sm text-ev-ink/60">O envio de fotos está encerrado.</p>
       )}
 
       {current && openIndex !== null && (

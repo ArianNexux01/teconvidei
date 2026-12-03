@@ -5,7 +5,13 @@ WORKDIR /app
 
 # O endereço da API é incorporado no build: passe --build-arg NEXT_PUBLIC_API_URL=https://api.exemplo.ao
 ARG NEXT_PUBLIC_API_URL=http://localhost:3001
+# Client ID OAuth do Google (o mesmo que GOOGLE_CLIENT_ID no backend). Vazio = sem botão do Google.
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+# Endereço público do site: links canónicos, sitemap, imagens de partilha e calendário
+ARG NEXT_PUBLIC_SITE_URL=https://convideite.com
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_TELEMETRY_DISABLED=1
 
 COPY package*.json ./

@@ -21,7 +21,7 @@ api.interceptors.request.use((config) => {
 });
 
 /** Pedidos de autenticação nunca passam pelo refresh automático. */
-const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
+const AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/google', '/auth/refresh'];
 
 function clearSession() {
   localStorage.removeItem('accessToken');

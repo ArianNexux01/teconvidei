@@ -81,8 +81,8 @@ export default function GiftsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-serif mb-2">Lista de Presentes</h1>
-        <p className="text-gray-600">Gerencie sua lista e fundos de contribuição</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Lista de Presentes</h1>
+        <p className="text-ink-soft">Gerencie sua lista e fundos de contribuição</p>
       </div>
 
       {/* Summary */}
@@ -91,10 +91,10 @@ export default function GiftsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Total de Presentes</p>
+                <p className="text-sm text-ink-soft">Total de Presentes</p>
                 <p className="text-2xl font-bold">{physicalGifts.length}</p>
               </div>
-              <Gift className="h-8 w-8 text-purple-600" />
+              <Gift className="h-8 w-8 text-brand" />
             </div>
           </CardContent>
         </Card>
@@ -102,7 +102,7 @@ export default function GiftsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Comprados</p>
+                <p className="text-sm text-ink-soft">Comprados</p>
                 <p className="text-2xl font-bold">
                   {physicalGifts.filter((g: any) => g.status === 'PURCHASED').length}
                 </p>
@@ -115,7 +115,7 @@ export default function GiftsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">Fundos Arrecadados</p>
+                <p className="text-sm text-ink-soft">Fundos Arrecadados</p>
                 <p className="text-2xl font-bold">
                   {formatCurrency(funds.reduce((sum: number, f: any) => sum + f.fundRaised, 0))}
                 </p>
@@ -142,7 +142,7 @@ export default function GiftsPage() {
         </CardHeader>
         <CardContent>
           {isAdding && (
-            <div className="mb-6 p-4 border rounded-lg bg-gray-50">
+            <div className="mb-6 p-4 border rounded-lg bg-paper">
               <h3 className="font-semibold mb-4">Novo Presente</h3>
               <div className="space-y-4">
                 <select
@@ -200,7 +200,7 @@ export default function GiftsPage() {
                   <Card key={fund.id}>
                     <CardContent className="pt-6">
                       <h4 className="font-semibold mb-2">{fund.name}</h4>
-                      <p className="text-sm text-gray-600 mb-3">{fund.description}</p>
+                      <p className="text-sm text-ink-soft mb-3">{fund.description}</p>
                       <div className="space-y-2">
                         <div className="flex justify-between text-sm">
                           <span>Arrecadado</span>
@@ -210,9 +210,9 @@ export default function GiftsPage() {
                           <span>Meta</span>
                           <span>{formatCurrency(fund.fundGoal)}</span>
                         </div>
-                        <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div className="w-full bg-sand rounded-full h-2">
                           <div
-                            className="bg-primary h-2 rounded-full"
+                            className="bg-brand h-2 rounded-full"
                             style={{ width: `${Math.min((fund.fundRaised / fund.fundGoal) * 100, 100)}%` }}
                           />
                         </div>
@@ -228,7 +228,7 @@ export default function GiftsPage() {
           <h3 className="font-semibold mb-3">Presentes Físicos</h3>
           <div className="grid md:grid-cols-3 gap-4">
             {physicalGifts.length === 0 ? (
-              <div className="col-span-3 text-center py-8 text-gray-500">
+              <div className="col-span-3 text-center py-8 text-ink-soft/80">
                 Nenhum presente adicionado ainda
               </div>
             ) : (
@@ -236,7 +236,7 @@ export default function GiftsPage() {
                 <Card key={gift.id}>
                   <CardContent className="pt-6">
                     <h4 className="font-semibold mb-2">{gift.name}</h4>
-                    <p className="text-sm text-gray-600 mb-3">{gift.description}</p>
+                    <p className="text-sm text-ink-soft mb-3">{gift.description}</p>
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-lg">{formatCurrency(gift.price)}</span>
                       <span

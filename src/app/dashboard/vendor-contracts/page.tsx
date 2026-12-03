@@ -101,12 +101,12 @@ export default function VendorContractsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold font-serif mb-2">Meus Contratos</h1>
-          <p className="text-gray-600">Gerencie seus contratos com casais</p>
+          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+          <p className="text-ink-soft">Gerencie seus contratos com casais</p>
         </div>
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-gray-500">Carregando...</p>
+            <p className="text-ink-soft/80">Carregando...</p>
           </CardContent>
         </Card>
       </div>
@@ -116,14 +116,14 @@ export default function VendorContractsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-serif mb-2">Meus Contratos</h1>
-        <p className="text-gray-600">Gerencie seus contratos com casais</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+        <p className="text-ink-soft">Gerencie seus contratos com casais</p>
       </div>
 
       {contracts.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-gray-500">
-            <Briefcase className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+          <CardContent className="py-12 text-center text-ink-soft/80">
+            <Briefcase className="h-12 w-12 mx-auto mb-4 text-ink-soft/60" />
             <p className="font-semibold mb-2">Nenhum contrato ainda</p>
             <p className="text-sm">
               Quando casais enviarem propostas de contrato, elas aparecerão aqui
@@ -134,7 +134,7 @@ export default function VendorContractsPage() {
         <div className="grid gap-6">
           {contracts.map((contract: any) => (
             <Card key={contract.id} className="overflow-hidden">
-              <CardHeader className="bg-primary/5">
+              <CardHeader className="bg-blush-soft">
                 <div className="flex items-start justify-between">
                   <div>
                     <CardTitle className="text-xl">
@@ -153,25 +153,25 @@ export default function VendorContractsPage() {
                 <div className="grid md:grid-cols-3 gap-4 mb-4">
                   {contract.wedding.weddingDate && (
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-primary" />
+                      <Calendar className="h-4 w-4 text-brand" />
                       <div>
-                        <p className="text-xs text-gray-500">Data do Evento</p>
+                        <p className="text-xs text-ink-soft/80">Data do Evento</p>
                         <p className="font-medium">{formatDate(contract.wedding.weddingDate)}</p>
                       </div>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-primary" />
+                    <DollarSign className="h-4 w-4 text-brand" />
                     <div>
-                      <p className="text-xs text-gray-500">Valor Proposto</p>
+                      <p className="text-xs text-ink-soft/80">Valor Proposto</p>
                       <p className="font-medium">{formatCurrency(contract.proposedPrice || 0)}</p>
                     </div>
                   </div>
                   {(contract.wedding.ceremonyCity || contract.wedding.receptionCity) && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-primary" />
+                      <MapPin className="h-4 w-4 text-brand" />
                       <div>
-                        <p className="text-xs text-gray-500">Local</p>
+                        <p className="text-xs text-ink-soft/80">Local</p>
                         <p className="font-medium">
                           {contract.wedding.ceremonyCity || contract.wedding.receptionCity}, {contract.wedding.ceremonyState || contract.wedding.receptionState}
                         </p>
@@ -218,19 +218,19 @@ export default function VendorContractsPage() {
 
                 {/* Expanded Details */}
                 {expandedContract === contract.id && (
-                  <div className="p-4 bg-gray-50 rounded-md mb-4 space-y-2 text-sm">
+                  <div className="p-4 bg-paper rounded-md mb-4 space-y-2 text-sm">
                     {contract.wedding.ceremonyVenue && (
                       <div>
                         <p className="font-semibold">Cerimônia:</p>
                         <p>{contract.wedding.ceremonyVenue}</p>
-                        <p className="text-gray-600">{contract.wedding.ceremonyAddress}, {contract.wedding.ceremonyCity}</p>
+                        <p className="text-ink-soft">{contract.wedding.ceremonyAddress}, {contract.wedding.ceremonyCity}</p>
                       </div>
                     )}
                     {contract.wedding.receptionVenue && (
                       <div>
                         <p className="font-semibold">Recepção:</p>
                         <p>{contract.wedding.receptionVenue}</p>
-                        <p className="text-gray-600">{contract.wedding.receptionAddress}, {contract.wedding.receptionCity}</p>
+                        <p className="text-ink-soft">{contract.wedding.receptionAddress}, {contract.wedding.receptionCity}</p>
                       </div>
                     )}
                     {contract.wedding.dressCode && (
@@ -253,7 +253,7 @@ export default function VendorContractsPage() {
                         Responder Proposta
                       </Button>
                     ) : (
-                      <div className="space-y-3 p-4 bg-gray-50 rounded-md">
+                      <div className="space-y-3 p-4 bg-paper rounded-md">
                         <div>
                           <Label htmlFor="final-cost">Valor Final (R$) *</Label>
                           <Input

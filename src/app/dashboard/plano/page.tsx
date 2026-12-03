@@ -1,11 +1,13 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Loader2, Mail, Printer } from 'lucide-react';
 import { api, apiErrorMessage } from '@/lib/api';
 import { useEntitlements } from '@/hooks/use-entitlements';
 import { useWedding } from '@/hooks/use-wedding';
+import { Petal, softHeroClass } from '@/components/ui/petal';
 
 interface Plan {
   code: string;
@@ -13,7 +15,21 @@ interface Plan {
   description: string | null;
   priceKz: number;
   maxGuests: number | null;
+  maxPhotos: number | null;
+  includedPrints: number;
   features: string[];
+}
+
+interface CustomPricing {
+  enabled: boolean;
+  baseKz: number;
+  guestPriceKz: number;
+  printPriceKz: number;
+  minGuests: number;
+  maxGuests: number;
+  maxPrints: number;
+  maxPhotos: number | null;
+  printedInvitePriceKz: number;
 }
 
 interface Payment {
@@ -26,9 +42,34 @@ interface Payment {
   referenceNumber: string | null;
 }
 
+interface Limits {
+  priceKz: number;
+  maxGuests: number | null;
+  maxPhotos: number | null;
+  includedPrints: number;
+}
+
+/** O que vai ser pago: um plano do catálogo ou o pacote montado pelo cliente. */
+type Choice =
+  | { kind: 'plan'; plan: Plan; amountKz: number }
+  | { kind: 'custom'; guests: number; prints: number; amountKz: number };
+
 const PENDING_KEY = 'tc_pending_payment';
 
 const formatKz = (value: number) => `${String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} Kz`;
+
+const atLeast = (next: number | null, current: number | null) =>
+  next === null ? true : current === null ? false : next >= current;
+
+/** A mesma regra do servidor: trocar de pacote nunca tira convidados, fotos ou impressos ao evento. */
+function coverageProblem(next: Limits, current: Limits): string | null {
+  if (!atLeast(next.maxGuests, current.maxGuests)) {
+    return current.maxGuests === null ? 'O seu plano já tem convidados ilimitados' : 'Tem menos convidados do que o seu plano';
+  }
+  if (!atLeast(next.maxPhotos, current.maxPhotos)) return 'Tem menos fotos do que o seu plano';
+  if (next.includedPrints < current.includedPrints) return 'Tem menos convites impressos do que o seu plano';
+  return null;
+}
 
 export default function PlanoPage() {
   return (
@@ -46,8 +87,13 @@ function PlanoContent() {
     queryKey: ['plans'],
     queryFn: async () => (await api.get('/plans')).data,
   });
+  const { data: custom } = useQuery<CustomPricing>({
+    queryKey: ['custom-pricing'],
+    queryFn: async () => (await api.get('/plans/custom')).data,
+  });
+  const printUnitPrice = custom?.printedInvitePriceKz ?? 1000;
 
-  const [selected, setSelected] = useState<Plan | null>(null);
+  const [selected, setSelected] = useState<Choice | null>(null);
   const [method, setMethod] = useState<'GPO' | 'REF'>('GPO');
   const [phone, setPhone] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -88,8 +134,22 @@ function PlanoContent() {
     setPendingId(null);
   };
 
-  const currentPrice = entitlements?.plan.priceKz ?? 0;
+  const current: Limits | null = entitlements
+    ? {
+        priceKz: entitlements.plan.priceKz,
+        maxGuests: entitlements.limits.maxGuests,
+        maxPhotos: entitlements.limits.maxPhotos,
+        includedPrints: entitlements.limits.includedPrints ?? 0,
+      }
+    : null;
   const currentCode = entitlements?.plan.code;
+
+  const choose = (choice: Choice) => {
+    setSelected(choice);
+    setError(null);
+    // O formulário de pagamento aparece no fim da página
+    setTimeout(() => document.getElementById('checkout-title')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  };
 
   const startCheckout = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -98,12 +158,16 @@ function PlanoContent() {
     setError(null);
     setSubmitting(true);
     try {
-      const { data } = await api.post<Payment>('/payments/checkout', {
-        weddingId: wedding.id,
-        planCode: selected.code,
-        method,
-        phone,
-      });
+      const { data } =
+        selected.kind === 'plan'
+          ? await api.post<Payment>('/payments/checkout', { weddingId: wedding.id, planCode: selected.plan.code, method, phone })
+          : await api.post<Payment>('/payments/checkout/custom', {
+              weddingId: wedding.id,
+              guests: selected.guests,
+              prints: selected.prints,
+              method,
+              phone,
+            });
 
       try {
         sessionStorage.setItem(PENDING_KEY, data.id);
@@ -125,49 +189,81 @@ function PlanoContent() {
     }
   };
 
+  const printsLeft = entitlements ? Math.max((entitlements.limits.includedPrints ?? 0) - (entitlements.usage.printsUsed ?? 0), 0) : 0;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">O meu plano</h1>
-        <p className="mt-1 text-gray-600">Pagamento único por evento. Se mudar de plano, paga só a diferença.</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">O meu plano</h1>
+        <p className="mt-1 text-ink-soft">Pagamento único por evento. Se mudar de pacote, paga só a diferença.</p>
       </div>
 
       {pendingId && payment && <PaymentBanner payment={payment} onDismiss={dismissPayment} />}
 
-      {isLoading || !plans ? (
-        <p className="text-sm text-gray-500">A carregar...</p>
+      {isLoading || !plans || !current ? (
+        <p className="text-sm text-ink-soft/80">A carregar...</p>
       ) : (
         <>
           {entitlements && (
-            <section className="rounded-lg border border-gray-200 bg-white p-5">
-              <h2 className="text-sm font-medium text-gray-600">Plano atual</h2>
-              <p className="mt-1 text-2xl font-semibold text-gray-900">{entitlements.plan.name}</p>
-              <p className="mt-2 text-sm text-gray-600">
-                {entitlements.limits.maxGuests === null
-                  ? `${entitlements.usage.guests} convidados, sem limite.`
-                  : `${entitlements.usage.guests} de ${entitlements.limits.maxGuests} convidados utilizados.`}
-              </p>
+            <section className="grid gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:grid-cols-[1.2fr_1fr_1fr]">
+              <div>
+                <h2 className="text-sm font-medium text-ink-soft">Plano atual</h2>
+                <p className="mt-1 text-2xl font-semibold text-ink">{entitlements.plan.name}</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blush text-brand">
+                  <Mail className="h-5 w-5" aria-hidden />
+                </span>
+                <p className="text-sm text-ink-soft">
+                  <span className="block text-lg font-semibold text-ink">
+                    {entitlements.limits.maxGuests === null
+                      ? `${entitlements.usage.guests}`
+                      : `${entitlements.usage.guests} de ${entitlements.limits.maxGuests}`}
+                  </span>
+                  {entitlements.limits.maxGuests === null ? 'convidados, sem limite' : 'convidados digitais'}
+                </p>
+              </div>
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blush text-brand">
+                  <Printer className="h-5 w-5" aria-hidden />
+                </span>
+                <p className="text-sm text-ink-soft">
+                  <span className="block text-lg font-semibold text-ink">
+                    {current.includedPrints > 0 ? `${printsLeft} de ${current.includedPrints}` : '0'}
+                  </span>
+                  {current.includedPrints > 0 ? 'convites impressos por usar' : 'convites impressos incluídos'}
+                </p>
+              </div>
             </section>
           )}
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => {
               const isCurrent = plan.code === currentCode;
-              const isIncluded = plan.priceKz <= currentPrice;
-              const toPay = plan.priceKz - currentPrice;
+              const problem = plan.priceKz > current.priceKz ? coverageProblem(plan, current) : null;
+              // Mais barato e sem nada que o plano atual não tenha: está incluído. Mais barato mas com algo
+              // que falta (ex.: convidados ilimitados), não se troca: tiraria o que já foi pago.
+              const isIncluded = plan.priceKz <= current.priceKz && coverageProblem(current, plan) === null;
+              const isCheaperButDifferent = plan.priceKz <= current.priceKz && !isIncluded;
+              const toPay = plan.priceKz - current.priceKz;
 
               return (
                 <article
                   key={plan.code}
-                  className={`flex flex-col rounded-lg border bg-white p-5 ${isCurrent ? 'border-brand' : 'border-gray-200'}`}
+                  className={`relative flex flex-col overflow-hidden rounded-[1.75rem] border p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] ${isCurrent ? 'border-blush-deep bg-gradient-to-b from-blush-soft to-white' : 'border-hairline/70 bg-white'}`}
                 >
-                  <h3 className="text-lg font-semibold text-gray-900">{plan.name}</h3>
-                  <p className="mt-3 text-3xl font-semibold tracking-tight text-gray-900">
+                  {plan.includedPrints > 0 && (
+                    <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-blush px-3 py-1 text-xs font-medium text-brand">
+                      <Printer className="h-3.5 w-3.5" aria-hidden /> Digital + papel
+                    </span>
+                  )}
+                  <h3 className="font-display text-2xl text-ink">{plan.name}</h3>
+                  <p className="mt-3 font-display text-4xl text-brand">
                     {plan.priceKz === 0 ? 'Grátis' : formatKz(plan.priceKz)}
                   </p>
-                  {plan.description && <p className="mt-2 min-h-[2.5rem] text-sm text-gray-600">{plan.description}</p>}
+                  {plan.description && <p className="mt-2 min-h-[2.5rem] text-sm text-ink-soft">{plan.description}</p>}
 
-                  <ul className="mt-4 flex-1 space-y-2 border-t border-gray-100 pt-4 text-sm text-gray-700">
+                  <ul className="mt-4 flex-1 space-y-2 border-t border-hairline/70 pt-4 text-sm text-ink-soft">
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex gap-2">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-sage" aria-hidden />
@@ -177,17 +273,20 @@ function PlanoContent() {
                   </ul>
 
                   {isCurrent ? (
-                    <p className="mt-5 rounded-md bg-sand px-3 py-2 text-center text-sm font-medium text-brand">Plano atual</p>
+                    <p className="mt-5 rounded-full bg-blush px-3 py-2.5 text-center text-sm font-medium text-brand">Plano atual</p>
                   ) : isIncluded ? (
-                    <p className="mt-5 px-3 py-2 text-center text-sm text-gray-500">Já tem um plano superior</p>
+                    <p className="mt-5 px-3 py-2 text-center text-sm text-ink-soft/80">Já tem um plano superior</p>
+                  ) : isCheaperButDifferent ? (
+                    <p className="mt-5 px-3 py-2 text-center text-sm text-ink-soft/80">
+                      Não combina com o seu pacote. Ajuste o pacote abaixo.
+                    </p>
+                  ) : problem ? (
+                    <p className="mt-5 px-3 py-2 text-center text-sm text-ink-soft/80">{problem}</p>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => {
-                        setSelected(plan);
-                        setError(null);
-                      }}
-                      className="mt-5 rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      onClick={() => choose({ kind: 'plan', plan, amountKz: toPay })}
+                      className="mt-5 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                       Pagar {formatKz(toPay)}
                     </button>
@@ -196,20 +295,49 @@ function PlanoContent() {
               );
             })}
           </div>
+
+          {custom?.enabled && (
+            <CustomBuilder
+              pricing={custom}
+              current={current}
+              guestsUsed={entitlements?.usage.guests ?? 0}
+              onChoose={(guests, prints, amountKz) => choose({ kind: 'custom', guests, prints, amountKz })}
+            />
+          )}
+
+          <section className="flex flex-col gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="font-display text-2xl text-ink">Convites impressos avulso</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Sem mudar de pacote: encomende convites em papel para os convidados que quiser, a {formatKz(printUnitPrice)}{' '}
+                cada.
+                {printsLeft > 0 && ` Tem ainda ${printsLeft} incluídos no seu pacote, sem custo.`}
+              </p>
+            </div>
+            <Link
+              href="/dashboard/convites-impressos"
+              className="shrink-0 rounded-full border border-brand px-5 py-2.5 text-center text-sm font-semibold text-brand hover:bg-blush-soft"
+            >
+              Encomendar
+            </Link>
+          </section>
         </>
       )}
 
       {selected && (
         <section
-          className="rounded-lg border border-brand bg-white p-5"
+          className="rounded-[1.5rem] border border-brand/40 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]"
           aria-labelledby="checkout-title"
         >
-          <h2 id="checkout-title" className="text-lg font-semibold text-gray-900">
-            Plano {selected.name}: {formatKz(selected.priceKz - currentPrice)}
+          <h2 id="checkout-title" className="font-display text-2xl text-ink">
+            {selected.kind === 'plan'
+              ? `Plano ${selected.plan.name}`
+              : `Pacote personalizado: ${selected.guests} convidados e ${selected.prints} impressos`}
+            : {formatKz(selected.amountKz)}
           </h2>
           <form onSubmit={startCheckout} className="mt-4 space-y-5">
             <fieldset>
-              <legend className="text-sm font-medium text-gray-700">Como quer pagar?</legend>
+              <legend className="text-sm font-medium text-ink-soft">Como quer pagar?</legend>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 {[
                   { value: 'GPO', title: 'Multicaixa Express', text: 'Recebe um pedido de pagamento no telemóvel e confirma com o PIN.' },
@@ -217,8 +345,8 @@ function PlanoContent() {
                 ].map((option) => (
                   <label
                     key={option.value}
-                    className={`cursor-pointer rounded-md border p-3 text-sm ${
-                      method === option.value ? 'border-brand bg-sand' : 'border-gray-200'
+                    className={`cursor-pointer rounded-2xl border p-4 text-sm ${
+                      method === option.value ? 'border-brand/40 bg-blush-soft' : 'border-hairline/70'
                     }`}
                   >
                     <input
@@ -229,15 +357,15 @@ function PlanoContent() {
                       onChange={() => setMethod(option.value as 'GPO' | 'REF')}
                       className="mr-2 accent-[#A83A5A]"
                     />
-                    <span className="font-medium text-gray-900">{option.title}</span>
-                    <span className="mt-1 block text-gray-600">{option.text}</span>
+                    <span className="font-medium text-ink">{option.title}</span>
+                    <span className="mt-1 block text-ink-soft">{option.text}</span>
                   </label>
                 ))}
               </div>
             </fieldset>
 
             <div>
-              <label htmlFor="phone" className="text-sm font-medium text-gray-700">
+              <label htmlFor="phone" className="text-sm font-medium text-ink-soft">
                 Telemóvel de quem paga
               </label>
               <input
@@ -250,13 +378,13 @@ function PlanoContent() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                 placeholder="923456789"
-                className="mt-1 h-10 w-full max-w-xs rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+                className="mt-1 h-10 w-full max-w-xs rounded-xl border border-hairline/70 px-3 text-sm focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
               />
-              <p className="mt-1 text-xs text-gray-500">9 dígitos. Para Multicaixa Express tem de ser um número com a app ativa.</p>
+              <p className="mt-1 text-xs text-ink-soft/80">9 dígitos. Para Multicaixa Express tem de ser um número com a app ativa.</p>
             </div>
 
             {error && (
-              <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                 {error}
               </p>
             )}
@@ -265,7 +393,7 @@ function PlanoContent() {
               <button
                 type="submit"
                 disabled={submitting || phone.length !== 9}
-                className="inline-flex items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
                 Continuar para o pagamento
@@ -273,7 +401,7 @@ function PlanoContent() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-md border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-full border border-hairline/70 px-5 py-2.5 text-sm font-medium text-ink-soft hover:bg-blush-soft"
               >
                 Cancelar
               </button>
@@ -285,8 +413,195 @@ function PlanoContent() {
   );
 }
 
+/** Monte o seu pacote: convidados digitais e convites impressos, com o preço a atualizar. */
+function CustomBuilder({
+  pricing,
+  current,
+  guestsUsed,
+  onChoose,
+}: {
+  pricing: CustomPricing;
+  current: Limits;
+  guestsUsed: number;
+  onChoose: (guests: number, prints: number, amountKz: number) => void;
+}) {
+  // Nunca menos do que o evento já tem ou já usa
+  const minGuests = Math.min(
+    Math.max(pricing.minGuests, current.maxGuests ?? 0, guestsUsed),
+    pricing.maxGuests,
+  );
+  const minPrints = Math.min(current.includedPrints, pricing.maxPrints);
+  const [guests, setGuests] = useState(() => Math.max(minGuests, 100));
+  const [prints, setPrints] = useState(() => Math.max(minPrints, 100));
+
+  useEffect(() => {
+    setGuests((g) => Math.min(Math.max(g, minGuests), pricing.maxGuests));
+    setPrints((p) => Math.min(Math.max(p, minPrints), pricing.maxPrints));
+  }, [minGuests, minPrints, pricing.maxGuests, pricing.maxPrints]);
+
+  const price = pricing.baseKz + guests * pricing.guestPriceKz + prints * pricing.printPriceKz;
+  const toPay = price - current.priceKz;
+
+  const problem = useMemo(() => {
+    if (current.maxGuests === null) {
+      return 'O seu plano já tem convidados ilimitados. Para ter convites em papel, encomende-os avulso abaixo.';
+    }
+    if (toPay < 100) return 'Este pacote não custa mais do que o seu plano atual: aumente as quantidades.';
+    return null;
+  }, [current.maxGuests, toPay]);
+
+  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(Number.isFinite(value) ? value : min, min), max);
+
+  return (
+    <section className={`${softHeroClass} p-6 sm:p-8`} aria-labelledby="custom-title">
+      <Petal className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rotate-12 text-blush-deep/50" />
+      <Petal className="pointer-events-none absolute -bottom-16 right-24 h-36 w-36 -rotate-45 text-blush-deep/30" />
+
+      <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.25em] text-brand">À sua medida</p>
+          <h2 id="custom-title" className="mt-2 font-display text-3xl text-ink">
+            Monte o seu pacote
+          </h2>
+          <p className="mt-2 max-w-xl text-sm text-ink-soft">
+            Escolha quantos convidados recebem o convite digital e quantos recebem também um convite impresso, com o nome,
+            o QR code e o código de entrada.
+          </p>
+
+          <div className="mt-6 space-y-6">
+            <Quantity
+              id="custom-guests"
+              icon={<Mail className="h-5 w-5" aria-hidden />}
+              label="Convidados digitais"
+              hint={`${formatKz(pricing.guestPriceKz)} por convidado`}
+              value={guests}
+              min={minGuests}
+              max={pricing.maxGuests}
+              step={10}
+              onChange={(v) => setGuests(clamp(v, minGuests, pricing.maxGuests))}
+            />
+            <Quantity
+              id="custom-prints"
+              icon={<Printer className="h-5 w-5" aria-hidden />}
+              label="Convites impressos"
+              hint={`${formatKz(pricing.printPriceKz)} por convite`}
+              value={prints}
+              min={minPrints}
+              max={pricing.maxPrints}
+              step={10}
+              onChange={(v) => setPrints(clamp(v, minPrints, pricing.maxPrints))}
+            />
+            {prints > guests && (
+              <p className="text-xs text-ink-soft">Tem mais convites impressos do que convidados: os extra ficam para quem quiser.</p>
+            )}
+          </div>
+        </div>
+
+        <div className="self-start rounded-[1.5rem] border border-blush-deep/60 bg-white/85 p-5 backdrop-blur-sm">
+          <dl className="space-y-2 text-sm text-ink-soft">
+            <div className="flex justify-between gap-4">
+              <dt>Base</dt>
+              <dd className="text-ink">{formatKz(pricing.baseKz)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>{guests} convidados digitais</dt>
+              <dd className="text-ink">{formatKz(guests * pricing.guestPriceKz)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>{prints} convites impressos</dt>
+              <dd className="text-ink">{formatKz(prints * pricing.printPriceKz)}</dd>
+            </div>
+            {current.priceKz > 0 && (
+              <div className="flex justify-between gap-4">
+                <dt>Já pago no plano atual</dt>
+                <dd className="text-ink">-{formatKz(current.priceKz)}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="mt-4 border-t border-hairline/70 pt-4 text-sm text-ink-soft">A pagar</p>
+          <p className="font-display text-4xl text-brand">{formatKz(Math.max(toPay, 0))}</p>
+          {problem ? (
+            <p className="mt-4 text-sm text-ink-soft">{problem}</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onChoose(guests, prints, toPay)}
+              className="mt-4 w-full rounded-full bg-brand px-4 py-3 text-sm font-semibold text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blush"
+            >
+              Escolher este pacote
+            </button>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Quantity({
+  id,
+  icon,
+  label,
+  hint,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}: {
+  id: string;
+  icon: React.ReactNode;
+  label: string;
+  hint: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: number) => void;
+}) {
+  // O número escreve-se livremente e só é acertado ao sair do campo (ou com Enter)
+  const [draft, setDraft] = useState(String(value));
+  useEffect(() => setDraft(String(value)), [value]);
+  const commit = () => onChange(Number.parseInt(draft, 10));
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label htmlFor={id} className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow-sm">{icon}</span>
+          <span>
+            <span className="block font-medium text-ink">{label}</span>
+            <span className="block text-xs text-ink-soft">{hint}</span>
+          </span>
+        </label>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={min}
+          max={max}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+          onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), commit())}
+          className="h-11 w-28 rounded-xl border border-hairline/70 bg-white px-3 text-right text-lg font-semibold text-ink focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
+        />
+      </div>
+      <input
+        type="range"
+        aria-label={label}
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(e) => onChange(Number.parseInt(e.target.value, 10))}
+        className="mt-3 w-full accent-[#A83A5A]"
+      />
+    </div>
+  );
+}
+
 function PaymentBanner({ payment, onDismiss }: { payment: Payment; onDismiss: () => void }) {
-  const base = 'rounded-lg border p-4 text-sm';
+  const base = 'rounded-[1.5rem] border px-5 py-4 text-sm';
 
   if (payment.status === 'PENDING') {
     return (
@@ -311,7 +626,7 @@ function PaymentBanner({ payment, onDismiss }: { payment: Payment; onDismiss: ()
 
   if (payment.status === 'PAID') {
     return (
-      <div className={`${base} flex items-start justify-between gap-4 border-green-300 bg-green-50 text-green-900`} role="status">
+      <div className={`${base} flex items-start justify-between gap-4 border-blush-deep/60 bg-gradient-to-r from-blush to-blush-soft text-ink`} role="status">
         <p className="font-medium">Pagamento confirmado. O seu plano já está ativo.</p>
         <button type="button" onClick={onDismiss} className="font-medium underline">Fechar</button>
       </div>
