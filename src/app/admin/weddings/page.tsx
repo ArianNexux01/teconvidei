@@ -17,7 +17,7 @@ interface WeddingRow {
   eventType: string;
   createdAt: string;
   plan: { code: string; name: string } | null;
-  owner: { email: string };
+  owner: { email: string | null; phone: string | null };
   _count: { guests: number };
 }
 
@@ -67,7 +67,7 @@ export default function AdminWeddingsPage() {
                         </div>
                         <div className="text-xs text-gray-500">{label(LABELS.eventType, wedding.eventType)}</div>
                       </td>
-                      <td className="py-3 pr-4 text-gray-700">{wedding.owner.email}</td>
+                      <td className="py-3 pr-4 text-gray-700">{wedding.owner.email || wedding.owner.phone}</td>
                       <td className="py-3 pr-4 text-gray-600">{formatDate(wedding.weddingDate)}</td>
                       <td className="py-3 pr-4 text-right tabular-nums text-gray-900">{wedding._count.guests}</td>
                       <td className="py-3 pr-4 text-gray-700">{wedding.plan?.name ?? 'Gratuito'}</td>

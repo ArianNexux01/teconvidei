@@ -15,20 +15,20 @@ export function PlanUsage({ compact = false }: { compact?: boolean }) {
   const nearLimit = max !== null && ratio >= 0.8;
 
   return (
-    <div className={`rounded-lg border p-3 text-sm ${reached ? 'border-brand bg-sand' : 'border-gray-200 bg-white'}`}>
+    <div className={`rounded-lg border p-3 text-sm ${reached ? 'border-brand bg-sand' : 'border-hairline/70 bg-white'}`}>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="font-medium text-gray-900">Plano {plan.name}</span>
+        <span className="font-medium text-ink">Plano {plan.name}</span>
         <Link href="/dashboard/plano" className="text-xs font-medium text-brand hover:underline">
           {plan.priceKz === 0 ? 'Ver planos' : 'Gerir'}
         </Link>
       </div>
 
-      <p className="mt-1 text-gray-600">
+      <p className="mt-1 text-ink-soft">
         {max === null ? `${usage.guests} convidados` : `${usage.guests} de ${max} convidados`}
       </p>
 
       {max !== null && (
-        <div className="mt-2 h-1.5 rounded-full bg-gray-100" aria-hidden>
+        <div className="mt-2 h-1.5 rounded-full bg-sand/60" aria-hidden>
           <div
             className={`h-1.5 rounded-full ${nearLimit ? 'bg-brand' : 'bg-sage'}`}
             style={{ width: `${ratio * 100}%` }}
@@ -37,7 +37,7 @@ export function PlanUsage({ compact = false }: { compact?: boolean }) {
       )}
 
       {!compact && reached && (
-        <p className="mt-2 text-xs text-gray-700">
+        <p className="mt-2 text-xs text-ink-soft">
           Atingiu o limite do plano. Para adicionar mais convidados,{' '}
           <Link href="/dashboard/plano" className="font-medium text-brand underline">
             mude de plano

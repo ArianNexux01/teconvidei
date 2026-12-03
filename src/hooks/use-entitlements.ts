@@ -5,10 +5,10 @@ import { api } from '@/lib/api';
 import { useWedding } from '@/hooks/use-wedding';
 
 export interface Entitlements {
-  plan: { code: string; name: string; priceKz: number; features: string[] };
+  plan: { code: string; name: string; priceKz: number; features: string[]; isCustom: boolean };
   activatedAt: string | null;
-  limits: { maxGuests: number | null; maxPhotos: number | null };
-  usage: { guests: number; photos: number };
+  limits: { maxGuests: number | null; maxPhotos: number | null; includedPrints: number };
+  usage: { guests: number; photos: number; printsUsed: number };
 }
 
 /** Plano, limites e utilização do casamento do utilizador. */

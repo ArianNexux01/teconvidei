@@ -132,18 +132,18 @@ export function PhotoUploader({
   };
 
   const field =
-    'w-full rounded-md border border-hairline bg-white px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+    'w-full rounded-xl border border-ev-ink/20 bg-ev-card px-3 py-2 text-sm text-ev-ink placeholder:text-ev-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ev-accent';
 
   return (
-    <div className="rounded-2xl border border-hairline bg-white p-5 sm:p-6">
-      <h3 className="font-display text-xl text-ink">Partilhe as suas fotos</h3>
-      <p className="mt-1 text-sm text-ink/70">
+    <div className="rounded-2xl border border-ev-ink/15 bg-ev-card p-5 sm:p-6">
+      <h3 className="font-ev-display text-xl text-ev-ink">Partilhe as suas fotos</h3>
+      <p className="mt-1 text-sm text-ev-ink/70">
         Use o código que veio no seu convite (por exemplo K7M-29X). Aceitamos fotos JPEG, PNG ou WebP até 12 MB.
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">Código do convite</span>
+          <span className="mb-1 block font-medium text-ev-ink">Código do convite</span>
           <input
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -154,7 +154,7 @@ export function PhotoUploader({
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">Legenda (opcional)</span>
+          <span className="mb-1 block font-medium text-ev-ink">Legenda (opcional)</span>
           <input value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={200} className={field} />
         </label>
       </div>
@@ -162,7 +162,7 @@ export function PhotoUploader({
       <input ref={input} type="file" accept={ACCEPT} multiple className="sr-only" id="event-photos" onChange={(e) => choose(e.target.files)} />
       <label
         htmlFor="event-photos"
-        className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-brand/50 bg-sand/60 px-4 py-6 text-sm font-medium text-brand hover:bg-sand focus-within:ring-2 focus-within:ring-brand"
+        className="mt-4 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ev-accent/50 bg-ev-ink/[0.04] px-4 py-6 text-sm font-medium text-ev-accent hover:bg-ev-ink/5 focus-within:ring-2 focus-within:ring-ev-accent"
       >
         <Camera className="h-5 w-5" aria-hidden />
         Escolher fotos
@@ -171,7 +171,7 @@ export function PhotoUploader({
       {picked.length > 0 && (
         <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
           {picked.map((item, index) => (
-            <li key={item.preview} className="relative aspect-square overflow-hidden rounded-lg bg-sand">
+            <li key={item.preview} className="relative aspect-square overflow-hidden rounded-lg bg-ev-ink/5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.preview} alt="" className="h-full w-full object-cover" />
               {!sending && (
@@ -179,7 +179,7 @@ export function PhotoUploader({
                   type="button"
                   onClick={() => remove(index)}
                   aria-label={`Remover ${item.file.name}`}
-                  className="absolute right-1 top-1 rounded-full bg-ink/70 p-1 text-white hover:bg-ink"
+                  className="absolute right-1 top-1 rounded-full bg-ev-ink/70 p-1 text-white hover:bg-ev-ink"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -191,8 +191,8 @@ export function PhotoUploader({
 
       {sending && (
         <div className="mt-4" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-2 overflow-hidden rounded-full bg-sand">
-            <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-2 overflow-hidden rounded-full bg-ev-ink/5">
+            <div className="h-full bg-ev-accent transition-all" style={{ width: `${progress}%` }} />
           </div>
         </div>
       )}
@@ -206,7 +206,7 @@ export function PhotoUploader({
         type="button"
         onClick={send}
         disabled={sending || picked.length === 0}
-        className="mt-4 w-full rounded-full bg-brand px-5 py-3 text-sm font-medium text-white disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        className="mt-4 w-full rounded-full bg-ev-accent px-5 py-3 text-sm font-medium text-ev-on-accent disabled:opacity-50 sm:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ev-accent focus-visible:ring-offset-2 ring-offset-ev-bg"
       >
         {sending ? 'A enviar...' : `Enviar ${picked.length || ''} ${picked.length === 1 ? 'foto' : 'fotos'}`.replace('  ', ' ')}
       </button>

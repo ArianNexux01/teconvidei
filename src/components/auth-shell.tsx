@@ -8,22 +8,29 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  wide = false,
+  aside,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  /** Cartão mais largo, para o assistente de criação do evento. */
+  wide?: boolean;
+  /** Conteúdo por cima do título (por exemplo, os passos do assistente). */
+  aside?: ReactNode;
 }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-paper px-4 py-10 text-ink">
-      <div className="w-full max-w-md">
+      <div className={`w-full ${wide ? 'max-w-3xl' : 'max-w-md'}`}>
         <div className="mb-8 text-center">
           <Link href="/" className="inline-block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-paper" aria-label="Te Convidei, página inicial">
-            <Image src="/images/logo.svg" alt="Te Convidei" width={200} height={52} priority />
+            <Image src="/images/logo.png" alt="Te Convidei" width={200} height={52} priority />
           </Link>
         </div>
 
         <div className="border border-hairline bg-white p-6 sm:p-8">
+          {aside}
           <h1 className="font-display text-3xl leading-tight tracking-tight">{title}</h1>
           {subtitle && <p className="mt-2 text-sm text-ink-soft">{subtitle}</p>}
           <div className="mt-6">{children}</div>

@@ -180,7 +180,7 @@ export default function VendorProfilePage() {
                 <strong>Vendor ID:</strong> {vendorId}
               </p>
             </div>
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-ink-soft">
               <p><strong>Possíveis causas:</strong></p>
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li>O fornecedor foi removido</li>
@@ -205,7 +205,7 @@ export default function VendorProfilePage() {
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground mb-4">Fornecedor não encontrado</p>
-            <p className="text-sm text-gray-500 mb-4">ID: {vendorId}</p>
+            <p className="text-sm text-ink-soft/80 mb-4">ID: {vendorId}</p>
             <Button onClick={() => router.push('/dashboard/vendors')} variant="outline">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Voltar
@@ -432,7 +432,7 @@ export default function VendorProfilePage() {
                         <Star
                           className={`h-6 w-6 ${star <= rating
                             ? 'fill-yellow-400 text-yellow-400'
-                            : 'text-gray-300'
+                            : 'text-ink-soft/60'
                             }`}
                         />
                       </button>

@@ -24,8 +24,8 @@ function Switch({
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <div>
-        <p className="font-medium text-gray-900">{label}</p>
-        <p className="text-sm text-gray-600">{hint}</p>
+        <p className="font-medium text-ink">{label}</p>
+        <p className="text-sm text-ink-soft">{hint}</p>
       </div>
       <button
         type="button"
@@ -35,7 +35,7 @@ function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={`relative mt-1 h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 ${
-          checked ? 'bg-brand' : 'bg-gray-300'
+          checked ? 'bg-brand' : 'bg-sand'
         }`}
       >
         <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${checked ? 'translate-x-5' : ''}`} />
@@ -84,11 +84,11 @@ export default function PublicPageSettings() {
       toast.error(error?.response?.status === 409 ? 'Esse endereço já está em uso. Escolha outro.' : apiErrorMessage(error, 'Endereço inválido.')),
   });
 
-  if (isLoading || !wedding) return <p className="text-sm text-gray-500">A carregar...</p>;
+  if (isLoading || !wedding) return <p className="text-sm text-ink-soft/80">A carregar...</p>;
 
   const link = wedding.slug ? `${origin}/e/${wedding.slug}` : '';
   const field =
-    'w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+    'w-full rounded-xl border border-hairline/80 bg-paper/50 px-4 py-2.5 text-sm focus-visible:bg-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blush';
 
   const copy = async () => {
     try {
@@ -102,13 +102,13 @@ export default function PublicPageSettings() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Página pública</h1>
-        <p className="mt-1 text-gray-600">
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">Página pública</h1>
+        <p className="mt-1 text-ink-soft">
           Uma página do evento para partilhar com os convidados: detalhes, mapas e galeria de fotos.
         </p>
       </div>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-5">
+      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
         <Switch
           checked={!!wedding.publicPageEnabled}
           disabled={toggle.isPending}
@@ -117,13 +117,13 @@ export default function PublicPageSettings() {
           hint="Desligada, o endereço deixa de funcionar e as fotos ficam escondidas."
         />
 
-        <div className="mt-4 border-t border-gray-100 pt-4">
-          <label className="block text-sm font-medium text-gray-900" htmlFor="slug">
+        <div className="mt-4 border-t border-hairline/70 pt-4">
+          <label className="block text-sm font-medium text-ink" htmlFor="slug">
             Endereço da página
           </label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <div className="flex flex-1 items-center rounded-md border border-gray-300 bg-white pl-3 focus-within:ring-2 focus-within:ring-brand">
-              <span className="text-sm text-gray-500">{origin.replace(/^https?:\/\//, '')}/e/</span>
+            <div className="flex flex-1 items-center rounded-xl border border-hairline/80 bg-paper/50 pl-4 focus-within:bg-white focus-within:ring-4 focus-within:ring-blush">
+              <span className="text-sm text-ink-soft/80">{origin.replace(/^https?:\/\//, '')}/e/</span>
               <input
                 id="slug"
                 value={slug}
@@ -136,32 +136,32 @@ export default function PublicPageSettings() {
               type="button"
               onClick={() => saveSlug.mutate()}
               disabled={saveSlug.isPending || !slug.trim() || slug.trim() === wedding.slug}
-              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+              className="rounded-full bg-brand px-5 py-2 text-sm font-medium text-white shadow-md shadow-brand/20 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none"
             >
               Guardar
             </button>
           </div>
-          <p className="mt-1 text-xs text-gray-500">Letras minúsculas, números e hífens.</p>
+          <p className="mt-1 text-xs text-ink-soft/80">Letras minúsculas, números e hífens.</p>
         </div>
 
         {wedding.publicPageEnabled && link && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-md bg-sand/60 p-3 text-sm">
+          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-blush-soft p-3.5 text-sm">
             <a href={link} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-brand underline underline-offset-4">
               {link}
             </a>
-            <button type="button" onClick={copy} className="rounded-md border border-gray-300 bg-white px-3 py-1 text-xs font-medium text-gray-700">
+            <button type="button" onClick={copy} className="rounded-full border border-blush-deep/60 bg-white px-3 py-1 text-xs font-medium text-ink-soft">
               Copiar link
             </button>
           </div>
         )}
       </section>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-5">
-        <h2 className="text-lg font-semibold text-gray-900">Galeria colaborativa</h2>
-        <p className="mt-1 text-sm text-gray-600">
+      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+        <h2 className="text-lg font-semibold text-ink">Galeria colaborativa</h2>
+        <p className="mt-1 text-sm text-ink-soft">
           Os convidados enviam fotos com o código do convite deles. Nada fica visível sem aprovação, a não ser que ative a aprovação automática.
         </p>
-        <div className="mt-2 divide-y divide-gray-100">
+        <div className="mt-2 divide-y divide-hairline/60">
           <Switch
             checked={wedding.galleryUploadsOpen !== false}
             disabled={settings.isPending}
@@ -178,8 +178,8 @@ export default function PublicPageSettings() {
           />
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md bg-gray-50 p-3 text-sm">
-          <span className="text-gray-700">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-blush-soft p-3.5 text-sm">
+          <span className="text-ink-soft">
             {pending === 0 ? 'Nenhuma foto à espera de aprovação.' : `${pending} ${pending === 1 ? 'foto à espera' : 'fotos à espera'} de aprovação.`}
           </span>
           <Link href="/dashboard/gallery" className="font-medium text-brand underline underline-offset-4">

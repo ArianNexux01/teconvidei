@@ -60,7 +60,7 @@ export default function DoorPage() {
       <header className="sticky top-0 z-40 border-b bg-white/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Link href="/" aria-label="Te Convidei, página inicial">
-            <LogoImage src="/images/logo.svg" alt="Te Convidei" width={160} height={32} priority />
+            <LogoImage src="/images/logo.png" alt="Te Convidei" width={160} height={32} priority />
           </Link>
           {session && (
             <Button variant="outline" size="sm" onClick={leave}>

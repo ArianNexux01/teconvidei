@@ -37,10 +37,10 @@ export default function MyContractsPage() {
       ACCEPTED: { variant: 'default', label: 'Aceito', color: 'bg-green-100 text-green-800' },
       REJECTED: { variant: 'destructive', label: 'Rejeitado', color: 'bg-red-100 text-red-800' },
       BOOKED: { variant: 'default', label: 'Confirmado', color: 'bg-blue-100 text-blue-800' },
-      COMPLETED: { variant: 'default', label: 'Concluído', color: 'bg-gray-100 text-gray-800' },
+      COMPLETED: { variant: 'default', label: 'Concluído', color: 'bg-sand/60 text-ink' },
       CANCELLED: { variant: 'destructive', label: 'Cancelado', color: 'bg-red-100 text-red-800' },
     };
-    const config = variants[status] || { variant: 'secondary', label: status, color: 'bg-gray-100' };
+    const config = variants[status] || { variant: 'secondary', label: status, color: 'bg-sand/60' };
     return <Badge variant={config.variant} className={config.color}>{config.label}</Badge>;
   };
 
@@ -62,12 +62,12 @@ export default function MyContractsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold font-serif mb-2">Meus Contratos</h1>
-          <p className="text-gray-600">Gerencie os fornecedores contratados</p>
+          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+          <p className="text-ink-soft">Gerencie os fornecedores contratados</p>
         </div>
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-gray-500">Carregando...</p>
+            <p className="text-ink-soft/80">Carregando...</p>
           </CardContent>
         </Card>
       </div>
@@ -77,21 +77,21 @@ export default function MyContractsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold font-serif mb-2">Meus Contratos</h1>
-        <p className="text-gray-600">Gerencie os fornecedores contratados para seu casamento</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+        <p className="text-ink-soft">Gerencie os fornecedores contratados para seu casamento</p>
       </div>
 
       {!wedding ? (
         <Card>
-          <CardContent className="py-12 text-center text-gray-500">
+          <CardContent className="py-12 text-center text-ink-soft/80">
             <p className="font-semibold mb-2">Nenhum casamento encontrado</p>
             <p className="text-sm">Crie um casamento primeiro para contratar fornecedores</p>
           </CardContent>
         </Card>
       ) : contracts.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-gray-500">
-            <Briefcase className="h-12 w-12 mx-auto mb-4 text-gray-400" />
+          <CardContent className="py-12 text-center text-ink-soft/80">
+            <Briefcase className="h-12 w-12 mx-auto mb-4 text-ink-soft/60" />
             <p className="font-semibold mb-2">Nenhum contrato ainda</p>
             <p className="text-sm">Explore o marketplace e envie propostas para fornecedores</p>
             <Button className="mt-4" onClick={() => window.location.href = '/dashboard/vendors'}>
@@ -121,16 +121,16 @@ export default function MyContractsPage() {
                 {/* Main Info */}
                 <div className="grid md:grid-cols-3 gap-4 mb-4">
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-primary" />
+                    <User className="h-4 w-4 text-brand" />
                     <div>
-                      <p className="text-xs text-gray-500">Contato</p>
+                      <p className="text-xs text-ink-soft/80">Contato</p>
                       <p className="font-medium">{contract.contactPerson || 'N/A'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-primary" />
+                    <DollarSign className="h-4 w-4 text-brand" />
                     <div>
-                      <p className="text-xs text-gray-500">Valor Proposto</p>
+                      <p className="text-xs text-ink-soft/80">Valor Proposto</p>
                       <p className="font-medium">{formatCurrency(contract.proposedPrice || 0)}</p>
                     </div>
                   </div>
@@ -138,7 +138,7 @@ export default function MyContractsPage() {
                     <div className="flex items-center gap-2">
                       <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
                       <div>
-                        <p className="text-xs text-gray-500">Avaliação</p>
+                        <p className="text-xs text-ink-soft/80">Avaliação</p>
                         <p className="font-medium">{contract.vendorProfile.rating.toFixed(1)} ({contract.vendorProfile.reviewCount})</p>
                       </div>
                     </div>
@@ -167,7 +167,7 @@ export default function MyContractsPage() {
                         Resposta do Fornecedor:
                       </p>
                       {contract.respondedAt && (
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-ink-soft/80">
                           {formatDate(contract.respondedAt)}
                         </p>
                       )}
@@ -190,21 +190,21 @@ export default function MyContractsPage() {
 
                 {/* Vendor Contact Info */}
                 {contract.status === 'ACCEPTED' && (
-                  <div className="mb-4 p-3 bg-gray-50 rounded-md">
-                    <p className="text-xs font-semibold text-gray-700 mb-2">Contato do Fornecedor:</p>
+                  <div className="mb-4 p-3 bg-paper rounded-md">
+                    <p className="text-xs font-semibold text-ink-soft mb-2">Contato do Fornecedor:</p>
                     <div className="grid md:grid-cols-2 gap-2 text-sm">
                       {contract.email && (
                         <div>
-                          <span className="text-gray-600">Email:</span>{' '}
-                          <a href={`mailto:${contract.email}`} className="text-primary hover:underline">
+                          <span className="text-ink-soft">Email:</span>{' '}
+                          <a href={`mailto:${contract.email}`} className="text-brand hover:underline">
                             {contract.email}
                           </a>
                         </div>
                       )}
                       {contract.phone && (
                         <div>
-                          <span className="text-gray-600">Telefone:</span>{' '}
-                          <a href={`tel:${contract.phone}`} className="text-primary hover:underline">
+                          <span className="text-ink-soft">Telefone:</span>{' '}
+                          <a href={`tel:${contract.phone}`} className="text-brand hover:underline">
                             {contract.phone}
                           </a>
                         </div>

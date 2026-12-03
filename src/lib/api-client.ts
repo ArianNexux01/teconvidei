@@ -36,6 +36,8 @@ export const guestsApi = {
     api.get(`/guests/statistics?weddingId=${weddingId}`),
   importCSV: (weddingId: string, data: any[]) => 
     api.post('/guests/import-csv', { weddingId, data }),
+  deleteMany: (weddingId: string, guestIds: string[]) =>
+    api.post(`/guests/delete-many?weddingId=${weddingId}`, { guestIds }),
 };
 
 // Invitations API
@@ -44,6 +46,9 @@ export const invitationsApi = {
   getAll: (weddingId: string) => api.get(`/invitations?weddingId=${weddingId}`),
   getByToken: (token: string) => api.get(`/invitations/token/${token}`),
   send: (id: string) => api.put(`/invitations/${id}/send`),
+  // Cria e envia o convite aos convidados escolhidos, num só passo
+  sendToGuests: (weddingId: string, guestIds: string[]) =>
+    api.post('/invitations/send-to-guests', { weddingId, guestIds }),
   markAsOpened: (token: string) => 
     api.put(`/invitations/token/${token}/opened`),
   markAsResponded: (token: string) => 
@@ -68,6 +73,12 @@ export const seatingApi = {
     api.put('/seating/assign', { guestId, tableId }),
   unassignGuest: (guestId: string) => 
     api.put(`/seating/unassign/${guestId}`),
+  assignGuests: (tableId: string, guestIds: string[]) =>
+    api.put('/seating/assign-many', { tableId, guestIds }),
+  createTablesBulk: (data: { weddingId: string; count: number; capacity: number; shape?: string; prefix?: string }) =>
+    api.post('/seating/tables/bulk', data),
+  autoAssign: (weddingId: string, onlyConfirmed: boolean) =>
+    api.post('/seating/auto-assign', { weddingId, onlyConfirmed }),
   autoSuggest: (weddingId: string) => 
     api.get(`/seating/auto-suggest?weddingId=${weddingId}`),
 };
@@ -142,6 +153,25 @@ export const vendorMessagesApi = {
     api.get('/vendor-messages/unread-count'),
 };
 
+// Convites impressos
+export const printOrdersApi = {
+  pricing: () => api.get<{ unitPriceKz: number }>('/print-orders/pricing'),
+  credits: (weddingId: string) =>
+    api.get<{ included: number; used: number; available: number }>('/print-orders/credits', { params: { weddingId } }),
+  list: (weddingId: string) => api.get('/print-orders', { params: { weddingId } }),
+  create: (data: {
+    weddingId: string;
+    guestIds: string[];
+    deliveryMethod: 'DELIVERY' | 'PICKUP';
+    recipientName: string;
+    recipientPhone: string;
+    deliveryAddress?: string;
+    notes?: string;
+  }) => api.post('/print-orders', data),
+  checkout: (id: string, data: { method: 'GPO' | 'REF'; phone: string }) => api.post(`/print-orders/${id}/checkout`, data),
+  cancel: (id: string) => api.post(`/print-orders/${id}/cancel`),
+};
+
 // Grouped API Client (for convenience)
 export const apiClient = {
   api,
@@ -156,4 +186,5 @@ export const apiClient = {
   vendorProfilesApi,
   vendorContractsApi,
   vendorMessagesApi,
+  printOrdersApi,
 };

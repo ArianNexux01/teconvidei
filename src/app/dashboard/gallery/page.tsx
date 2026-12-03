@@ -1,5 +1,7 @@
 'use client';
 
+import { Heart } from 'lucide-react';
+
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -79,13 +81,13 @@ export default function GalleryPage() {
   const busy = approve.isPending || reject.isPending || remove.isPending;
 
   const action =
-    'rounded-md border px-2.5 py-1 text-xs font-medium disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
+    'rounded-full border px-3 py-1 text-xs font-medium disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Galeria de fotos</h1>
-        <p className="mt-1 text-gray-600">Aprove as fotos enviadas pelos convidados antes de ficarem visíveis.</p>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">Galeria de fotos</h1>
+        <p className="mt-1 text-ink-soft">Aprove as fotos enviadas pelos convidados antes de ficarem visíveis.</p>
       </div>
 
       {count('PENDING_APPROVAL') > 0 && (
@@ -93,7 +95,7 @@ export default function GalleryPage() {
           type="button"
           disabled={approveAll.isPending}
           onClick={() => approveAll.mutate()}
-          className="rounded-md border border-green-300 bg-white px-3 py-1.5 text-sm font-medium text-green-800 hover:bg-green-50 disabled:opacity-50"
+          className="rounded-full border border-green-300 bg-white px-4 py-1.5 text-sm font-medium text-green-800 hover:bg-green-50 disabled:opacity-50"
         >
           Aprovar todas as pendentes ({count('PENDING_APPROVAL')})
         </button>
@@ -110,7 +112,7 @@ export default function GalleryPage() {
               aria-selected={filter === item.value}
               onClick={() => setFilter(item.value)}
               className={`rounded-full border px-3 py-1.5 text-sm ${
-                filter === item.value ? 'border-brand bg-sand font-medium text-brand' : 'border-gray-200 bg-white text-gray-700'
+                filter === item.value ? 'border-brand bg-sand font-medium text-brand' : 'border-hairline/70 bg-white text-ink-soft'
               }`}
             >
               {item.label} ({total})
@@ -120,17 +122,18 @@ export default function GalleryPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-sm text-gray-500">A carregar...</p>
+        <p className="text-sm text-ink-soft/80">A carregar...</p>
       ) : visible.length === 0 ? (
-        <div className="rounded-lg border border-gray-200 bg-white p-10 text-center">
-          <p className="font-medium text-gray-900">Nenhuma foto</p>
-          <p className="mt-1 text-sm text-gray-600">As fotos enviadas pelos convidados aparecerão aqui.</p>
+        <div className="rounded-[1.5rem] border border-hairline/70 bg-white p-10 text-center shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+          <span className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-blush text-brand"><Heart className="h-5 w-5" aria-hidden /></span>
+          <p className="font-medium text-ink">Nenhuma foto</p>
+          <p className="mt-1 text-sm text-ink-soft">As fotos enviadas pelos convidados aparecerão aqui.</p>
         </div>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((photo) => (
-            <li key={photo.id} className="overflow-hidden rounded-lg border border-gray-200 bg-white">
-              <div className="relative aspect-square bg-gray-100">
+            <li key={photo.id} className="overflow-hidden rounded-[1.5rem] border border-hairline/70 bg-white shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+              <div className="relative aspect-square bg-sand/60">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={mediaUrl(photo.thumbnailUrl || photo.url)} alt={photo.caption || 'Foto enviada por um convidado'} className="h-full w-full object-cover" />
                 <span className={`absolute right-2 top-2 rounded-full px-2 py-0.5 text-xs ${STATUS_STYLE[photo.status]}`}>
@@ -140,9 +143,9 @@ export default function GalleryPage() {
 
               <div className="space-y-2 p-3">
                 {(photo.caption || photo.uploadedBy) && (
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink-soft">
                     {photo.caption}
-                    {photo.uploadedBy && <span className="block text-xs text-gray-500">por {photo.uploadedBy}</span>}
+                    {photo.uploadedBy && <span className="block text-xs text-ink-soft/80">por {photo.uploadedBy}</span>}
                   </p>
                 )}
 
@@ -153,7 +156,7 @@ export default function GalleryPage() {
                     </button>
                   )}
                   {photo.status !== 'REJECTED' && (
-                    <button type="button" disabled={busy} onClick={() => reject.mutate(photo.id)} className={`${action} border-gray-300 text-gray-700 hover:bg-gray-50`}>
+                    <button type="button" disabled={busy} onClick={() => reject.mutate(photo.id)} className={`${action} border-hairline/70 text-ink-soft hover:bg-blush-soft`}>
                       Rejeitar
                     </button>
                   )}
@@ -162,7 +165,7 @@ export default function GalleryPage() {
                       <button type="button" disabled={busy} onClick={() => remove.mutate(photo.id)} className={`${action} border-red-400 bg-red-600 text-white hover:bg-red-700`}>
                         Confirmar remoção
                       </button>
-                      <button type="button" onClick={() => setConfirmingId(null)} className={`${action} border-gray-300 text-gray-700`}>
+                      <button type="button" onClick={() => setConfirmingId(null)} className={`${action} border-hairline/70 text-ink-soft`}>
                         Cancelar
                       </button>
                     </>

@@ -169,7 +169,7 @@ export default function VendorProfileManagementPage() {
   return (
     <div className="container mx-auto py-10 px-4 max-w-4xl">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold mb-2">Meu Perfil de Fornecedor</h1>
+        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meu Perfil de Fornecedor</h1>
         <p className="text-muted-foreground">
           {profile
             ? 'Gerencie as informações do seu perfil profissional'

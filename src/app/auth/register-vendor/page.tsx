@@ -121,7 +121,7 @@ export default function RegisterVendorPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 font-serif text-3xl font-bold text-primary">
             <LogoImage
-              src="/images/logo.svg"
+              src="/images/logo.png"
               alt="Te Convidei"
               width={280}
               height={60}

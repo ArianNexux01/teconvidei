@@ -5,10 +5,11 @@ import { weddingApi } from '@/lib/api-client';
 
 export function useWedding() {
   return useQuery({
-    queryKey: ['wedding'],
+    // A mesma chave do resto do painel: invalidar o evento atualiza tudo
+    queryKey: ['my-wedding'],
     queryFn: async () => {
       const { data } = await weddingApi.getMyWedding();
-      return data;
+      return data || null;
     },
   });
 }
