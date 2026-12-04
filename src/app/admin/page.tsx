@@ -80,17 +80,17 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Visão geral da plataforma</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-2">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Visão geral da plataforma</h1>
           <p className="mt-1 text-gray-600">
             Atualizado às {new Date(dataUpdatedAt || data.generatedAt).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
           </p>
         </div>
-        <nav className="flex gap-4 text-sm font-medium text-brand">
-          <Link href="/admin/users" className="hover:underline">Utilizadores</Link>
-          <Link href="/admin/weddings" className="hover:underline">Eventos</Link>
-          <Link href="/admin/templates" className="hover:underline">Modelos de convite</Link>
+        <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-brand">
+          <Link href="/admin/users" className="inline-flex min-h-10 items-center hover:underline sm:min-h-0">Utilizadores</Link>
+          <Link href="/admin/weddings" className="inline-flex min-h-10 items-center hover:underline sm:min-h-0">Eventos</Link>
+          <Link href="/admin/templates" className="inline-flex min-h-10 items-center hover:underline sm:min-h-0">Modelos de convite</Link>
         </nav>
       </div>
 
@@ -154,9 +154,9 @@ export default function AdminDashboard() {
           <BarList data={data.invitations.byStatus} labels={LABELS.invitation} />
         </Panel>
         <Panel title="Entrada nos eventos" hint="Convites validados à porta">
-          <p className="text-3xl font-semibold tracking-tight text-gray-900">
+          <p className="text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">
             {formatNumber(data.guests.checkedIn)}
-            <span className="ml-2 text-base font-normal text-gray-500">de {formatNumber(data.guests.invitationSent)} convidados com convite enviado</span>
+            <span className="ml-2 text-sm sm:text-base font-normal text-gray-500">de {formatNumber(data.guests.invitationSent)} convidados com convite enviado</span>
           </p>
           <div className="mt-4 h-2 rounded-full bg-gray-100" aria-hidden>
             <div className="h-2 rounded-full bg-sage" style={{ width: `${checkInRate}%` }} />
@@ -173,9 +173,9 @@ export default function AdminDashboard() {
           ) : (
             <ul className="space-y-3 text-sm">
               {Object.entries(data.revenue.byStatus).map(([status, info]) => (
-                <li key={status} className="flex items-baseline justify-between">
-                  <span className="text-gray-700">{label(LABELS.payment, status)}</span>
-                  <span className="tabular-nums text-gray-900">
+                <li key={status} className="flex items-baseline justify-between gap-2">
+                  <span className="min-w-0 text-gray-700">{label(LABELS.payment, status)}</span>
+                  <span className="whitespace-nowrap tabular-nums text-gray-900">
                     <strong className="font-medium">{formatNumber(info.count)}</strong>
                     <span className="ml-2 text-gray-500">{formatKz(info.amountKz)}</span>
                   </span>
@@ -185,12 +185,37 @@ export default function AdminDashboard() {
           )}
         </Panel>
 
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <Panel title="Últimos pagamentos">
             {data.revenue.recent.length === 0 ? (
               <p className="text-sm text-gray-500">Ainda não há pagamentos.</p>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+              <ul className="divide-y divide-gray-100 text-sm md:hidden">
+                {data.revenue.recent.map((p) => (
+                  <li key={p.id} className="py-3 first:pt-0">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="min-w-0 break-words font-medium text-gray-900">{p.user.email || p.user.phone}</span>
+                      <span className="whitespace-nowrap tabular-nums text-gray-900">{formatKz(p.amountKz)}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-gray-500">
+                      <span>{formatDate(p.createdAt)}</span>
+                      <span aria-hidden>·</span>
+                      <span>
+                        {p.plan
+                          ? p.plan.name
+                          : p.printOrder
+                            ? `Convites impressos (${p.printOrder.quantity})`
+                            : '—'}
+                      </span>
+                      <span aria-hidden>·</span>
+                      <span className="text-gray-700">{label(LABELS.payment, p.status)}</span>
+                      {p.simulated && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">teste</span>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-sm">
                   <thead className="text-xs uppercase tracking-wide text-gray-500">
                     <tr>
@@ -222,6 +247,7 @@ export default function AdminDashboard() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </Panel>
         </div>

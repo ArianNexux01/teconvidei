@@ -112,61 +112,61 @@ export default function BudgetPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Orçamento</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-1 sm:mb-2">Orçamento</h1>
         <p className="text-ink-soft">Controle seus gastos e mantenha tudo organizado</p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Estimado</p>
-                <p className="mt-1 font-display text-3xl text-ink">
+                <p className="mt-1 font-display text-base leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                   {formatCurrency(summary?.totalEstimated || 0)}
                 </p>
               </div>
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><DollarSign className="h-5 w-5" aria-hidden /></span>
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand sm:inline-flex"><DollarSign className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Real</p>
-                <p className="mt-1 font-display text-3xl text-ink">
+                <p className="mt-1 font-display text-base leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                   {formatCurrency(summary?.totalActual || 0)}
                 </p>
               </div>
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><TrendingUp className="h-5 w-5" aria-hidden /></span>
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand sm:inline-flex"><TrendingUp className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Pago</p>
-                <p className="mt-1 font-display text-3xl text-ink">
+                <p className="mt-1 font-display text-base leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                   {formatCurrency(summary?.totalPaid || 0)}
                 </p>
               </div>
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><DollarSign className="h-5 w-5" aria-hidden /></span>
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand sm:inline-flex"><DollarSign className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">A Pagar</p>
-                <p className="mt-1 font-display text-3xl text-ink">
+                <p className="mt-1 font-display text-base leading-tight text-ink [overflow-wrap:anywhere] sm:text-2xl md:text-3xl">
                   {formatCurrency(summary?.remaining || 0)}
                 </p>
               </div>
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand"><TrendingDown className="h-5 w-5" aria-hidden /></span>
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush text-brand sm:inline-flex"><TrendingDown className="h-5 w-5" aria-hidden /></span>
             </div>
           </CardContent>
         </Card>
@@ -175,7 +175,7 @@ export default function BudgetPage() {
       {/* Difference Alert */}
       {difference !== 0 && (
         <div
-          className={`rounded-[1.5rem] px-5 py-4 ${
+          className={`rounded-[1.5rem] px-4 py-3 text-sm sm:px-5 sm:py-4 sm:text-base ${
             difference > 0 ? 'bg-[#EEF3EF] text-sage' : 'bg-red-50 text-red-800'
           }`}
         >
@@ -190,12 +190,12 @@ export default function BudgetPage() {
       {/* Budget Items */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <CardTitle>Itens do Orçamento</CardTitle>
               <CardDescription>Gerencie seus gastos por categoria</CardDescription>
             </div>
-            <Button onClick={() => setIsAdding(!isAdding)}>
+            <Button onClick={() => setIsAdding(!isAdding)} className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               Adicionar Item
             </Button>
@@ -204,11 +204,11 @@ export default function BudgetPage() {
         <CardContent>
           {/* Add Form */}
           {isAdding && (
-            <div className="mb-6 rounded-[1.5rem] border border-blush-deep/60 bg-blush-soft p-5">
+            <div className="mb-6 rounded-[1.5rem] border border-blush-deep/60 bg-blush-soft p-4 sm:p-5">
               <h3 className="font-semibold mb-4">Novo Item</h3>
               <div className="grid md:grid-cols-3 gap-4">
                 <select
-                  className="h-11 rounded-xl border border-hairline/80 bg-white px-4 text-sm focus:outline-none focus:ring-4 focus:ring-blush"
+                  className="h-11 w-full min-w-0 rounded-xl border border-hairline/80 bg-white px-4 text-sm focus:outline-none focus:ring-4 focus:ring-blush"
                   value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                 >
@@ -230,7 +230,7 @@ export default function BudgetPage() {
                   onChange={(e) => setNewItem({ ...newItem, estimatedCost: e.target.value })}
                 />
               </div>
-              <div className="flex gap-2 mt-4">
+              <div className="flex flex-wrap gap-2 mt-4 [&>*]:flex-1 sm:[&>*]:flex-none">
                 <Button onClick={handleAdd} disabled={createMutation.isPending}>
                   {createMutation.isPending ? 'Salvando...' : 'Salvar'}
                 </Button>
@@ -250,18 +250,18 @@ export default function BudgetPage() {
               </div>
             ) : (
               items.map((item: any) => (
-                <div key={item.id} className="flex items-center justify-between rounded-2xl border border-hairline/70 p-4 transition-colors hover:bg-blush-soft/60">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-1 bg-blush-soft text-brand text-xs rounded">
+                <div key={item.id} className="flex flex-col gap-2 rounded-2xl border border-hairline/70 p-3 transition-colors sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4 hover:bg-blush-soft/60">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="shrink-0 px-2 py-1 bg-blush-soft text-brand text-xs rounded">
                         {categoryLabels[item.category]}
                       </span>
-                      <h3 className="font-semibold">{item.name}</h3>
+                      <h3 className="min-w-0 break-words font-semibold">{item.name}</h3>
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="flex items-baseline justify-between gap-3 sm:block sm:shrink-0 sm:text-right">
                     <p className="text-sm text-ink-soft">Estimado</p>
-                    <p className="font-semibold">{formatCurrency(item.estimatedCost)}</p>
+                    <p className="whitespace-nowrap font-semibold">{formatCurrency(item.estimatedCost)}</p>
                   </div>
                 </div>
               ))

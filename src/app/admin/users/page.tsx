@@ -39,11 +39,11 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Utilizadores</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Utilizadores</h1>
         <p className="mt-1 text-gray-600">Todas as contas da plataforma</p>
       </div>
 
-      <form onSubmit={submit} className="flex max-w-md gap-2" role="search">
+      <form onSubmit={submit} className="flex w-full gap-2 sm:max-w-md" role="search">
         <label htmlFor="user-search" className="sr-only">
           Pesquisar por email, telefone ou nome
         </label>
@@ -53,14 +53,14 @@ export default function AdminUsersPage() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Pesquisar por email, telefone ou nome"
-          className="h-10 flex-1 rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+          className="h-10 min-w-0 flex-1 rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
-        <button type="submit" className="h-10 rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">
+        <button type="submit" className="h-10 shrink-0 whitespace-nowrap rounded-md bg-brand px-4 text-sm font-medium text-white hover:bg-brand-dark">
           Pesquisar
         </button>
       </form>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
         {error ? (
           <p className="text-sm text-red-700">{apiErrorMessage(error, 'Não foi possível carregar os utilizadores.')}</p>
         ) : isLoading ? (
@@ -69,7 +69,28 @@ export default function AdminUsersPage() {
           <p className="text-sm text-gray-500">Nenhum utilizador encontrado.</p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <ul className="divide-y divide-gray-100 text-sm md:hidden">
+              {data.items.map((user) => (
+                <li key={user.id} className="py-3 first:pt-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="min-w-0 break-all font-medium text-gray-900">{user.email || user.phone || user.name}</span>
+                    <span
+                      className={`shrink-0 rounded px-2 py-0.5 text-xs font-medium ${
+                        user.isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {user.isActive ? 'Ativa' : 'Inativa'}
+                    </span>
+                  </div>
+                  <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-gray-500">
+                    <span className="text-gray-700">{label(LABELS.role, user.role)}</span>
+                    <span aria-hidden>·</span>
+                    <span>Registo: {formatDate(user.createdAt)}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-gray-500">
                   <tr>

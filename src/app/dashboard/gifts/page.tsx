@@ -81,46 +81,46 @@ export default function GiftsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Lista de Presentes</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-1 sm:mb-2">Lista de Presentes</h1>
         <p className="text-ink-soft">Gerencie sua lista e fundos de contribuição</p>
       </div>
 
       {/* Summary */}
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Total de Presentes</p>
-                <p className="text-2xl font-bold">{physicalGifts.length}</p>
+                <p className="text-xl font-bold [overflow-wrap:anywhere] sm:text-2xl">{physicalGifts.length}</p>
               </div>
-              <Gift className="h-8 w-8 text-brand" />
+              <Gift className="h-6 w-6 shrink-0 text-brand sm:h-8 sm:w-8" />
             </div>
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Comprados</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xl font-bold [overflow-wrap:anywhere] sm:text-2xl">
                   {physicalGifts.filter((g: any) => g.status === 'PURCHASED').length}
                 </p>
               </div>
-              <Heart className="h-8 w-8 text-red-600" />
+              <Heart className="h-6 w-6 shrink-0 text-red-600 sm:h-8 sm:w-8" />
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
+        <Card className="col-span-2 md:col-span-1">
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0">
                 <p className="text-sm text-ink-soft">Fundos Arrecadados</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xl font-bold [overflow-wrap:anywhere] sm:text-2xl">
                   {formatCurrency(funds.reduce((sum: number, f: any) => sum + f.fundRaised, 0))}
                 </p>
               </div>
-              <DollarSign className="h-8 w-8 text-green-600" />
+              <DollarSign className="h-6 w-6 shrink-0 text-green-600 sm:h-8 sm:w-8" />
             </div>
           </CardContent>
         </Card>
@@ -129,12 +129,12 @@ export default function GiftsPage() {
       {/* Add Gift */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
               <CardTitle>Presentes</CardTitle>
               <CardDescription>Adicione itens ou fundos de contribuição</CardDescription>
             </div>
-            <Button onClick={() => setIsAdding(!isAdding)}>
+            <Button onClick={() => setIsAdding(!isAdding)} className="w-full sm:w-auto">
               <Plus className="h-4 w-4 mr-2" />
               Adicionar Presente
             </Button>
@@ -146,7 +146,7 @@ export default function GiftsPage() {
               <h3 className="font-semibold mb-4">Novo Presente</h3>
               <div className="space-y-4">
                 <select
-                  className="w-full border rounded-md px-3 py-2"
+                  className="h-11 w-full min-w-0 border rounded-md px-3 py-2"
                   value={newGift.type}
                   onChange={(e) => setNewGift({ ...newGift, type: e.target.value })}
                 >
@@ -180,7 +180,7 @@ export default function GiftsPage() {
                   />
                 )}
               </div>
-              <div className="flex gap-2 mt-4">
+              <div className="flex flex-wrap gap-2 mt-4 [&>*]:flex-1 sm:[&>*]:flex-none">
                 <Button onClick={handleAdd} disabled={createMutation.isPending}>
                   {createMutation.isPending ? 'Salvando...' : 'Salvar'}
                 </Button>
@@ -195,18 +195,18 @@ export default function GiftsPage() {
           {funds.length > 0 && (
             <div className="mb-6">
               <h3 className="font-semibold mb-3">Fundos de Contribuição</h3>
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
                 {funds.map((fund: any) => (
                   <Card key={fund.id}>
-                    <CardContent className="pt-6">
-                      <h4 className="font-semibold mb-2">{fund.name}</h4>
-                      <p className="text-sm text-ink-soft mb-3">{fund.description}</p>
+                    <CardContent className="pt-4 sm:pt-6">
+                      <h4 className="break-words font-semibold mb-2">{fund.name}</h4>
+                      <p className="break-words text-sm text-ink-soft mb-3">{fund.description}</p>
                       <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between gap-3 text-sm">
                           <span>Arrecadado</span>
                           <span className="font-semibold">{formatCurrency(fund.fundRaised)}</span>
                         </div>
-                        <div className="flex justify-between text-sm">
+                        <div className="flex justify-between gap-3 text-sm">
                           <span>Meta</span>
                           <span>{formatCurrency(fund.fundGoal)}</span>
                         </div>
@@ -226,18 +226,18 @@ export default function GiftsPage() {
 
           {/* Physical Gifts */}
           <h3 className="font-semibold mb-3">Presentes Físicos</h3>
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
             {physicalGifts.length === 0 ? (
-              <div className="col-span-3 text-center py-8 text-ink-soft/80">
+              <div className="col-span-full text-center py-8 text-ink-soft/80">
                 Nenhum presente adicionado ainda
               </div>
             ) : (
               physicalGifts.map((gift: any) => (
                 <Card key={gift.id}>
-                  <CardContent className="pt-6">
-                    <h4 className="font-semibold mb-2">{gift.name}</h4>
-                    <p className="text-sm text-ink-soft mb-3">{gift.description}</p>
-                    <div className="flex items-center justify-between">
+                  <CardContent className="pt-4 sm:pt-6">
+                    <h4 className="break-words font-semibold mb-2">{gift.name}</h4>
+                    <p className="break-words text-sm text-ink-soft mb-3">{gift.description}</p>
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-lg">{formatCurrency(gift.price)}</span>
                       <span
                         className={`px-2 py-1 rounded-full text-xs ${

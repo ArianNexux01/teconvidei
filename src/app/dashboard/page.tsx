@@ -44,8 +44,8 @@ export default function DashboardPage() {
 
   if (!isCouple) {
     return (
-      <div className="rounded-[1.5rem] border border-hairline/70 bg-white p-8 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
-        <h1 className="font-display text-3xl">Bem-vindo</h1>
+      <div className="rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-8">
+        <h1 className="font-display text-2xl sm:text-3xl">Bem-vindo</h1>
         <p className="mt-2 text-ink-soft">Use o menu para gerir o seu perfil e os contratos.</p>
       </div>
     );
@@ -66,7 +66,7 @@ export default function DashboardPage() {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blush text-brand">
           <Heart className="h-7 w-7 text-brand" aria-hidden />
         </div>
-        <h1 className="mb-2 font-display text-3xl">Ainda não tem um evento</h1>
+        <h1 className="mb-2 font-display text-2xl sm:text-3xl">Ainda não tem um evento</h1>
         <p className="mb-6 text-ink-soft">
           Configure o tipo de evento, a data, o local e o modelo do convite. Leva poucos minutos e pode alterar tudo depois.
         </p>
@@ -162,21 +162,21 @@ export default function DashboardPage() {
       {/* Cabeçalho do evento */}
       <section className={softHeroClass}>
         <Petal className="absolute -right-12 -top-16 h-52 w-52 text-blush-deep/45" />
-        <div className="relative flex flex-col gap-6 p-6 sm:flex-row sm:items-end sm:justify-between sm:p-10">
+        <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:p-10">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">{EVENT_LABEL[wedding.eventType] ?? 'Evento'}</p>
-            <h1 className="mt-2 font-display text-4xl leading-tight text-ink sm:text-5xl">{names}</h1>
+            <h1 className="mt-2 break-words font-display text-3xl leading-tight text-ink sm:text-5xl">{names}</h1>
             <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-soft">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-4 w-4" aria-hidden />
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Calendar className="h-4 w-4 shrink-0" aria-hidden />
                 {wedding.weddingDate
                   ? new Date(wedding.weddingDate).toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
                   : 'Data por definir'}
                 {wedding.ceremonyTime && `, ${wedding.ceremonyTime}`}
               </span>
               {venue && (
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-4 w-4" aria-hidden />
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <MapPin className="h-4 w-4 shrink-0" aria-hidden />
                   {venue}
                 </span>
               )}
@@ -198,10 +198,10 @@ export default function DashboardPage() {
           </div>
 
           {days !== null && (
-            <div className="shrink-0 rounded-[1.5rem] bg-white/85 px-7 py-5 text-center shadow-[0_18px_40px_-24px_rgba(168,58,90,0.5)] ring-1 ring-blush-deep/60 backdrop-blur">
+            <div className="shrink-0 rounded-[1.5rem] bg-white/85 px-5 py-4 text-center sm:px-7 sm:py-5 shadow-[0_18px_40px_-24px_rgba(168,58,90,0.5)] ring-1 ring-blush-deep/60 backdrop-blur">
               {days > 0 ? (
                 <>
-                  <p className="font-display text-5xl leading-none text-brand">{days}</p>
+                  <p className="font-display text-4xl leading-none text-brand sm:text-5xl">{days}</p>
                   <p className="mt-1 text-sm text-ink-soft">{days === 1 ? 'dia para o grande dia' : 'dias para o grande dia'}</p>
                 </>
               ) : days === 0 ? (
@@ -216,9 +216,9 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         {/* Próximos passos */}
-        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6">
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-2xl">Próximos passos</h2>
+            <h2 className="font-display text-xl sm:text-2xl">Próximos passos</h2>
             <span className="text-sm text-ink-soft">
               {doneCount} de {steps.length}
             </span>
@@ -266,9 +266,9 @@ export default function DashboardPage() {
         </section>
 
         {/* Respostas */}
-        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-2xl">Respostas</h2>
+            <h2 className="font-display text-xl sm:text-2xl">Respostas</h2>
             <Link href="/dashboard/guests" className="text-sm font-medium text-brand hover:underline">
               Ver convidados
             </Link>
@@ -279,7 +279,7 @@ export default function DashboardPage() {
           ) : (
             <>
               <p className="mt-4">
-                <span className="font-display text-5xl leading-none">{expected}</span>
+                <span className="font-display text-4xl leading-none sm:text-5xl">{expected}</span>
                 <span className="ml-2 text-ink-soft">{expected === 1 ? 'pessoa confirmada' : 'pessoas confirmadas'}</span>
               </p>
               <StackedBar
@@ -308,9 +308,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-2xl">Mesas</h2>
+            <h2 className="font-display text-xl sm:text-2xl">Mesas</h2>
             <Link href="/dashboard/seating" className="text-sm font-medium text-brand hover:underline">
               Organizar
             </Link>
@@ -320,7 +320,7 @@ export default function DashboardPage() {
           ) : (
             <>
               <p className="mt-4">
-                <span className="font-display text-4xl leading-none">{seated}</span>
+                <span className="font-display text-3xl leading-none sm:text-4xl">{seated}</span>
                 <span className="ml-2 text-ink-soft">de {capacity} lugares ocupados, em {tables.length} {tables.length === 1 ? 'mesa' : 'mesas'}</span>
               </p>
               <div className="mt-3 h-2 rounded-full bg-paper" aria-hidden>
@@ -335,9 +335,9 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+        <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-2xl">Orçamento</h2>
+            <h2 className="font-display text-xl sm:text-2xl">Orçamento</h2>
             <Link href="/dashboard/budget" className="text-sm font-medium text-brand hover:underline">
               Abrir
             </Link>
@@ -347,7 +347,7 @@ export default function DashboardPage() {
           ) : (
             <>
               <p className="mt-4">
-                <span className="font-display text-4xl leading-none">{formatCurrency(budget.totalPaid)}</span>
+                <span className="break-words font-display text-3xl leading-none sm:text-4xl">{formatCurrency(budget.totalPaid)}</span>
                 <span className="ml-2 text-ink-soft">pagos de {formatCurrency(Math.max(budget.totalActual, budget.totalEstimated))}</span>
               </p>
               <div className="mt-3 h-2 rounded-full bg-paper" aria-hidden>
@@ -376,7 +376,7 @@ function StackedBar({ total, parts }: { total: number; parts: { value: number; c
       <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
         {parts.map((part) => (
           <li key={part.label}>
-            <Link href={part.href} className="flex items-center gap-2 rounded-md px-1 py-0.5 hover:bg-paper">
+            <Link href={part.href} className="flex min-h-[40px] items-center gap-2 rounded-md px-1 py-1 hover:bg-paper sm:min-h-0 sm:py-0.5">
               <span className={`h-2.5 w-2.5 rounded-full ${part.className}`} aria-hidden />
               <span className="text-ink-soft">{part.label}</span>
               <span className="ml-auto font-medium">{part.value}</span>
@@ -406,11 +406,11 @@ function RecentRow({ guest }: { guest: Guest }) {
 
 function EmptyHint({ icon, text, href, cta }: { icon: React.ReactNode; text: string; href: string; cta: string }) {
   return (
-    <div className="mt-6 flex items-center gap-3 rounded-2xl bg-blush-soft px-4 py-4 text-sm">
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl bg-blush-soft px-4 py-4 text-sm">
       <span className="text-ink-soft" aria-hidden>
         {icon}
       </span>
-      <span className="flex-1 text-ink-soft">{text}</span>
+      <span className="min-w-0 flex-1 text-ink-soft">{text}</span>
       <Link href={href} className="font-medium text-brand hover:underline">
         {cta}
       </Link>

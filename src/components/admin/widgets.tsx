@@ -70,7 +70,7 @@ export function formatDate(value?: string | null): string {
 
 export function Panel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-gray-200 bg-white p-5">
+    <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
       <h2 className="text-base font-semibold text-gray-900">{title}</h2>
       {hint && <p className="mt-0.5 text-sm text-gray-500">{hint}</p>}
       <div className="mt-4">{children}</div>
@@ -80,9 +80,9 @@ export function Panel({ title, hint, children }: { title: string; hint?: string;
 
 export function Kpi({ title, value, detail }: { title: string; value: string; detail?: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5">
+    <div className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
       <p className="text-sm font-medium text-gray-600">{title}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight text-gray-900">{value}</p>
+      <p className="mt-2 break-words text-2xl font-semibold tracking-tight text-gray-900 sm:text-3xl">{value}</p>
       {detail && <p className="mt-1 text-sm text-gray-500">{detail}</p>}
     </div>
   );
@@ -107,8 +107,8 @@ export function BarList({
     <ul className="space-y-3">
       {rows.map(([key, count]) => (
         <li key={key}>
-          <div className="flex items-baseline justify-between text-sm">
-            <span className="text-gray-700">{labels ? label(labels, key) : key}</span>
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="min-w-0 truncate text-gray-700">{labels ? label(labels, key) : key}</span>
             <span className="font-medium tabular-nums text-gray-900">{formatNumber(count)}</span>
           </div>
           <div className="mt-1 h-2 rounded-full bg-gray-100" aria-hidden>
@@ -139,12 +139,12 @@ export function StackedBar({ segments }: { segments: { key: string; label: strin
           />
         ))}
       </div>
-      <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+      <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 text-sm min-[360px]:grid-cols-2">
         {segments.map((s, i) => (
           <li key={s.key} className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 text-gray-700">
-              <span className={`h-2.5 w-2.5 rounded-sm ${SEGMENT_COLORS[i % SEGMENT_COLORS.length]}`} aria-hidden />
-              {s.label}
+            <span className="flex min-w-0 items-center gap-2 text-gray-700">
+              <span className={`h-2.5 w-2.5 shrink-0 rounded-sm ${SEGMENT_COLORS[i % SEGMENT_COLORS.length]}`} aria-hidden />
+              <span className="truncate">{s.label}</span>
             </span>
             <span className="font-medium tabular-nums text-gray-900">{formatNumber(s.value)}</span>
           </li>
@@ -161,7 +161,7 @@ export function DailyBars({ data, caption }: { data: { day: string; count: numbe
 
   return (
     <figure>
-      <div className="flex h-28 items-end gap-[3px]" role="img" aria-label={`${caption}: ${total} nos últimos ${data.length} dias`}>
+      <div className="flex h-28 items-end gap-px sm:gap-[3px]" role="img" aria-label={`${caption}: ${total} nos últimos ${data.length} dias`}>
         {data.map((d) => (
           <div
             key={d.day}
@@ -171,7 +171,7 @@ export function DailyBars({ data, caption }: { data: { day: string; count: numbe
           />
         ))}
       </div>
-      <figcaption className="mt-2 flex justify-between text-xs text-gray-500">
+      <figcaption className="mt-2 flex justify-between gap-2 text-xs text-gray-500">
         <span>{formatDate(data[0]?.day)}</span>
         <span>
           {total} {caption.toLowerCase()}

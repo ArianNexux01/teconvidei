@@ -30,7 +30,11 @@ export default function ScanQRCodePage() {
       'qr-reader',
       {
         fps: 10,
-        qrbox: { width: 250, height: 250 },
+        // Caixa de leitura proporcional ao vídeo, para caber em ecrãs estreitos
+        qrbox: (width: number, height: number) => {
+          const size = Math.max(150, Math.min(250, Math.floor(Math.min(width, height) * 0.75)));
+          return { width: size, height: size };
+        },
         aspectRatio: 1.0,
         showTorchButtonIfSupported: true,
       },
@@ -80,7 +84,7 @@ export default function ScanQRCodePage() {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Scanner QR Code</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-1 sm:mb-2">Scanner QR Code</h1>
         <p className="text-ink-soft">
           Escaneie o QR Code dos convites para validar a entrada dos convidados
         </p>
@@ -95,7 +99,7 @@ export default function ScanQRCodePage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <ol className="list-decimal list-inside space-y-2 text-ink-soft">
+          <ol className="list-decimal list-inside space-y-2 text-sm text-ink-soft sm:text-base">
             <li>Clique no botão "Iniciar Scanner" abaixo</li>
             <li>Permita o acesso à câmera quando solicitado</li>
             <li>
@@ -117,14 +121,14 @@ export default function ScanQRCodePage() {
         </CardHeader>
         <CardContent className="space-y-4">
           {!scanning && (
-            <div className="text-center py-12">
+            <div className="text-center py-6 sm:py-12">
               <div className="mx-auto mb-6 w-20 h-20 bg-blush-soft rounded-full flex items-center justify-center">
                 <Camera className="h-10 w-10 text-brand" />
               </div>
               <p className="text-ink-soft mb-6">
                 Clique no botão abaixo para ativar a câmera
               </p>
-              <Button onClick={startScanning} size="lg">
+              <Button onClick={startScanning} size="lg" className="w-full sm:w-auto">
                 <Camera className="h-5 w-5 mr-2" />
                 Iniciar Scanner
               </Button>
@@ -135,10 +139,10 @@ export default function ScanQRCodePage() {
             <>
               <div
                 id="qr-reader"
-                className="w-full max-w-md mx-auto border-2 border-brand/40 rounded-lg overflow-hidden"
+                className="w-full max-w-md mx-auto border-2 border-brand/40 rounded-lg overflow-hidden [&_video]:!h-auto [&_video]:!w-full [&_img]:inline-block"
               ></div>
-              <div className="flex justify-center gap-4">
-                <Button onClick={stopScanning} variant="outline">
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button onClick={stopScanning} variant="outline" className="w-full sm:w-auto">
                   Pausar Scanner
                 </Button>
               </div>
@@ -156,18 +160,18 @@ export default function ScanQRCodePage() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div className="space-y-2">
-              <div className="text-3xl font-bold text-green-600">-</div>
-              <p className="text-sm text-ink-soft">Confirmados</p>
+          <div className="grid grid-cols-3 gap-2 text-center sm:gap-4">
+            <div className="min-w-0 space-y-1 sm:space-y-2">
+              <div className="text-2xl font-bold sm:text-3xl text-green-600">-</div>
+              <p className="truncate text-xs text-ink-soft sm:text-sm">Confirmados</p>
             </div>
-            <div className="space-y-2">
-              <div className="text-3xl font-bold text-brand">-</div>
-              <p className="text-sm text-ink-soft">Aguardando</p>
+            <div className="min-w-0 space-y-1 sm:space-y-2">
+              <div className="text-2xl font-bold sm:text-3xl text-brand">-</div>
+              <p className="truncate text-xs text-ink-soft sm:text-sm">Aguardando</p>
             </div>
-            <div className="space-y-2">
-              <div className="text-3xl font-bold text-ink-soft/60">-</div>
-              <p className="text-sm text-ink-soft">Total</p>
+            <div className="min-w-0 space-y-1 sm:space-y-2">
+              <div className="text-2xl font-bold sm:text-3xl text-ink-soft/60">-</div>
+              <p className="truncate text-xs text-ink-soft sm:text-sm">Total</p>
             </div>
           </div>
           <p className="text-xs text-ink-soft/80 text-center mt-4">
@@ -178,7 +182,7 @@ export default function ScanQRCodePage() {
 
       {/* Tips Card */}
       <Card className="bg-paper border-hairline/70">
-        <CardContent className="pt-6">
+        <CardContent className="pt-4 sm:pt-6">
           <h3 className="font-semibold mb-3 flex items-center gap-2">
             💡 Dicas
           </h3>

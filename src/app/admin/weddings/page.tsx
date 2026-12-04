@@ -33,11 +33,11 @@ export default function AdminWeddingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Eventos</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Eventos</h1>
         <p className="mt-1 text-gray-600">Todos os eventos criados na plataforma</p>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
         {error ? (
           <p className="text-sm text-red-700">{apiErrorMessage(error, 'Não foi possível carregar os eventos.')}</p>
         ) : isLoading ? (
@@ -46,7 +46,32 @@ export default function AdminWeddingsPage() {
           <p className="text-sm text-gray-500">Ainda não há eventos.</p>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <ul className="divide-y divide-gray-100 text-sm md:hidden">
+              {data.items.map((wedding) => (
+                <li key={wedding.id} className="py-3 first:pt-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="break-words font-medium text-gray-900">
+                        {wedding.coupleName1} e {wedding.coupleName2}
+                      </div>
+                      <div className="text-xs text-gray-500">{label(LABELS.eventType, wedding.eventType)}</div>
+                    </div>
+                    <span className="shrink-0 rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
+                      {label(LABELS.weddingStatus, wedding.status)}
+                    </span>
+                  </div>
+                  <div className="mt-1 break-all text-xs text-gray-600">{wedding.owner.email || wedding.owner.phone}</div>
+                  <div className="mt-1 flex flex-wrap gap-x-2 text-xs text-gray-500">
+                    <span>{formatDate(wedding.weddingDate)}</span>
+                    <span aria-hidden>·</span>
+                    <span className="tabular-nums">{wedding._count.guests} convidados</span>
+                    <span aria-hidden>·</span>
+                    <span>{wedding.plan?.name ?? 'Gratuito'}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-gray-500">
                   <tr>

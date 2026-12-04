@@ -36,7 +36,7 @@ export function LiveCountdown({ start }: { start: string }) {
       {(parts ?? [{ label: 'dias' }, { label: 'horas' }, { label: 'minutos' }, { label: 'segundos' }]).map((part) => (
         <div
           key={part.label}
-          className="flex w-[4.5rem] flex-col items-center rounded-2xl border border-ev-ink/10 bg-ev-card px-2 py-3 shadow-[0_14px_40px_-30px_rgba(0,0,0,0.5)] backdrop-blur-sm sm:w-24 sm:py-4"
+          className="flex min-w-0 max-w-[4.5rem] flex-1 flex-col items-center rounded-2xl border border-ev-ink/10 bg-ev-card px-2 py-3 shadow-[0_14px_40px_-30px_rgba(0,0,0,0.5)] backdrop-blur-sm sm:w-24 sm:max-w-none sm:flex-none sm:py-4"
         >
           <span className="ev-names text-3xl leading-none tabular-nums sm:text-4xl" aria-hidden={parts === null}>
             {'value' in part ? String(part.value).padStart(2, '0') : '--'}
@@ -138,7 +138,7 @@ export function SaveTheDate({ event, variant = 'solid' }: { event: CalendarEvent
         href={googleCalendarUrl(event)}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-2 text-sm text-ev-ink/70 underline underline-offset-4 hover:text-ev-accent"
+        className="px-2 py-2 text-sm text-ev-ink/70 underline underline-offset-4 hover:text-ev-accent"
       >
         Google Calendar
       </a>

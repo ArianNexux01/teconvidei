@@ -160,16 +160,16 @@ export default function VendorProfileManagementPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-10 px-4">
+      <div className="container mx-auto px-0 py-6 sm:px-4 sm:py-10">
         <p className="text-center text-muted-foreground">Carregando...</p>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto py-10 px-4 max-w-4xl">
+    <div className="container mx-auto max-w-4xl px-0 py-2 sm:px-4 sm:py-10">
       <div className="mb-6">
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meu Perfil de Fornecedor</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2">Meu Perfil de Fornecedor</h1>
         <p className="text-muted-foreground">
           {profile
             ? 'Gerencie as informações do seu perfil profissional'
@@ -183,23 +183,23 @@ export default function VendorProfileManagementPage() {
             <CardTitle>Estatísticas</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <div className="flex items-center justify-center gap-1 text-yellow-500 text-2xl mb-1">
-                  <Star className="h-6 w-6 fill-current" />
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+              <div className="text-center p-3 sm:p-4 bg-muted rounded-lg">
+                <div className="flex items-center justify-center gap-1 text-yellow-500 text-xl sm:text-2xl mb-1">
+                  <Star className="h-5 w-5 fill-current sm:h-6 sm:w-6" />
                   <span className="font-bold">{profile.rating.toFixed(1)}</span>
                 </div>
-                <p className="text-sm text-muted-foreground">Avaliação</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Avaliação</p>
               </div>
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <div className="text-2xl font-bold mb-1">{profile.reviewCount}</div>
-                <p className="text-sm text-muted-foreground">Avaliações</p>
+              <div className="text-center p-3 sm:p-4 bg-muted rounded-lg">
+                <div className="text-xl sm:text-2xl font-bold mb-1">{profile.reviewCount}</div>
+                <p className="text-xs sm:text-sm text-muted-foreground">Avaliações</p>
               </div>
-              <div className="text-center p-4 bg-muted rounded-lg">
+              <div className="text-center p-3 sm:p-4 bg-muted rounded-lg">
                 <Badge variant={profile.isActive ? 'default' : 'secondary'} className="mb-1">
                   {profile.isActive ? 'Ativo' : 'Inativo'}
                 </Badge>
-                <p className="text-sm text-muted-foreground">Status</p>
+                <p className="text-xs sm:text-sm text-muted-foreground">Status</p>
               </div>
             </div>
           </CardContent>
@@ -233,7 +233,7 @@ export default function VendorProfileManagementPage() {
             </div>
 
             {/* Business Info */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="businessName">Nome do Negócio *</Label>
                 <Input
@@ -255,7 +255,7 @@ export default function VendorProfileManagementPage() {
             </div>
 
             {/* Contact */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="email">Email *</Label>
                 <Input
@@ -320,7 +320,7 @@ export default function VendorProfileManagementPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <Label htmlFor="state">Estado</Label>
                 <Input
@@ -343,25 +343,27 @@ export default function VendorProfileManagementPage() {
             {/* Services */}
             <div>
               <Label>Serviços Oferecidos</Label>
-              <div className="flex gap-2 mb-2">
+              <div className="flex min-w-0 gap-2 mb-2">
                 <Input
+                  className="min-w-0"
                   placeholder="Digite um serviço..."
                   value={newService}
                   onChange={(e) => setNewService(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddService())}
                 />
-                <Button type="button" onClick={handleAddService} size="icon">
+                <Button type="button" onClick={handleAddService} size="icon" className="h-11 w-11 shrink-0" aria-label="Adicionar serviço">
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
               <div className="flex flex-wrap gap-2">
                 {services.map((service) => (
-                  <Badge key={service} variant="secondary" className="gap-1">
-                    {service}
+                  <Badge key={service} variant="secondary" className="max-w-full gap-1">
+                    <span className="min-w-0 break-words">{service}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveService(service)}
-                      className="ml-1 hover:text-destructive"
+                      className="-my-1 -mr-1 ml-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:text-destructive"
+                      aria-label={`Remover ${service}`}
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -373,27 +375,29 @@ export default function VendorProfileManagementPage() {
             {/* Portfolio */}
             <div>
               <Label>Portfólio (URLs de imagens)</Label>
-              <div className="flex gap-2 mb-2">
+              <div className="flex min-w-0 gap-2 mb-2">
                 <Input
+                  className="min-w-0"
                   placeholder="Cole a URL de uma imagem..."
                   value={newPortfolioUrl}
                   onChange={(e) => setNewPortfolioUrl(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddPortfolio())}
                 />
-                <Button type="button" onClick={handleAddPortfolio} size="icon">
+                <Button type="button" onClick={handleAddPortfolio} size="icon" className="h-11 w-11 shrink-0" aria-label="Adicionar imagem">
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3">
                 {portfolio.map((url) => (
                   <div key={url} className="relative aspect-square bg-muted rounded-md overflow-hidden group">
                     <img src={url} alt="Portfolio" className="w-full h-full object-cover" />
                     <button
                       type="button"
                       onClick={() => handleRemovePortfolio(url)}
-                      className="absolute top-1 right-1 bg-destructive text-white p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="absolute top-1 right-1 bg-destructive text-white p-2 rounded-full opacity-100 transition-opacity sm:p-1 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                      aria-label="Remover imagem"
                     >
-                      <X className="h-3 w-3" />
+                      <X className="h-3.5 w-3.5 sm:h-3 sm:w-3" />
                     </button>
                   </div>
                 ))}
@@ -401,20 +405,20 @@ export default function VendorProfileManagementPage() {
             </div>
 
             {/* Active Status */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               <input
                 type="checkbox"
                 id="isActive"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="h-4 w-4"
+                className="mt-0.5 h-5 w-5 shrink-0 sm:h-4 sm:w-4"
               />
               <Label htmlFor="isActive" className="cursor-pointer">
                 Perfil ativo (aparecer nas buscas)
               </Label>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Button
                 type="submit"
                 disabled={createMutation.isPending || updateMutation.isPending}

@@ -95,24 +95,24 @@ export function InvitationTemplateSelector({ selectedTemplate, onSelectTemplate 
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {INVITATION_TEMPLATES.map((template) => {
           const isSelected = selectedTemplate === template.id;
           
           return (
             <Card
               key={template.id}
-              className={`cursor-pointer transition-all hover:shadow-lg ${
+              className={`min-w-0 cursor-pointer transition-all hover:shadow-lg ${
                 isSelected
                   ? 'ring-2 ring-primary border-primary'
                   : 'hover:border-gray-300'
               }`}
               onClick={() => onSelectTemplate(template.id)}
             >
-              <div className="p-4 space-y-3">
+              <div className="space-y-3 p-3 sm:p-4">
                 {/* Preview Box */}
                 <div
-                  className="w-full h-32 rounded-lg flex items-center justify-center text-4xl relative overflow-hidden"
+                  className="w-full h-24 sm:h-32 rounded-lg flex items-center justify-center text-3xl sm:text-4xl relative overflow-hidden"
                   style={{
                     background: `linear-gradient(135deg, ${template.colors.primary} 0%, ${template.colors.accent} 100%)`,
                   }}
@@ -131,8 +131,8 @@ export function InvitationTemplateSelector({ selectedTemplate, onSelectTemplate 
 
                 {/* Template Info */}
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <h4 className="font-semibold text-base">{template.name}</h4>
+                  <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+                    <h4 className="min-w-0 break-words font-semibold text-sm sm:text-base">{template.name}</h4>
                     {isSelected && (
                       <Badge variant="default" className="text-xs">
                         Selecionado
@@ -148,7 +148,7 @@ export function InvitationTemplateSelector({ selectedTemplate, onSelectTemplate 
                 </div>
 
                 {/* Color Palette */}
-                <div className="flex gap-2 pt-2 border-t">
+                <div className="flex gap-1.5 pt-2 border-t sm:gap-2">
                   <div
                     className="w-6 h-6 rounded-full border-2 border-white shadow-sm"
                     style={{ backgroundColor: template.colors.primary }}

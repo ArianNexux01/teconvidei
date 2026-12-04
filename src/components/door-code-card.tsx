@@ -59,7 +59,7 @@ export function DoorCodeCard({ weddingId }: { weddingId: string }) {
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-md border bg-gray-50 px-4 py-2 font-mono text-2xl tracking-widest" aria-label="Código de validação">
+              <span className="max-w-full break-all rounded-md border bg-gray-50 px-4 py-2 font-mono text-xl tracking-widest sm:text-2xl" aria-label="Código de validação">
                 {data.code}
               </span>
               <Button variant="outline" size="sm" onClick={() => copy(data.code)}>
@@ -68,8 +68,8 @@ export function DoorCodeCard({ weddingId }: { weddingId: string }) {
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-700">
-              <span>
-                Página para o protocolo: <span className="font-medium">{doorUrl}</span>
+              <span className="min-w-0">
+                Página para o protocolo: <span className="break-all font-medium">{doorUrl}</span>
               </span>
               <Button variant="outline" size="sm" onClick={() => copy(doorUrl)}>
                 <Copy className="mr-2 h-4 w-4" />
@@ -78,7 +78,7 @@ export function DoorCodeCard({ weddingId }: { weddingId: string }) {
             </div>
             {confirming ? (
               <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm">
-                <span>O código atual deixa de funcionar. Quem já entrou com ele mantém a sessão até esta terminar.</span>
+                <span className="w-full sm:w-auto">O código atual deixa de funcionar. Quem já entrou com ele mantém a sessão até esta terminar.</span>
                 <Button size="sm" onClick={() => regenerate.mutate()} disabled={regenerate.isPending}>
                   {regenerate.isPending ? 'A gerar...' : 'Gerar código novo'}
                 </Button>

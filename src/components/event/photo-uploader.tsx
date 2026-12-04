@@ -132,7 +132,7 @@ export function PhotoUploader({
   };
 
   const field =
-    'w-full rounded-xl border border-ev-ink/20 bg-ev-card px-3 py-2 text-sm text-ev-ink placeholder:text-ev-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ev-accent';
+    'w-full min-w-0 rounded-xl border border-ev-ink/20 bg-ev-card px-3 py-2.5 text-base text-ev-ink sm:py-2 sm:text-sm placeholder:text-ev-ink/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ev-accent';
 
   return (
     <div className="rounded-2xl border border-ev-ink/15 bg-ev-card p-5 sm:p-6">
@@ -179,7 +179,7 @@ export function PhotoUploader({
                   type="button"
                   onClick={() => remove(index)}
                   aria-label={`Remover ${item.file.name}`}
-                  className="absolute right-1 top-1 rounded-full bg-ev-ink/70 p-1 text-white hover:bg-ev-ink"
+                  className="absolute right-1 top-1 rounded-full bg-ev-ink/70 p-1.5 text-white hover:bg-ev-ink sm:p-1"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -198,7 +198,7 @@ export function PhotoUploader({
       )}
 
       <div aria-live="polite" className="mt-3 text-sm">
-        {error && <p className="text-red-700">{error}</p>}
+        {error && <p className="break-words text-red-700">{error}</p>}
         {done && <p className="text-sage">{done}</p>}
       </div>
 

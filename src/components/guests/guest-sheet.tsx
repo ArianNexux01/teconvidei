@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { GUEST_TYPES, Guest, RSVP, RsvpStatus, Table, guestName, seatsFor, seatsTaken, splitName } from '@/lib/guests';
 
 const field =
-  'mt-1 h-10 w-full rounded-xl border border-hairline/80 bg-white px-3 text-sm text-ink placeholder:text-ink-soft/60 focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
+  'mt-1 h-11 w-full rounded-xl border border-hairline/80 bg-white px-3 text-base text-ink sm:h-10 sm:text-sm placeholder:text-ink-soft/60 focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
 const labelClass = 'text-sm font-medium text-ink';
 
 interface FormState {
@@ -297,13 +297,13 @@ export function GuestSheet({
 
           <div className="rounded-2xl border border-hairline/70 bg-paper/40 p-4">
             <label className="flex cursor-pointer items-center justify-between gap-4">
-              <span>
+              <span className="min-w-0">
                 <span className="block text-sm font-medium">Leva acompanhante</span>
                 <span className="block text-xs text-ink-soft">Ocupa mais um lugar na mesa.</span>
               </span>
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-[#A83A5A]"
+                className="h-5 w-5 shrink-0 accent-[#A83A5A]"
                 checked={form.plusOne}
                 onChange={(e) => set({ plusOne: e.target.checked })}
               />
@@ -352,7 +352,7 @@ export function GuestSheet({
           </div>
 
           <details className="group rounded-2xl border border-hairline/70">
-            <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium marker:hidden">
+            <summary className="cursor-pointer list-none px-4 py-3.5 text-sm sm:py-3 font-medium marker:hidden">
               Alimentação e notas <span className="text-ink-soft">(opcional)</span>
             </summary>
             <div className="space-y-4 border-t border-hairline px-4 py-4">

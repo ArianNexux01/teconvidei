@@ -79,11 +79,11 @@ export default function AdminPrintOrdersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Convites impressos</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Convites impressos</h1>
         <p className="mt-1 text-gray-600">Encomendas dos clientes, da gráfica até à entrega</p>
       </div>
 
-      <div className="flex flex-wrap gap-2" role="tablist">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" role="tablist">
         {TABS.map((item) => (
           <button
             key={item.label}
@@ -91,7 +91,7 @@ export default function AdminPrintOrdersPage() {
             role="tab"
             aria-selected={tab === item.value}
             onClick={() => setTab(item.value)}
-            className={`rounded-full px-3 py-1.5 text-sm ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-3 py-2 text-sm sm:py-1.5 ${
               tab === item.value ? 'bg-gray-900 text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
             }`}
           >
@@ -172,9 +172,9 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
   };
 
   return (
-    <li className="rounded-lg border border-gray-200 bg-white p-5">
+    <li className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
+        <div className="min-w-0 break-words">
           <p className="font-semibold text-gray-900">
             {eventName}
             {order.wedding.weddingDate && (
@@ -199,18 +199,18 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
       <dl className="mt-4 grid gap-3 rounded-md bg-gray-50 p-3 text-sm sm:grid-cols-3">
         <div>
           <dt className="text-xs text-gray-500">{order.deliveryMethod === 'DELIVERY' ? 'Entregar a' : 'Levanta'}</dt>
-          <dd className="text-gray-900">
+          <dd className="break-words text-gray-900">
             {order.recipientName}, {order.recipientPhone}
           </dd>
         </div>
         <div className="sm:col-span-2">
           <dt className="text-xs text-gray-500">{order.deliveryMethod === 'DELIVERY' ? 'Morada' : 'Forma'}</dt>
-          <dd className="text-gray-900">{order.deliveryMethod === 'DELIVERY' ? order.deliveryAddress : 'Levantamento'}</dd>
+          <dd className="break-words text-gray-900">{order.deliveryMethod === 'DELIVERY' ? order.deliveryAddress : 'Levantamento'}</dd>
         </div>
         {order.notes && (
           <div className="sm:col-span-3">
             <dt className="text-xs text-gray-500">Notas do cliente</dt>
-            <dd className="text-gray-900">{order.notes}</dd>
+            <dd className="whitespace-pre-line break-words text-gray-900">{order.notes}</dd>
           </div>
         )}
       </dl>
@@ -222,7 +222,7 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Ex.: entrega prevista para sexta-feira"
-            className="mt-1 h-9 w-full rounded-md border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
+            className="mt-1 h-10 w-full rounded-md sm:h-9 border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
           />
         </label>
         <div className="flex flex-wrap gap-2">
@@ -231,7 +231,7 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
               type="button"
               onClick={download}
               disabled={downloading}
-              className="inline-flex h-9 items-center rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-50"
+              className="inline-flex h-10 items-center whitespace-nowrap rounded-md border border-gray-300 px-3 sm:h-9 text-sm font-medium text-gray-800 hover:bg-gray-50 disabled:opacity-50"
             >
               {downloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
               {downloading ? 'A gerar PDF...' : 'PDF para impressão'}
@@ -242,7 +242,7 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
               type="button"
               disabled={saving}
               onClick={() => update(order.status)}
-              className="h-9 rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 hover:bg-gray-50"
+              className="h-10 whitespace-nowrap rounded-md border border-gray-300 px-3 text-sm font-medium text-gray-800 sm:h-9 hover:bg-gray-50"
             >
               Guardar nota
             </button>
@@ -253,7 +253,7 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
               type="button"
               disabled={saving}
               onClick={() => update(status)}
-              className={`h-9 rounded-md px-3 text-sm font-medium disabled:opacity-50 ${
+              className={`h-10 whitespace-nowrap rounded-md px-3 text-sm font-medium disabled:opacity-50 sm:h-9 ${
                 status === 'CANCELLED'
                   ? 'text-red-700 hover:bg-red-50'
                   : 'bg-gray-900 text-white hover:bg-gray-800'

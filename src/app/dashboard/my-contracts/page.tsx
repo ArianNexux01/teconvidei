@@ -62,7 +62,7 @@ export default function MyContractsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+          <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
           <p className="text-ink-soft">Gerencie os fornecedores contratados</p>
         </div>
         <Card>
@@ -77,7 +77,7 @@ export default function MyContractsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
         <p className="text-ink-soft">Gerencie os fornecedores contratados para seu casamento</p>
       </div>
 
@@ -104,9 +104,9 @@ export default function MyContractsPage() {
           {contracts.map((contract: any) => (
             <Card key={contract.id} className="overflow-hidden">
               <CardHeader className="bg-sand">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-xl">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
+                  <div className="min-w-0">
+                    <CardTitle className="break-words text-lg sm:text-xl">
                       {contract.vendorProfile?.businessName || contract.name}
                     </CardTitle>
                     <CardDescription className="mt-1">
@@ -117,29 +117,29 @@ export default function MyContractsPage() {
                 </div>
               </CardHeader>
               
-              <CardContent className="pt-6">
+              <CardContent className="pt-4 sm:pt-6">
                 {/* Main Info */}
-                <div className="grid md:grid-cols-3 gap-4 mb-4">
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 mb-4">
                   <div className="flex items-center gap-2">
-                    <User className="h-4 w-4 text-brand" />
-                    <div>
+                    <User className="h-4 w-4 shrink-0 text-brand" />
+                    <div className="min-w-0">
                       <p className="text-xs text-ink-soft/80">Contato</p>
-                      <p className="font-medium">{contract.contactPerson || 'N/A'}</p>
+                      <p className="font-medium break-words">{contract.contactPerson || 'N/A'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-brand" />
-                    <div>
+                    <DollarSign className="h-4 w-4 shrink-0 text-brand" />
+                    <div className="min-w-0">
                       <p className="text-xs text-ink-soft/80">Valor Proposto</p>
-                      <p className="font-medium">{formatCurrency(contract.proposedPrice || 0)}</p>
+                      <p className="font-medium break-words">{formatCurrency(contract.proposedPrice || 0)}</p>
                     </div>
                   </div>
                   {contract.vendorProfile?.rating > 0 && (
                     <div className="flex items-center gap-2">
-                      <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
-                      <div>
+                      <Star className="h-4 w-4 shrink-0 text-yellow-500 fill-yellow-500" />
+                      <div className="min-w-0">
                         <p className="text-xs text-ink-soft/80">Avaliação</p>
-                        <p className="font-medium">{contract.vendorProfile.rating.toFixed(1)} ({contract.vendorProfile.reviewCount})</p>
+                        <p className="font-medium break-words">{contract.vendorProfile.rating.toFixed(1)} ({contract.vendorProfile.reviewCount})</p>
                       </div>
                     </div>
                   )}
@@ -149,7 +149,7 @@ export default function MyContractsPage() {
                 {contract.proposedMessage && (
                   <div className="mb-4 p-3 bg-blue-50 rounded-md border border-blue-200">
                     <p className="text-xs font-semibold text-blue-900 mb-1">Sua Mensagem:</p>
-                    <p className="text-sm text-blue-800">{contract.proposedMessage}</p>
+                    <p className="text-sm text-blue-800 whitespace-pre-line break-words">{contract.proposedMessage}</p>
                   </div>
                 )}
 
@@ -160,7 +160,7 @@ export default function MyContractsPage() {
                       ? 'bg-green-50 border-green-200' 
                       : 'bg-red-50 border-red-200'
                   }`}>
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 mb-1">
                       <p className={`text-xs font-semibold ${
                         contract.status === 'ACCEPTED' ? 'text-green-900' : 'text-red-900'
                       }`}>
@@ -172,7 +172,7 @@ export default function MyContractsPage() {
                         </p>
                       )}
                     </div>
-                    <p className={`text-sm ${
+                    <p className={`text-sm whitespace-pre-line break-words ${
                       contract.status === 'ACCEPTED' ? 'text-green-800' : 'text-red-800'
                     }`}>
                       {contract.responseMessage}
@@ -184,7 +184,7 @@ export default function MyContractsPage() {
                 {contract.status === 'ACCEPTED' && contract.finalCost && (
                   <div className="mb-4 p-4 bg-green-50 rounded-lg border-2 border-green-300">
                     <p className="text-sm font-semibold text-green-900 mb-1">✓ Valor Final Acordado:</p>
-                    <p className="text-2xl font-bold text-green-700">{formatCurrency(contract.finalCost)}</p>
+                    <p className="text-xl font-bold text-green-700 break-words sm:text-2xl">{formatCurrency(contract.finalCost)}</p>
                   </div>
                 )}
 
@@ -192,11 +192,11 @@ export default function MyContractsPage() {
                 {contract.status === 'ACCEPTED' && (
                   <div className="mb-4 p-3 bg-paper rounded-md">
                     <p className="text-xs font-semibold text-ink-soft mb-2">Contato do Fornecedor:</p>
-                    <div className="grid md:grid-cols-2 gap-2 text-sm">
+                    <div className="grid md:grid-cols-2 gap-2 text-sm min-w-0">
                       {contract.email && (
                         <div>
                           <span className="text-ink-soft">Email:</span>{' '}
-                          <a href={`mailto:${contract.email}`} className="text-brand hover:underline">
+                          <a href={`mailto:${contract.email}`} className="break-all text-brand hover:underline">
                             {contract.email}
                           </a>
                         </div>
@@ -231,7 +231,7 @@ export default function MyContractsPage() {
                 )}
 
                 {/* Chat Section */}
-                <div className="mt-6 pt-6 border-t">
+                <div className="mt-4 pt-4 border-t sm:mt-6 sm:pt-6">
                   <ContractChat contractId={contract.id} />
                 </div>
               </CardContent>

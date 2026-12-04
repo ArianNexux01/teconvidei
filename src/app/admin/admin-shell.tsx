@@ -41,6 +41,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setIsSidebarOpen(false);
   }, [pathname]);
 
+  // Com o menu aberto em telemóvel, a página por trás não faz scroll
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isSidebarOpen]);
+
   const handleLogout = async () => {
     await logout();
     router.push('/auth/login');
@@ -56,9 +66,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="fixed left-0 right-0 top-0 z-30 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
+      <header className="fixed left-0 right-0 top-0 z-30 h-16 border-b border-gray-200 bg-white">
+        <div className="flex h-full items-center justify-between gap-2 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="icon"
@@ -70,20 +80,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {isSidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
 
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-brand">
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-brand">
                 <span className="text-sm font-bold text-white">TC</span>
               </div>
-              <div>
-                <h1 className="text-lg font-bold leading-tight text-gray-900">Te Convidei</h1>
+              <div className="min-w-0">
+                <h1 className="truncate text-base font-bold leading-tight text-gray-900 sm:text-lg">Te Convidei</h1>
                 <p className="text-xs text-gray-500">Administração</p>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden text-right sm:block">
-              <p className="text-sm font-medium text-gray-900">{user?.email || user?.phone}</p>
+            <div className="hidden min-w-0 text-right sm:block">
+              <p className="max-w-[16rem] truncate text-sm font-medium text-gray-900">{user?.email || user?.phone}</p>
               <p className="text-xs text-gray-500">Administrador</p>
             </div>
             <Button variant="ghost" size="icon" onClick={handleLogout} title="Sair" aria-label="Sair">
@@ -94,7 +104,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </header>
 
       <aside
-        className={`fixed bottom-0 left-0 top-[57px] z-20 w-64 overflow-y-auto border-r border-gray-200 bg-white ${
+        className={`fixed bottom-0 left-0 top-16 z-20 w-[85%] max-w-xs overflow-y-auto overscroll-contain border-r lg:w-64 border-gray-200 bg-white ${
           isSidebarOpen ? 'block' : 'hidden'
         } lg:block`}
       >
@@ -120,13 +130,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
       </aside>
 
-      <main className="pt-[73px] lg:ml-64">
-        <div className="p-4 sm:p-6">{children}</div>
+      <main className="min-w-0 pt-16 lg:ml-64">
+        <div className="p-3 sm:p-6">{children}</div>
       </main>
 
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 top-[57px] z-10 bg-black/50 lg:hidden"
+          className="fixed inset-0 top-16 z-10 bg-black/50 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
           aria-hidden
         />

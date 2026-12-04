@@ -63,7 +63,7 @@ function ScaledPage({ html, title }: { html: string; title: string }) {
   }, []);
 
   return (
-    <div ref={wrapper} className="w-full" style={{ height: TEMPLATE_PAGE.height * scale }}>
+    <div ref={wrapper} className="w-full overflow-hidden" style={{ height: TEMPLATE_PAGE.height * scale }}>
       <iframe
         title={title}
         srcDoc={html}
@@ -123,19 +123,19 @@ export function TemplatePreviewDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-black/70 p-0 sm:p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`Pré-visualização: ${title}`}
-        className="my-4 w-full max-w-[min(96vw,1180px)] rounded-lg bg-gray-100 p-4 sm:p-6"
+        className="min-h-full w-full max-w-[min(96vw,1180px)] bg-gray-100 px-3 pb-4 sm:my-4 sm:min-h-0 sm:rounded-lg sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mb-3 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <div className="sticky top-0 z-10 -mx-3 mb-3 flex items-center justify-between gap-3 bg-gray-100 px-3 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))] sm:static sm:mx-0 sm:gap-4 sm:px-0 sm:pb-0 sm:pt-0">
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-semibold text-gray-900 sm:text-lg">{title}</h2>
             <p className="text-xs text-gray-600">Exemplo com dados fictícios. O QR Code é ilustrativo.</p>
           </div>
           <button
@@ -143,7 +143,7 @@ export function TemplatePreviewDialog({
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="rounded-md p-2 text-gray-700 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-gray-700 hover:bg-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
             <X className="h-5 w-5" />
           </button>

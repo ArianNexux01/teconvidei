@@ -22,8 +22,8 @@ function Switch({
   hint: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-3">
-      <div>
+    <div className="flex items-start justify-between gap-3 py-3 sm:gap-4">
+      <div className="min-w-0">
         <p className="font-medium text-ink">{label}</p>
         <p className="text-sm text-ink-soft">{hint}</p>
       </div>
@@ -102,13 +102,13 @@ export default function PublicPageSettings() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">Página pública</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl">Página pública</h1>
         <p className="mt-1 text-ink-soft">
           Uma página do evento para partilhar com os convidados: detalhes, mapas e galeria de fotos.
         </p>
       </div>
 
-      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-5">
         <Switch
           checked={!!wedding.publicPageEnabled}
           disabled={toggle.isPending}
@@ -122,21 +122,21 @@ export default function PublicPageSettings() {
             Endereço da página
           </label>
           <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <div className="flex flex-1 items-center rounded-xl border border-hairline/80 bg-paper/50 pl-4 focus-within:bg-white focus-within:ring-4 focus-within:ring-blush">
-              <span className="text-sm text-ink-soft/80">{origin.replace(/^https?:\/\//, '')}/e/</span>
+            <div className="flex min-w-0 flex-1 items-center rounded-xl border border-hairline/80 bg-paper/50 pl-4 focus-within:bg-white focus-within:ring-4 focus-within:ring-blush">
+              <span className="max-w-[55%] shrink-0 truncate text-sm text-ink-soft/80 sm:max-w-none">{origin.replace(/^https?:\/\//, '')}/e/</span>
               <input
                 id="slug"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="maria-e-joao"
-                className="w-full border-0 bg-transparent px-1 py-2 text-sm focus:outline-none"
+                className="h-11 w-full min-w-0 flex-1 border-0 bg-transparent px-1 py-2 text-sm focus:outline-none"
               />
             </div>
             <button
               type="button"
               onClick={() => saveSlug.mutate()}
               disabled={saveSlug.isPending || !slug.trim() || slug.trim() === wedding.slug}
-              className="rounded-full bg-brand px-5 py-2 text-sm font-medium text-white shadow-md shadow-brand/20 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none"
+              className="h-11 rounded-full bg-brand px-5 py-2 text-sm font-medium text-white shadow-md shadow-brand/20 hover:bg-brand-dark disabled:opacity-50 disabled:shadow-none"
             >
               Guardar
             </button>
@@ -146,17 +146,17 @@ export default function PublicPageSettings() {
 
         {wedding.publicPageEnabled && link && (
           <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-blush-soft p-3.5 text-sm">
-            <a href={link} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-brand underline underline-offset-4">
+            <a href={link} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all font-medium text-brand underline underline-offset-4">
               {link}
             </a>
-            <button type="button" onClick={copy} className="rounded-full border border-blush-deep/60 bg-white px-3 py-1 text-xs font-medium text-ink-soft">
+            <button type="button" onClick={copy} className="rounded-full border border-blush-deep/60 bg-white px-4 py-2 text-xs font-medium text-ink-soft sm:px-3 sm:py-1">
               Copiar link
             </button>
           </div>
         )}
       </section>
 
-      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+      <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-5">
         <h2 className="text-lg font-semibold text-ink">Galeria colaborativa</h2>
         <p className="mt-1 text-sm text-ink-soft">
           Os convidados enviam fotos com o código do convite deles. Nada fica visível sem aprovação, a não ser que ative a aprovação automática.

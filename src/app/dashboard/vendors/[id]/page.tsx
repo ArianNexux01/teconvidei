@@ -155,7 +155,7 @@ export default function VendorProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto py-10 px-4">
+      <div className="container mx-auto px-0 py-6 sm:px-4 sm:py-10">
         <p className="text-center text-muted-foreground">Carregando...</p>
       </div>
     );
@@ -163,7 +163,7 @@ export default function VendorProfilePage() {
 
   if (vendorError) {
     return (
-      <div className="container mx-auto py-10 px-4 max-w-2xl">
+      <div className="container mx-auto max-w-2xl px-0 py-2 sm:px-4 sm:py-10">
         <Card className="border-red-200">
           <CardHeader>
             <CardTitle className="text-red-600">Erro ao Carregar Fornecedor</CardTitle>
@@ -177,7 +177,7 @@ export default function VendorProfilePage() {
                 <strong>Status:</strong> {(vendorError as any)?.response?.status || 'N/A'}
               </p>
               <p className="text-xs text-red-600">
-                <strong>Vendor ID:</strong> {vendorId}
+                <strong>Vendor ID:</strong> <span className="break-all">{vendorId}</span>
               </p>
             </div>
             <div className="text-sm text-ink-soft">
@@ -201,11 +201,11 @@ export default function VendorProfilePage() {
 
   if (!vendor) {
     return (
-      <div className="container mx-auto py-10 px-4">
+      <div className="container mx-auto px-0 py-6 sm:px-4 sm:py-10">
         <Card>
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground mb-4">Fornecedor não encontrado</p>
-            <p className="text-sm text-ink-soft/80 mb-4">ID: {vendorId}</p>
+            <p className="text-sm text-ink-soft/80 mb-4 break-all">ID: {vendorId}</p>
             <Button onClick={() => router.push('/dashboard/vendors')} variant="outline">
               <ArrowLeft className="mr-2 h-4 w-4" />
               Voltar
@@ -217,20 +217,20 @@ export default function VendorProfilePage() {
   }
 
   return (
-    <div className="container mx-auto py-10 px-4 max-w-5xl">
-      <Button onClick={() => router.push('/dashboard/vendors')} variant="outline" className="mb-6">
+    <div className="container mx-auto max-w-5xl px-0 py-2 sm:px-4 sm:py-10">
+      <Button onClick={() => router.push('/dashboard/vendors')} variant="outline" className="mb-4 sm:mb-6">
         <ArrowLeft className="mr-2 h-4 w-4" />
         Voltar
       </Button>
 
       {/* Header */}
-      <Card className="mb-6">
+      <Card className="mb-4 sm:mb-6">
         <CardHeader>
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <CardTitle className="text-3xl mb-2">{vendor.businessName}</CardTitle>
-              <CardDescription className="text-base">{vendor.contactPerson}</CardDescription>
-              <div className="flex items-center gap-2 mt-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <CardTitle className="mb-2 break-words text-2xl sm:text-3xl">{vendor.businessName}</CardTitle>
+              <CardDescription className="text-base break-words">{vendor.contactPerson}</CardDescription>
+              <div className="flex flex-wrap items-center gap-2 mt-3">
                 <Badge variant="secondary" className="text-sm">
                   <Briefcase className="mr-1 h-3 w-3" />
                   {categoryLabels[vendor.category] || vendor.category}
@@ -242,7 +242,7 @@ export default function VendorProfilePage() {
                 )}
               </div>
             </div>
-            <div className="text-right">
+            <div className="flex items-center gap-2 sm:block sm:text-right">
               <div className="flex items-center gap-1 text-yellow-500 text-xl">
                 <Star className="h-6 w-6 fill-current" />
                 <span className="font-bold">{vendor.rating.toFixed(1)}</span>
@@ -253,39 +253,39 @@ export default function VendorProfilePage() {
         </CardHeader>
         <CardContent>
           {vendor.description && (
-            <p className="text-muted-foreground mb-4">{vendor.description}</p>
+            <p className="text-muted-foreground mb-4 whitespace-pre-line break-words">{vendor.description}</p>
           )}
 
           {/* Contact Info */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-            <div className="flex items-center gap-2 text-sm">
-              <Mail className="h-4 w-4 text-muted-foreground" />
-              <a href={`mailto:${vendor.email}`} className="hover:underline">{vendor.email}</a>
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <a href={`mailto:${vendor.email}`} className="min-w-0 break-all hover:underline">{vendor.email}</a>
             </div>
-            <div className="flex items-center gap-2 text-sm">
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              <a href={`tel:${vendor.phone}`} className="hover:underline">{vendor.phone}</a>
+            <div className="flex min-w-0 items-center gap-2 text-sm">
+              <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <a href={`tel:${vendor.phone}`} className="min-w-0 break-words hover:underline">{vendor.phone}</a>
             </div>
             {vendor.website && (
-              <div className="flex items-center gap-2 text-sm">
-                <Globe className="h-4 w-4 text-muted-foreground" />
-                <a href={vendor.website} target="_blank" rel="noopener noreferrer" className="hover:underline">
+              <div className="flex min-w-0 items-center gap-2 text-sm">
+                <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <a href={vendor.website} target="_blank" rel="noopener noreferrer" className="min-w-0 break-all hover:underline">
                   {vendor.website}
                 </a>
               </div>
             )}
             {vendor.address && (
-              <div className="flex items-center gap-2 text-sm">
-                <MapPin className="h-4 w-4 text-muted-foreground" />
-                <span>{vendor.address}, {vendor.city}, {vendor.state}</span>
+              <div className="flex min-w-0 items-center gap-2 text-sm">
+                <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <span className="min-w-0 break-words">{vendor.address}, {vendor.city}, {vendor.state}</span>
               </div>
             )}
           </div>
 
           {vendor.priceRange && (
             <div className="flex items-center gap-2 mb-4">
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium">{vendor.priceRange}</span>
+              <DollarSign className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 break-words text-sm font-medium">{vendor.priceRange}</span>
             </div>
           )}
 
@@ -295,7 +295,7 @@ export default function VendorProfilePage() {
               <h3 className="font-semibold mb-2">Serviços Oferecidos</h3>
               <div className="flex flex-wrap gap-2">
                 {vendor.services.map((service: string, idx: number) => (
-                  <Badge key={idx} variant="outline">{service}</Badge>
+                  <Badge key={idx} variant="outline" className="max-w-full break-words">{service}</Badge>
                 ))}
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function VendorProfilePage() {
           {vendor.portfolio && vendor.portfolio.length > 0 && (
             <div className="mb-4">
               <h3 className="font-semibold mb-2">Portfólio</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
                 {vendor.portfolio.map((url: string, idx: number) => (
                   <div key={idx} className="aspect-square bg-muted rounded-md overflow-hidden">
                     <img src={url} alt={`Portfolio ${idx + 1}`} className="w-full h-full object-cover" />
@@ -318,7 +318,7 @@ export default function VendorProfilePage() {
       </Card>
 
       {/* Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 sm:mb-6">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">Contratar Fornecedor</CardTitle>
@@ -365,7 +365,7 @@ export default function VendorProfilePage() {
                     rows={3}
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     onClick={handleContract}
                     disabled={contractMutation.isPending}
@@ -421,13 +421,14 @@ export default function VendorProfilePage() {
                     value={rating}
                     onChange={(e) => setRating(Number(e.target.value))}
                   />
-                  <div className="flex gap-1 mt-2">
+                  <div className="flex gap-0.5 mt-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
                         key={star}
                         type="button"
                         onClick={() => setRating(star)}
-                        className="focus:outline-none"
+                        className="inline-flex h-10 w-10 items-center justify-center focus:outline-none"
+                        aria-label={`${star} estrelas`}
                       >
                         <Star
                           className={`h-6 w-6 ${star <= rating
@@ -449,7 +450,7 @@ export default function VendorProfilePage() {
                     rows={4}
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     onClick={handleReview}
                     disabled={reviewMutation.isPending}

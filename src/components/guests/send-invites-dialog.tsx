@@ -69,13 +69,13 @@ export function SendInvitesDialog({
           <ul className="space-y-2 text-sm">
             {byEmail > 0 && (
               <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-ink-soft" aria-hidden />
+                <Mail className="h-4 w-4 shrink-0 text-ink-soft" aria-hidden />
                 {byEmail} por email, com o convite em PDF
               </li>
             )}
             {bySms > 0 && (
               <li className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-ink-soft" aria-hidden />
+                <MessageSquare className="h-4 w-4 shrink-0 text-ink-soft" aria-hidden />
                 {bySms} por SMS
               </li>
             )}
@@ -95,7 +95,7 @@ export function SendInvitesDialog({
           </ul>
         )}
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             {reachable.length === 0 ? 'Fechar' : 'Cancelar'}
           </Button>

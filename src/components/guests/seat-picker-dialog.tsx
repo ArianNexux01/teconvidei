@@ -40,10 +40,10 @@ export function SeatPickerDialog({
                     type="button"
                     disabled={!fits}
                     onClick={() => onPick(table.id)}
-                    className="flex w-full items-center justify-between rounded-2xl border border-hairline/70 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-hairline disabled:hover:bg-transparent"
+                    className="flex min-h-[3rem] w-full items-center justify-between gap-3 rounded-2xl border border-hairline/70 px-4 py-3 text-left transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-hairline disabled:hover:bg-transparent"
                   >
-                    <span className="font-medium">{table.name}</span>
-                    <span className={`text-xs ${fits ? 'text-ink-soft' : 'text-rose-700'}`}>
+                    <span className="min-w-0 truncate font-medium">{table.name}</span>
+                    <span className={`shrink-0 text-xs ${fits ? 'text-ink-soft' : 'text-rose-700'}`}>
                       {free <= 0 ? 'Cheia' : `${free} ${free === 1 ? 'livre' : 'livres'}`}
                     </span>
                   </button>

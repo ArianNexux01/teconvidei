@@ -173,9 +173,9 @@ export default function WeddingInfoPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">
+          <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-1 sm:mb-2">
             {wedding ? 'O meu evento' : 'Criar evento'}
           </h1>
           <p className="text-ink-soft">
@@ -185,7 +185,7 @@ export default function WeddingInfoPage() {
           </p>
         </div>
         {wedding && !isEditing && (
-          <Button onClick={() => setIsEditing(true)} variant="outline">
+          <Button onClick={() => setIsEditing(true)} variant="outline" className="w-full sm:w-auto">
             <Edit2 className="h-4 w-4 mr-2" />
             Editar
           </Button>
@@ -199,18 +199,18 @@ export default function WeddingInfoPage() {
           <Card className="relative overflow-hidden border-blush-deep/60 bg-gradient-to-br from-blush-soft via-white to-blush">
             <Petal className="absolute -right-10 -top-14 h-44 w-44 text-blush-deep/45" />
             <CardHeader className="relative">
-              <div className="flex items-center gap-3">
-                <div className="rounded-full bg-white p-3 shadow-sm ring-1 ring-blush-deep/60">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="shrink-0 rounded-full bg-white p-2.5 shadow-sm ring-1 ring-blush-deep/60 sm:p-3">
                   <Heart className="h-6 w-6 text-brand" fill="currentColor" />
                 </div>
-                <div>
-                  <CardTitle className="text-3xl sm:text-4xl">
+                <div className="min-w-0">
+                  <CardTitle className="break-words text-2xl sm:text-4xl">
                     {[wedding.coupleName1, wedding.coupleName2].filter((n: string | null) => n?.trim()).join(' & ')}
                   </CardTitle>
-                  <CardDescription className="text-base">
+                  <CardDescription className="text-sm sm:text-base">
                     {wedding.weddingDate && (
-                      <span className="flex items-center gap-2 mt-1">
-                        <Calendar className="h-4 w-4" />
+                      <span className="flex items-start gap-2 mt-1">
+                        <Calendar className="mt-0.5 h-4 w-4 shrink-0" />
                         {new Date(wedding.weddingDate).toLocaleDateString('pt-PT', {
                           weekday: 'long',
                           day: '2-digit',
@@ -227,14 +227,14 @@ export default function WeddingInfoPage() {
               {wedding.story && (
                 <div className="rounded-2xl border border-blush-deep/60 bg-white/80 p-4">
                   <h3 className="font-semibold text-sm text-ink-soft mb-2">Nossa História</h3>
-                  <p className="text-ink-soft whitespace-pre-wrap">{wedding.story}</p>
+                  <p className="text-ink-soft whitespace-pre-wrap break-words">{wedding.story}</p>
                 </div>
               )}
             </CardContent>
           </Card>
 
           {/* Detalhes do Local e Horários */}
-          <div className="grid md:grid-cols-2 gap-6">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
             {/* Local */}
             <Card>
               <CardHeader>
@@ -248,12 +248,12 @@ export default function WeddingInfoPage() {
                   <>
                     <div>
                       <Label className="text-xs text-ink-soft/80">Nome do Local</Label>
-                      <p className="font-medium">{wedding.venueName}</p>
+                      <p className="font-medium break-words">{wedding.venueName}</p>
                     </div>
                     {wedding.venueAddress && (
                       <div>
                         <Label className="text-xs text-ink-soft/80">Endereço</Label>
-                        <p className="text-sm text-ink-soft">{wedding.venueAddress}</p>
+                        <p className="text-sm text-ink-soft break-words">{wedding.venueAddress}</p>
                       </div>
                     )}
                   </>
@@ -381,6 +381,7 @@ export default function WeddingInfoPage() {
                   <Input
                     id="weddingDate"
                     type="date"
+                    className="min-w-0 appearance-none"
                     value={formData.weddingDate}
                     onChange={(e) => setFormData({ ...formData, weddingDate: e.target.value })}
                     required
@@ -426,6 +427,7 @@ export default function WeddingInfoPage() {
                     <Input
                       id="ceremonyTime"
                       type="time"
+                      className="min-w-0 appearance-none"
                       value={formData.ceremonyTime}
                       onChange={(e) => setFormData({ ...formData, ceremonyTime: e.target.value })}
                     />
@@ -435,6 +437,7 @@ export default function WeddingInfoPage() {
                     <Input
                       id="receptionTime"
                       type="time"
+                      className="min-w-0 appearance-none"
                       value={formData.receptionTime}
                       onChange={(e) => setFormData({ ...formData, receptionTime: e.target.value })}
                     />
@@ -458,7 +461,7 @@ export default function WeddingInfoPage() {
               </div>
 
               {/* Seletor de Template de Convite */}
-              <div className="space-y-4 pt-6 border-t">
+              <div className="min-w-0 space-y-4 pt-6 border-t">
                 <div className="flex items-center gap-2 mb-4">
                   <Palette className="h-5 w-5 text-brand" />
                   <h3 className="font-semibold text-lg">Design do Convite</h3>
@@ -472,7 +475,7 @@ export default function WeddingInfoPage() {
               </div>
 
               {/* Botões */}
-              <div className="flex gap-3 pt-4 border-t">
+              <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex gap-3 border-t bg-white/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-4 sm:backdrop-blur-none">
                 <Button
                   type="submit"
                   className="flex-1"

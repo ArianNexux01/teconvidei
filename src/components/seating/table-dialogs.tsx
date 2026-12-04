@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { TABLE_SHAPES, Table, seatsTaken } from '@/lib/guests';
 
 const field =
-  'mt-1 h-10 w-full rounded-xl border border-hairline/80 bg-white px-3 text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
+  'mt-1 h-11 w-full rounded-xl border border-hairline/80 bg-white px-3 text-base sm:h-10 sm:text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
 
 function ShapePicker({ value, onChange }: { value: string; onChange: (shape: string) => void }) {
   return (
@@ -19,7 +19,7 @@ function ShapePicker({ value, onChange }: { value: string; onChange: (shape: str
         {TABLE_SHAPES.map((shape) => (
           <label
             key={shape.value}
-            className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border px-2 py-2 text-xs focus-within:ring-2 focus-within:ring-brand ${
+            className={`flex cursor-pointer flex-col items-center gap-1 rounded-2xl border px-2 py-2.5 text-xs focus-within:ring-2 focus-within:ring-brand ${
               value === shape.value ? 'border-brand bg-brand/5 font-medium' : 'border-hairline'
             }`}
           >
@@ -100,7 +100,7 @@ export function AddTablesDialog({
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={`h-9 rounded-full font-medium transition ${mode === m ? 'bg-white text-brand shadow-sm' : 'text-ink-soft'}`}
+              className={`h-10 rounded-full font-medium transition sm:h-9 ${mode === m ? 'bg-white text-brand shadow-sm' : 'text-ink-soft'}`}
             >
               {m === 'many' ? 'Várias iguais' : 'Uma com nome'}
             </button>
@@ -136,7 +136,7 @@ export function AddTablesDialog({
           <ShapePicker value={shape} onChange={setShape} />
         </div>
 
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
@@ -217,11 +217,11 @@ export function EditTableDialog({
           </div>
           <ShapePicker value={shape} onChange={setShape} />
         </div>
-        <div className="mt-6 flex items-center justify-between gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
           <Button variant="ghost" className="text-rose-700 hover:bg-blush-soft hover:text-rose-800" onClick={() => table && onDelete(table)}>
             Remover mesa
           </Button>
-          <div className="flex gap-2">
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
             <Button variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
@@ -291,20 +291,20 @@ export function AutoAssignDialog({
           {options.map((option) => (
             <label
               key={String(option.value)}
-              className={`flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3 text-sm focus-within:ring-2 focus-within:ring-brand ${
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm focus-within:ring-2 focus-within:ring-brand ${
                 onlyConfirmed === option.value ? 'border-brand bg-brand/5' : 'border-hairline'
               }`}
             >
-              <span className="flex items-center gap-3">
-                <input type="radio" name="auto-who" checked={onlyConfirmed === option.value} onChange={() => setOnlyConfirmed(option.value)} className="accent-[#A83A5A]" />
+              <span className="flex min-w-0 items-center gap-3">
+                <input type="radio" name="auto-who" checked={onlyConfirmed === option.value} onChange={() => setOnlyConfirmed(option.value)} className="h-4 w-4 shrink-0 accent-[#A83A5A]" />
                 {option.label}
               </span>
-              <span className="text-ink-soft">{option.count}</span>
+              <span className="shrink-0 text-ink-soft">{option.count}</span>
             </label>
           ))}
         </fieldset>
         <p className="mt-4 text-sm text-ink-soft">Há {freeSeats} {freeSeats === 1 ? 'lugar livre' : 'lugares livres'} nas mesas.</p>
-        <div className="mt-6 flex justify-end gap-2">
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

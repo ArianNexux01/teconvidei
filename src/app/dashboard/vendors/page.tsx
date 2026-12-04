@@ -54,18 +54,18 @@ export default function VendorsMarketplacePage() {
       <div className="space-y-6">
         {/* Header */}
         <div>
-          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2 break-words">Marketplace de Fornecedores</h1>
+          <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2 break-words">Marketplace de Fornecedores</h1>
           <p className="text-ink-soft">Encontre e contrate fornecedores para seu casamento</p>
         </div>
 
         {/* Category Pills - Scrollable */}
-        <div className="w-full">
-          <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+        <div className="-mx-3 sm:mx-0">
+          <div className="flex gap-2 overflow-x-auto px-3 pb-3 sm:px-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
             <Button
               variant={!selectedCategory ? 'default' : 'outline'}
               size="sm"
               onClick={() => setSelectedCategory('')}
-              className="shrink-0"
+              className="h-10 shrink-0 sm:h-9"
             >
               Todos
             </Button>
@@ -75,7 +75,7 @@ export default function VendorsMarketplacePage() {
                 variant={selectedCategory === cat.value ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedCategory(cat.value)}
-                className="shrink-0 whitespace-nowrap"
+                className="h-10 shrink-0 whitespace-nowrap sm:h-9"
               >
                 {cat.label}
               </Button>
@@ -85,10 +85,10 @@ export default function VendorsMarketplacePage() {
 
         {/* Search Filters */}
         <Card className="w-full">
-          <CardContent className="pt-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div className="relative w-full">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-ink-soft/60" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-soft/60" />
                 <Input
                   placeholder="Buscar por nome..."
                   value={searchTerm}
@@ -123,7 +123,7 @@ export default function VendorsMarketplacePage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {vendors.map((vendor: any) => (
               <Card key={vendor.id} className="hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col h-full">
                 <CardHeader className="flex-shrink-0">
@@ -171,12 +171,12 @@ export default function VendorsMarketplacePage() {
 
                   <div className="grid grid-cols-2 gap-2 mt-auto">
                     <Link href={`/dashboard/vendors/${vendor.id}`} className="w-full">
-                      <Button variant="outline" className="w-full" size="sm">
+                      <Button variant="outline" className="h-10 w-full sm:h-9" size="sm">
                         Ver Perfil
                       </Button>
                     </Link>
                     <Link href={`/dashboard/vendors/${vendor.id}`} className="w-full">
-                      <Button size="sm" className="w-full">
+                      <Button size="sm" className="h-10 w-full sm:h-9">
                         Contratar
                       </Button>
                     </Link>
@@ -189,13 +189,13 @@ export default function VendorsMarketplacePage() {
 
         {/* Become a Vendor CTA */}
         <Card className="bg-blush-soft border-blush-deep/60">
-          <CardContent className="py-8 text-center">
-            <h3 className="font-serif text-2xl font-bold mb-2">É um fornecedor?</h3>
+          <CardContent className="py-6 sm:py-8 text-center">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold mb-2">É um fornecedor?</h3>
             <p className="text-ink-soft mb-4 max-w-2xl mx-auto">
               Cadastre-se e seja encontrado por casais que buscam seus serviços
             </p>
-            <Link href="/auth/register-vendor">
-              <Button size="lg">
+            <Link href="/auth/register-vendor" className="inline-block w-full sm:w-auto">
+              <Button size="lg" className="w-full whitespace-normal px-4 sm:w-auto sm:px-8">
                 Cadastrar como Fornecedor
               </Button>
             </Link>
