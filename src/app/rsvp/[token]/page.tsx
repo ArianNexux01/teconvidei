@@ -6,6 +6,13 @@ import { api, apiErrorMessage } from '@/lib/api';
 
 type Choice = 'ACCEPTED' | 'DECLINED' | 'MAYBE';
 
+/** Passe de entrada: só existe para quem aceitou. */
+interface EntryPass {
+  inviteCode: string;
+  qrCodeDataUrl: string | null;
+  table: { name: string } | null;
+}
+
 interface RsvpData {
   guest: {
     firstName: string;
@@ -30,6 +37,7 @@ interface RsvpData {
     receptionAddress: string | null;
     dressCode: string | null;
   };
+  pass: EntryPass | null;
 }
 
 const CHOICES: { value: Choice; title: string; text: string }[] = [
@@ -57,12 +65,63 @@ function formatDate(value: string | null) {
   });
 }
 
+function EntryPassCard({ pass, guestName }: { pass: EntryPass; guestName: string }) {
+  return (
+    <section className="mt-6 border border-hairline bg-white p-6 text-center sm:p-8" aria-labelledby="entry-pass-title">
+      <p className="text-xs font-medium uppercase tracking-[0.22em] text-ink-soft">Entrada no evento</p>
+      <h2 id="entry-pass-title" className="mt-2 font-display text-2xl">
+        O seu passe, {guestName}
+      </h2>
+
+      <div className="mt-6 rounded-md bg-sand px-4 py-4">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-soft">A sua mesa</p>
+        {pass.table ? (
+          <p className="mt-1 font-display text-3xl text-brand">{pass.table.name}</p>
+        ) : (
+          <p className="mt-1 text-sm text-ink-soft">Ainda não foi atribuída. Volte a esta página mais perto da data.</p>
+        )}
+      </div>
+
+      {pass.qrCodeDataUrl && (
+        <div className="mt-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={pass.qrCodeDataUrl}
+            alt="QR Code de entrada"
+            width={224}
+            height={224}
+            className="mx-auto h-56 w-56 max-w-full border border-hairline bg-white p-2"
+          />
+          <p className="mt-3 text-sm text-ink-soft">Apresente este QR Code à entrada.</p>
+        </div>
+      )}
+
+      <div className="mt-6 border-t border-hairline pt-5">
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-ink-soft">Código de entrada</p>
+        <p className="mt-1 font-mono text-3xl font-bold tracking-[0.2em] text-ink">{pass.inviteCode}</p>
+        <p className="mt-2 text-xs text-ink-soft">Sem o QR Code, basta dizer este código ao protocolo.</p>
+      </div>
+
+      {pass.qrCodeDataUrl && (
+        <a
+          href={pass.qrCodeDataUrl}
+          download={`entrada-${pass.inviteCode}.png`}
+          className="mt-6 inline-block text-sm font-medium text-brand underline underline-offset-4"
+        >
+          Guardar o QR Code
+        </a>
+      )}
+    </section>
+  );
+}
+
 export default function RsvpPage() {
   const { token } = useParams<{ token: string }>();
 
   const [data, setData] = useState<RsvpData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [pass, setPass] = useState<EntryPass | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -82,6 +141,9 @@ export default function RsvpPage() {
       .then(({ data }) => {
         if (cancelled) return;
         setData(data);
+        setPass(data.pass ?? null);
+        // Quem já aceitou vê logo o passe de entrada
+        if (data.guest.rsvpStatus === 'ACCEPTED' && data.pass) setSaved(true);
         // Se já respondeu, mostra a resposta anterior para poder alterar
         if (data.guest.rsvpStatus !== 'PENDING') {
           setChoice(data.guest.rsvpStatus);
@@ -116,7 +178,7 @@ export default function RsvpPage() {
 
     const attending = choice !== 'DECLINED';
     try {
-      await api.post(`/rsvp/${token}`, {
+      const { data: result } = await api.post<{ pass?: EntryPass | null }>(`/rsvp/${token}`, {
         rsvpStatus: choice,
         plusOne: attending ? plusOne : false,
         plusOneName: attending && plusOne && plusOneName.trim() ? plusOneName.trim() : undefined,
@@ -125,6 +187,7 @@ export default function RsvpPage() {
         dietaryRestrictions: attending && dietary.trim() ? dietary.trim() : undefined,
         allergies: attending && allergies.trim() ? allergies.trim() : undefined,
       });
+      setPass(result?.pass ?? null);
       setSaved(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
@@ -175,6 +238,7 @@ export default function RsvpPage() {
             </header>
 
             {saved ? (
+              <>
               <section className="mt-10 border border-hairline bg-white p-6 text-center" role="status">
                 <h2 className="font-display text-2xl">Resposta registada</h2>
                 <p className="mt-3 text-ink-soft">
@@ -190,6 +254,8 @@ export default function RsvpPage() {
                   Alterar a resposta
                 </button>
               </section>
+              {choice === 'ACCEPTED' && pass && <EntryPassCard pass={pass} guestName={data.guest.firstName} />}
+              </>
             ) : (
               <form onSubmit={submit} className="mt-10 space-y-6 border border-hairline bg-white p-6 sm:p-8">
                 <div>
