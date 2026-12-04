@@ -346,34 +346,46 @@ export default function PrintedInvitesPage() {
   const previewGuest = firstSelected
     ? guestName(firstSelected)
     : "Nome do convidado";
+  // Barra do total no telemóvel: esconde-se quando o próprio resumo está à vista
+  const [summaryInView, setSummaryInView] = useState(false);
+  useEffect(() => {
+    const element = document.getElementById("print-summary");
+    if (!element || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setSummaryInView(entry.isIntersecting),
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   const step2Done =
     recipientName.trim().length > 0 &&
     recipientPhone.replace(/\D/g, "").length >= 9 &&
     (deliveryMethod === "PICKUP" || deliveryAddress.trim().length > 0);
 
   return (
-    <div className="space-y-10 pb-8">
+    <div className="space-y-8 pb-8 sm:space-y-10">
       {/* Abertura: o que é, quanto custa e como fica */}
-      <section className="relative overflow-hidden rounded-[2rem] border border-blush-deep/60 bg-gradient-to-br from-blush-soft via-white to-blush px-6 py-8 sm:px-10 sm:py-10">
+      <section className="relative overflow-hidden rounded-[2rem] border border-blush-deep/60 bg-gradient-to-br from-blush-soft via-white to-blush px-5 py-7 sm:px-10 sm:py-10">
         <Petal className="absolute -right-10 -top-12 h-48 w-48 text-blush-deep/50" />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <div>
+          <div className="min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-medium uppercase tracking-[0.18em] text-brand shadow-sm ring-1 ring-blush-deep/50">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
               Além do digital
             </p>
-            <h1 className="mt-4 font-display text-4xl leading-tight text-ink sm:text-5xl">
+            <h1 className="mt-4 font-display text-3xl leading-tight text-ink sm:text-5xl">
               Convites em papel,{" "}
               <span className="italic text-brand">com carinho</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-ink-soft">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
               Para os avós, os tios e todos os que gostam de guardar o convite
               na gaveta. Cada um sai com o nome do convidado, o QR code e o
               código de entrada, e vale na porta tal como o digital.
             </p>
 
-            <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink">
+            <ul className="mt-6 flex flex-col gap-y-3 text-sm text-ink sm:flex-row sm:flex-wrap sm:gap-x-6">
               <HeroPoint icon={<Heart className="h-4 w-4" />}>
                 Personalizado por convidado
               </HeroPoint>
@@ -386,7 +398,7 @@ export default function PrintedInvitesPage() {
             </ul>
 
             <p className="mt-7 flex flex-wrap items-baseline gap-x-2">
-              <span className="font-display text-4xl text-ink">
+              <span className="font-display text-3xl text-ink sm:text-4xl">
                 {formatKz(unitPrice)}
               </span>
               <span className="text-sm text-ink-soft">
@@ -394,7 +406,7 @@ export default function PrintedInvitesPage() {
               </span>
             </p>
             {creditsAvailable > 0 && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-sm font-medium text-brand shadow-sm ring-1 ring-blush-deep/50">
+              <p className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-white/85 px-4 py-2 text-sm sm:rounded-full font-medium text-brand shadow-sm ring-1 ring-blush-deep/50">
                 <Sparkles className="h-4 w-4" aria-hidden />O seu pacote inclui{" "}
                 {creditsAvailable === 1
                   ? "1 convite"
@@ -418,7 +430,7 @@ export default function PrintedInvitesPage() {
 
       {orders.length > 0 && (
         <section aria-labelledby="orders-title" className="space-y-4">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
             <h2 id="orders-title" className="font-display text-2xl text-ink">
               As vossas encomendas
             </h2>
@@ -492,7 +504,7 @@ export default function PrintedInvitesPage() {
                     type="button"
                     onClick={() => setFilter(item.value)}
                     aria-pressed={filter === item.value}
-                    className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                    className={`min-h-[40px] rounded-full px-3.5 py-2 text-sm transition-colors sm:min-h-0 sm:py-1.5 ${
                       filter === item.value
                         ? "bg-brand text-white shadow-sm shadow-brand/20"
                         : "bg-blush-soft text-ink-soft ring-1 ring-inset ring-blush-deep/50 hover:bg-blush hover:text-ink"
@@ -522,12 +534,12 @@ export default function PrintedInvitesPage() {
                 </EmptyNote>
               ) : (
                 <>
-                  <div className="flex items-center justify-between bg-paper/70 px-4 py-3 text-sm">
+                  <div className="flex items-center justify-between gap-3 bg-paper/70 px-3 py-2 text-sm sm:px-4 sm:py-3">
                     <button
                       type="button"
                       onClick={toggleAllVisible}
                       disabled={visible.length === 0}
-                      className="flex items-center gap-3 font-medium text-ink disabled:opacity-50"
+                      className="flex min-h-[40px] items-center gap-3 text-left font-medium text-ink disabled:opacity-50"
                     >
                       <SoftCheck checked={allVisibleSelected} />
                       {allVisibleSelected ? "Tirar" : "Escolher"}{" "}
@@ -539,7 +551,7 @@ export default function PrintedInvitesPage() {
                       <button
                         type="button"
                         onClick={() => setSelected(new Set())}
-                        className="text-ink-soft underline-offset-4 hover:underline"
+                        className="min-h-[40px] shrink-0 px-2 text-ink-soft underline-offset-4 hover:underline"
                       >
                         Limpar
                       </button>
@@ -552,7 +564,7 @@ export default function PrintedInvitesPage() {
                         : "Nenhum convidado neste filtro."}
                     </EmptyNote>
                   ) : (
-                    <ul className="max-h-[26rem] divide-y divide-hairline/60 overflow-y-auto">
+                    <ul className="max-h-[60vh] divide-y sm:max-h-[26rem] divide-hairline/60 overflow-y-auto">
                       {visible.map((guest) => (
                         <GuestRow
                           key={guest.id}
@@ -666,10 +678,11 @@ export default function PrintedInvitesPage() {
 
         <aside className="min-w-0 lg:sticky lg:top-6 lg:self-start">
           <section
+            id="print-summary"
             className="relative overflow-hidden rounded-[1.75rem] border border-blush-deep/60 bg-white shadow-[0_20px_50px_-28px_rgba(168,58,90,0.45)]"
             aria-labelledby="summary-title"
           >
-            <div className="bg-gradient-to-b from-blush to-blush-soft px-6 pb-6 pt-6">
+            <div className="bg-gradient-to-b from-blush to-blush-soft px-5 pb-5 pt-5 sm:px-6 sm:pb-6 sm:pt-6">
               <h2 id="summary-title" className="font-display text-2xl text-ink">
                 Resumo
               </h2>
@@ -692,29 +705,29 @@ export default function PrintedInvitesPage() {
               <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-blush-deep/60 bg-paper" />
             </div>
 
-            <div className="px-6 pb-6 pt-5">
+            <div className="px-5 pb-5 pt-5 sm:px-6 sm:pb-6">
               <dl className="space-y-2 text-sm">
                 {covered > 0 && (
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-3">
                     <dt className="text-ink-soft">{covered} do seu pacote</dt>
                     <dd className="text-sage">Incluído</dd>
                   </div>
                 )}
                 {(quantity - covered > 0 || covered === 0) && (
-                  <div className="flex justify-between">
+                  <div className="flex justify-between gap-3">
                     <dt className="text-ink-soft">
                       {quantity - covered} × {formatKz(unitPrice)}
                     </dt>
                     <dd className="text-ink">{formatKz(total)}</dd>
                   </div>
                 )}
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-3">
                   <dt className="text-ink-soft">
                     {deliveryMethod === "DELIVERY" ? "Entrega" : "Levantamento"}
                   </dt>
                   <dd className="text-sage">Incluído</dd>
                 </div>
-                <div className="flex items-baseline justify-between pt-2">
+                <div className="flex items-baseline justify-between gap-3 pt-2">
                   <dt className="font-medium text-ink">Total</dt>
                   <dd className="font-display text-3xl text-ink">
                     {formatKz(total)}
@@ -801,6 +814,32 @@ export default function PrintedInvitesPage() {
             </div>
           </section>
         </aside>
+
+        {/* No telemóvel o resumo fica no fim da página: esta barra mostra o total e leva até ele */}
+        {quantity > 0 && !summaryInView && (
+          <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 lg:hidden">
+            <div className="flex items-center justify-between gap-3 rounded-full border border-blush-deep/60 bg-white/95 py-2 pl-5 pr-2 shadow-[0_12px_32px_-12px_rgba(168,58,90,0.45)] backdrop-blur">
+              <p className="min-w-0 truncate text-sm text-ink">
+                <span className="font-semibold">{quantity}</span>{" "}
+                {quantity === 1 ? "convite" : "convites"} ·{" "}
+                <span className="font-semibold">
+                  {needsPayment ? formatKz(total) : "incluído"}
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("summary-title")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white shadow-md shadow-brand/20 hover:bg-brand-dark"
+              >
+                Ver resumo
+              </button>
+            </div>
+          </div>
+        )}
       </form>
 
       <PayOrderDialog
@@ -835,7 +874,7 @@ const inputClass =
 
 function Card({ children }: { children: React.ReactNode }) {
   return (
-    <section className="rounded-[1.75rem] border border-hairline/70 bg-white p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-7">
+    <section className="rounded-[1.5rem] border border-hairline/70 bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:rounded-[1.75rem] sm:p-7">
       {children}
     </section>
   );
@@ -860,7 +899,7 @@ function StepTitle({
       >
         {done ? <Check className="h-4 w-4" /> : number}
       </span>
-      <h3 className="text-lg font-semibold text-ink">{title}</h3>
+      <h3 className="min-w-0 text-base font-semibold text-ink sm:text-lg">{title}</h3>
     </div>
   );
 }
@@ -901,7 +940,7 @@ function HeroPoint({
 }) {
   return (
     <li className="flex items-center gap-2">
-      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-blush-deep/50">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm ring-1 ring-blush-deep/50">
         {icon}
       </span>
       {children}
@@ -1108,7 +1147,7 @@ function GuestRow({
   return (
     <li>
       <label
-        className={`flex cursor-pointer items-center gap-3 px-4 py-3 transition-colors ${
+        className={`flex cursor-pointer items-center gap-2.5 px-3 py-3 transition-colors sm:gap-3 sm:px-4 ${
           checked ? "bg-blush-soft" : "hover:bg-paper/70"
         }`}
       >
@@ -1120,7 +1159,7 @@ function GuestRow({
         />
         <SoftCheck checked={checked} />
         <span
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
+          className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors min-[380px]:inline-flex ${
             checked
               ? "bg-white text-brand ring-1 ring-blush-deep"
               : "bg-blush text-brand"
@@ -1139,6 +1178,15 @@ function GuestRow({
             </span>
           )}
         </span>
+        {ordered && (
+          <span
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-brand ring-1 ring-inset ring-blush-deep sm:hidden"
+            title="Já encomendado"
+          >
+            <Printer className="h-3 w-3" aria-hidden />
+            <span className="sr-only">Já encomendado</span>
+          </span>
+        )}
         {ordered && (
           <span className="hidden shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-xs text-brand ring-1 ring-inset ring-blush-deep sm:inline-flex">
             <Printer className="h-3 w-3" aria-hidden /> Já encomendado
@@ -1187,7 +1235,7 @@ function OrderCard({
 
   return (
     <li
-      className={`rounded-[1.5rem] border bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6 ${
+      className={`rounded-[1.5rem] border bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:p-6 ${
         order.status === "PENDING_PAYMENT"
           ? "border-amber-200"
           : "border-hairline/70"
@@ -1199,7 +1247,7 @@ function OrderCard({
             <Package className="h-5 w-5" aria-hidden />
           </span>
           <div className="min-w-0">
-            <p className="font-semibold text-ink">
+            <p className="break-words font-semibold text-ink">
               {order.quantity} {order.quantity === 1 ? "convite" : "convites"}
               <span className="font-normal text-ink-soft">
                 {" "}
@@ -1212,7 +1260,7 @@ function OrderCard({
                   ` (${order.creditsUsed} do pacote)`}
               </span>
             </p>
-            <p className="mt-0.5 text-sm text-ink-soft">
+            <p className="mt-0.5 break-words text-sm text-ink-soft">
               {formatDate(order.createdAt, { day: "numeric", month: "long" })} ·{" "}
               {order.deliveryMethod === "DELIVERY"
                 ? order.deliveryAddress
@@ -1259,7 +1307,7 @@ function OrderCard({
                   )}
                 </span>
                 <span
-                  className={`mt-2 text-xs ${reached ? "font-medium text-ink" : "text-ink-soft"}`}
+                  className={`mt-2 text-[0.7rem] leading-tight sm:text-xs ${reached ? "font-medium text-ink" : "text-ink-soft"}`}
                 >
                   {text}
                 </span>
@@ -1272,7 +1320,7 @@ function OrderCard({
       {order.adminNote && (
         <p className="mt-5 flex gap-2 rounded-2xl bg-blush-soft px-4 py-3 text-sm text-ink">
           <Heart className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-          <span>{order.adminNote}</span>
+          <span className="min-w-0 break-words">{order.adminNote}</span>
         </p>
       )}
 
@@ -1282,14 +1330,14 @@ function OrderCard({
             <button
               type="button"
               onClick={onPay}
-              className="rounded-full bg-brand px-5 py-2 font-semibold text-white shadow-md shadow-brand/20 hover:bg-brand-dark"
+              className="min-h-[40px] rounded-full bg-brand px-5 py-2 font-semibold text-white shadow-md shadow-brand/20 hover:bg-brand-dark"
             >
               Pagar {formatKz(order.totalKz)}
             </button>
             <button
               type="button"
               onClick={onCancel}
-              className="rounded-full px-4 py-2 text-ink-soft hover:bg-paper hover:text-ink"
+              className="min-h-[40px] rounded-full px-4 py-2 text-ink-soft hover:bg-paper hover:text-ink"
             >
               Cancelar
             </button>
@@ -1299,7 +1347,7 @@ function OrderCard({
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-2 text-ink-soft hover:bg-blush-soft hover:text-brand"
+          className="ml-auto inline-flex min-h-[40px] items-center gap-1 rounded-full px-3 py-2 text-ink-soft hover:bg-blush-soft hover:text-brand"
         >
           {open ? "Esconder convidados" : "Ver convidados"}
           <ChevronDown
@@ -1400,7 +1448,6 @@ function PayOrderDialog({
     <Dialog open={!!order} onOpenChange={(open) => !open && onClose()}>
       {order && (
         <DialogContent
-          className="rounded-[1.75rem]"
           title={`Pagar ${formatKz(order.totalKz)}`}
           description={`${order.quantity} ${order.quantity === 1 ? "convite em papel" : "convites em papel"}`}
         >
@@ -1451,7 +1498,7 @@ function PaymentBanner({
   onDismiss: () => void;
 }) {
   const base =
-    "flex items-start gap-4 rounded-[1.5rem] border px-5 py-4 text-sm";
+    "flex items-start gap-3 rounded-[1.5rem] border px-4 py-4 text-sm sm:gap-4 sm:px-5";
 
   if (payment.status === "PENDING") {
     return (
@@ -1462,7 +1509,7 @@ function PaymentBanner({
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
         </span>
-        <div>
+        <div className="min-w-0 break-words">
           <p className="font-medium">
             A aguardar a confirmação do pagamento de{" "}
             {formatKz(payment.amountKz)}
@@ -1492,7 +1539,7 @@ function PaymentBanner({
         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand text-white">
           <Heart className="h-4 w-4" fill="currentColor" aria-hidden />
         </span>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <p className="font-medium">Pagamento confirmado.</p>
           <p className="mt-0.5 text-ink-soft">
             Os vossos convites já seguiram para a gráfica. Acompanhe o estado
@@ -1502,7 +1549,7 @@ function PaymentBanner({
         <button
           type="button"
           onClick={onDismiss}
-          className="rounded-full px-3 py-1 text-ink-soft hover:bg-white/70 hover:text-ink"
+          className="min-h-[40px] shrink-0 rounded-full px-3 py-1 text-ink-soft hover:bg-white/70 hover:text-ink sm:min-h-0"
         >
           Fechar
         </button>
@@ -1522,14 +1569,14 @@ function PaymentBanner({
       className={`${base} border-red-200 bg-red-50/80 text-red-900`}
       role="alert"
     >
-      <p className="flex-1">
+      <p className="min-w-0 flex-1">
         <span className="font-medium">{text}</span> A encomenda continua
         guardada e pode pagá-la na lista abaixo.
       </p>
       <button
         type="button"
         onClick={onDismiss}
-        className="rounded-full px-3 py-1 hover:bg-white/70"
+        className="min-h-[40px] shrink-0 rounded-full px-3 py-1 hover:bg-white/70 sm:min-h-0"
       >
         Fechar
       </button>

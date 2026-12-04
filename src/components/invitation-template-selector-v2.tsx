@@ -101,7 +101,11 @@ export function InvitationTemplateSelectorV2({
         </p>
       </div>
 
-      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por estilo">
+      <div
+        className="mb-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pb-0 [&::-webkit-scrollbar]:hidden"
+        role="tablist"
+        aria-label="Filtrar por estilo"
+      >
         {categories.map((value) => (
           <button
             key={value}
@@ -109,7 +113,7 @@ export function InvitationTemplateSelectorV2({
             role="tab"
             aria-selected={category === value}
             onClick={() => setCategory(value)}
-            className={`rounded-full border px-3 py-1.5 text-sm ${
+            className={`min-h-[40px] shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm sm:min-h-0 ${
               category === value ? 'border-brand bg-sand font-medium text-brand' : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
             }`}
           >
@@ -121,12 +125,12 @@ export function InvitationTemplateSelectorV2({
       {isLoading ? (
         <p className="text-sm text-gray-500">A carregar modelos...</p>
       ) : (
-        <div role="radiogroup" aria-label="Modelo do convite" className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div role="radiogroup" aria-label="Modelo do convite" className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
           {visible.map((template) => {
             const isSelected = selectedTemplate === template.name;
 
             return (
-              <div key={template.name} className="relative">
+              <div key={template.name} className="relative min-w-0">
               <button
                 type="button"
                 role="radio"
@@ -139,13 +143,13 @@ export function InvitationTemplateSelectorV2({
                 <div className="relative aspect-[210/297] bg-gray-100">
                   <Thumbnail template={template} />
                   {isSelected && (
-                    <span className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-brand text-white shadow">
+                    <span className="absolute right-1.5 top-1.5 flex h-7 w-7 sm:right-2 sm:top-2 items-center justify-center rounded-full bg-brand text-white shadow">
                       <Check className="h-4 w-4" aria-hidden />
                     </span>
                   )}
                 </div>
-                <div className="p-3">
-                  <p className="font-medium text-gray-900">{template.displayName}</p>
+                <div className="p-2.5 sm:p-3">
+                  <p className="break-words text-sm font-medium leading-snug text-gray-900 sm:text-base">{template.displayName}</p>
                   {template.category && (
                     <p className="mt-0.5 text-xs text-gray-500">{CATEGORY_LABEL[template.category] ?? template.category}</p>
                   )}
@@ -156,7 +160,7 @@ export function InvitationTemplateSelectorV2({
                 type="button"
                 onClick={() => setPreviewing(template)}
                 aria-label={`Ampliar a pré-visualização de ${template.displayName}`}
-                className="absolute left-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-gray-800 shadow hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="absolute left-1.5 top-1.5 flex h-10 w-10 sm:left-2 sm:top-2 items-center justify-center rounded-full bg-white/95 text-gray-800 shadow hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               >
                 <ZoomIn className="h-5 w-5" aria-hidden />
               </button>

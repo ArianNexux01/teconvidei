@@ -29,6 +29,7 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
   const [message, setMessage] = useState('');
   const [showChat, setShowChat] = useState(isOpen);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const { data: messages = [], isLoading } = useQuery({
     queryKey: ['contract-messages', contractId],
@@ -62,8 +63,10 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
     });
   };
 
+  // Rola só a lista de mensagens: scrollIntoView também movia a página inteira no telemóvel
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const list = listRef.current;
+    if (list) list.scrollTo({ top: list.scrollHeight, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -97,10 +100,10 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
             <CardTitle className="text-lg flex items-center gap-2">
-              <MessageCircle className="h-5 w-5" />
+              <MessageCircle className="h-5 w-5 shrink-0" />
               Chat do Contrato
             </CardTitle>
             <CardDescription>Converse diretamente sobre os detalhes</CardDescription>
@@ -109,6 +112,7 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
             variant="ghost"
             size="sm"
             onClick={() => setShowChat(false)}
+            className="h-10 shrink-0 sm:h-9"
           >
             Minimizar
           </Button>
@@ -116,7 +120,10 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
       </CardHeader>
       <CardContent>
         {/* Messages */}
-        <div className="space-y-3 mb-4 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-md">
+        <div
+          ref={listRef}
+          className="space-y-3 mb-3 max-h-[55vh] min-h-[10rem] overflow-y-auto overscroll-contain p-3 bg-gray-50 rounded-md sm:mb-4 sm:max-h-96 sm:p-4"
+        >
           {isLoading ? (
             <p className="text-center text-gray-500 text-sm">Carregando mensagens...</p>
           ) : messages.length === 0 ? (
@@ -132,7 +139,7 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
                   className={`flex ${isMyMessage ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[70%] rounded-lg px-4 py-2 ${
+                    className={`min-w-0 max-w-[85%] rounded-lg px-3 py-2 sm:max-w-[70%] sm:px-4 ${
                       isMyMessage
                         ? 'bg-primary text-primary-foreground'
                         : msg.senderRole === 'VENDOR'
@@ -140,15 +147,15 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
                         : 'bg-pink-100 text-pink-900'
                     }`}
                   >
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="text-xs font-semibold">
+                    <div className="flex flex-wrap items-baseline gap-x-2 mb-1">
+                      <span className="min-w-0 break-words text-xs font-semibold">
                         {isMyMessage ? 'Você' : msg.senderName}
                       </span>
-                      <span className="text-xs opacity-70">
+                      <span className="whitespace-nowrap text-xs opacity-70">
                         {formatTime(msg.createdAt)}
                       </span>
                     </div>
-                    <p className="text-sm break-words">{msg.message}</p>
+                    <p className="text-sm whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{msg.message}</p>
                   </div>
                 </div>
               );
@@ -158,18 +165,21 @@ export function ContractChat({ contractId, isOpen = false }: ContractChatProps) 
         </div>
 
         {/* Input */}
-        <form onSubmit={handleSend} className="flex gap-2">
+        <form onSubmit={handleSend} className="flex min-w-0 gap-2">
           <Input
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Digite sua mensagem..."
             disabled={sendMutation.isPending}
-            className="flex-1"
+            className="min-w-0 flex-1 text-base sm:text-sm"
+            enterKeyHint="send"
           />
           <Button
             type="submit"
             disabled={!message.trim() || sendMutation.isPending}
             size="icon"
+            className="h-11 w-11 shrink-0"
+            aria-label="Enviar mensagem"
           >
             <Send className="h-4 w-4" />
           </Button>

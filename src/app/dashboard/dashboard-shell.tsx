@@ -35,6 +35,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setMenuOpen(false);
   }, [pathname]);
 
+  // Com a gaveta aberta, a página por trás não faz scroll; Escape fecha-a
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
   const handleLogout = async () => {
     await logout();
     router.push('/auth/login');
@@ -56,8 +69,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <div className="min-h-screen bg-gradient-to-b from-blush-soft via-paper to-paper">
       <nav className="sticky top-0 z-30 border-b border-hairline/60 bg-white/80 backdrop-blur-md">
-        <div className="container mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
+        <div className="container mx-auto flex items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-2">
             <Button
               variant="ghost"
               size="icon"
@@ -69,30 +82,43 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
             <Link href="/dashboard" className="flex items-center" aria-label="Te Convidei, início">
-              <LogoImage src="/images/logo.png" alt="Te Convidei" width={140} height={37} priority />
+              <LogoImage src="/images/logo.png" alt="Te Convidei" width={140} height={37} priority className="h-8 w-auto sm:h-[37px]" />
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="hidden rounded-full bg-blush-soft px-3 py-1 text-sm text-ink-soft ring-1 ring-inset ring-blush-deep/40 sm:inline">
               {greeting}: {accountLabel(user)}
             </span>
-            <Button onClick={handleLogout} variant="ghost" size="sm">
-              <LogOut className="mr-2 h-4 w-4" />
-              Sair
+            <Button onClick={handleLogout} variant="ghost" size="sm" aria-label="Sair">
+              <LogOut className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Sair</span>
             </Button>
           </div>
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-6 lg:py-8">
+      <div className="container mx-auto px-3 pb-28 pt-4 sm:px-4 sm:pt-6 lg:py-8">
         <div className="flex gap-8">
+          {/* Fundo escuro da gaveta (só telemóvel) */}
+          {menuOpen && (
+            <div className="fixed inset-0 z-40 bg-ink/40 backdrop-blur-[2px] lg:hidden" onClick={() => setMenuOpen(false)} aria-hidden />
+          )}
           {/* Menu lateral: fixo em ecrãs grandes, gaveta em telemóvel */}
           <aside
             className={`${
-              menuOpen ? 'fixed inset-x-0 bottom-0 top-[57px] z-20 overflow-y-auto bg-paper p-4' : 'hidden'
-            } lg:static lg:block lg:w-64 lg:shrink-0 lg:overflow-visible lg:bg-transparent lg:p-0`}
+              menuOpen ? 'fixed inset-y-0 left-0 z-50 block w-[85%] max-w-xs overflow-y-auto overscroll-contain bg-paper p-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-left' : 'hidden'
+            } lg:static lg:z-auto lg:block lg:w-64 lg:max-w-none lg:shrink-0 lg:overflow-visible lg:bg-transparent lg:p-0 lg:shadow-none lg:animate-none`}
+            aria-label="Menu"
           >
-            <div className="rounded-[1.75rem] border border-hairline/70 bg-white/90 p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] lg:sticky lg:top-24">
+            <div className="mb-3 flex items-center justify-between px-1 lg:hidden">
+              <span className="truncate text-sm text-ink-soft">
+                {greeting}: {accountLabel(user)}
+              </span>
+              <Button variant="ghost" size="icon" onClick={() => setMenuOpen(false)} aria-label="Fechar menu">
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            <div className="rounded-[1.75rem] border border-hairline/70 bg-white/90 p-3 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] lg:sticky lg:top-24 lg:p-4">
               <nav className="space-y-1" aria-label="Menu principal">
                 <NavLink href="/dashboard" pathname={pathname} exact icon={<Home className="h-5 w-5" />}>
                   Início
@@ -165,7 +191,74 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <main className="min-w-0 flex-1">{children}</main>
         </div>
       </div>
+
+      {/* Barra inferior em telemóvel: os destinos mais usados à distância do polegar */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-hairline/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+        aria-label="Atalhos"
+      >
+        <div className="mx-auto grid max-w-md grid-cols-5">
+          <BottomLink href="/dashboard" pathname={pathname} exact icon={<Home />} label="Início" />
+          {isCoupleAdmin ? (
+            <>
+              <BottomLink href="/dashboard/wedding" pathname={pathname} icon={<Calendar />} label="Evento" />
+              <BottomLink href="/dashboard/guests" pathname={pathname} icon={<Users />} label="Convidados" />
+              <BottomLink href="/dashboard/seating" pathname={pathname} icon={<Table2 />} label="Mesas" />
+            </>
+          ) : isVendor ? (
+            <>
+              <BottomLink href="/dashboard/vendor-profile" pathname={pathname} icon={<Store />} label="Perfil" />
+              <BottomLink href="/dashboard/vendor-contracts" pathname={pathname} icon={<Briefcase />} label="Contratos" />
+              <BottomLink href="/dashboard/vendor-reviews" pathname={pathname} icon={<Heart />} label="Avaliações" />
+            </>
+          ) : (
+            <>
+              <span />
+              <span />
+              <span />
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] text-ink-soft"
+            aria-label="Abrir menu completo"
+            aria-expanded={menuOpen}
+          >
+            <Menu className="h-5 w-5" />
+            Mais
+          </button>
+        </div>
+      </nav>
     </div>
+  );
+}
+
+function BottomLink({
+  href,
+  pathname,
+  exact = false,
+  icon,
+  label,
+}: {
+  href: string;
+  pathname: string;
+  exact?: boolean;
+  icon: React.ReactNode;
+  label: string;
+}) {
+  const active = exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return (
+    <Link
+      href={href}
+      aria-current={active ? 'page' : undefined}
+      className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] [&>svg]:h-5 [&>svg]:w-5 ${
+        active ? 'font-medium text-brand' : 'text-ink-soft'
+      }`}
+    >
+      {icon}
+      <span className="max-w-full truncate px-1">{label}</span>
+    </Link>
   );
 }
 

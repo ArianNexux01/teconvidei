@@ -173,12 +173,12 @@ export default function AdminTemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gerenciar Templates</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Gerenciar Templates</h1>
           <p className="text-gray-600 mt-1">Crie e edite templates de convites</p>
         </div>
-        <Button onClick={() => setShowEditor(true)} className="gap-2">
+        <Button onClick={() => setShowEditor(true)} className="w-full gap-2 whitespace-nowrap sm:w-auto">
           <Plus className="h-4 w-4" />
           Novo Template
         </Button>
@@ -188,11 +188,11 @@ export default function AdminTemplatesPage() {
       {showEditor && (
         <Card className="border-2 border-pink-500">
           <CardHeader>
-            <div className="flex items-center justify-between">
-              <CardTitle>
+            <div className="flex items-center justify-between gap-2">
+              <CardTitle className="min-w-0">
                 {editingTemplate ? 'Editar Template' : 'Novo Template'}
               </CardTitle>
-              <Button variant="ghost" size="icon" onClick={resetForm}>
+              <Button variant="ghost" size="icon" onClick={resetForm} className="shrink-0" aria-label="Fechar">
                 <X className="h-5 w-5" />
               </Button>
             </div>
@@ -202,7 +202,7 @@ export default function AdminTemplatesPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label>Nome (slug)</Label>
                   <Input
@@ -236,7 +236,7 @@ export default function AdminTemplatesPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <Label>Categoria</Label>
                   <Input
@@ -251,7 +251,7 @@ export default function AdminTemplatesPage() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="mt-1 w-full"
+                    className="mt-1 h-auto min-h-10 w-full whitespace-normal"
                     disabled={!formData.htmlContent.trim()}
                     onClick={() =>
                       setPreviewing({ title: formData.displayName || 'Novo modelo', html: formData.htmlContent })
@@ -272,15 +272,15 @@ export default function AdminTemplatesPage() {
                   onChange={(e) => setFormData({ ...formData, htmlContent: e.target.value })}
                   placeholder="<!DOCTYPE html>..."
                   rows={12}
-                  className="font-mono text-sm"
+                  className="font-mono text-xs sm:text-sm"
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-gray-500 mt-1 break-words">
                   Use variáveis como {`{{coupleName1}}`}, {`{{ceremonyVenue}}`}, {`{{ceremonyGoogleMapsLink}}`}, etc.
                 </p>
               </div>
 
-              <div className="flex gap-3 pt-4">
+              <div className="flex flex-col gap-3 pt-4 sm:flex-row">
                 <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
                   {editingTemplate ? 'Atualizar' : 'Criar'} Template
                 </Button>
@@ -298,8 +298,8 @@ export default function AdminTemplatesPage() {
         {templates?.map((template: any) => (
           <Card key={template.id} className={!template.isActive ? 'opacity-60' : ''}>
             <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setPreviewing({ title: template.displayName, name: template.name })}
@@ -313,13 +313,13 @@ export default function AdminTemplatesPage() {
                       className="h-20 w-14"
                     />
                   </button>
-                  <div>
-                    <CardTitle className="text-lg">{template.displayName}</CardTitle>
-                    <p className="text-xs text-gray-500">{template.name}</p>
+                  <div className="min-w-0">
+                    <CardTitle className="break-words text-lg">{template.displayName}</CardTitle>
+                    <p className="break-all text-xs text-gray-500">{template.name}</p>
                   </div>
                 </div>
                 {template.isDefault && (
-                  <Star className="h-5 w-5 text-yellow-500 fill-yellow-500" />
+                  <Star className="h-5 w-5 shrink-0 text-yellow-500 fill-yellow-500" />
                 )}
               </div>
             </CardHeader>
@@ -348,7 +348,7 @@ export default function AdminTemplatesPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setPreviewing({ title: template.displayName, name: template.name })}
-                  className="gap-1"
+                  className="h-10 gap-1 sm:h-9"
                 >
                   <Eye className="h-3 w-3" />
                   Pré-visualizar
@@ -358,7 +358,7 @@ export default function AdminTemplatesPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => handleEdit(template)}
-                  className="gap-1"
+                  className="h-10 gap-1 sm:h-9"
                 >
                   <Edit2 className="h-3 w-3" />
                   Editar
@@ -368,7 +368,7 @@ export default function AdminTemplatesPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => toggleActiveMutation.mutate(template.id)}
-                  className="gap-1"
+                  className="h-10 gap-1 sm:h-9"
                 >
                   {template.isActive ? (
                     <>
@@ -388,7 +388,7 @@ export default function AdminTemplatesPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setDefaultMutation.mutate(template.id)}
-                    className="gap-1"
+                    className="h-10 gap-1 sm:h-9"
                   >
                     <Star className="h-3 w-3" />
                     Padrão
@@ -400,7 +400,7 @@ export default function AdminTemplatesPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => handleDelete(template.id, template.displayName)}
-                    className="gap-1 text-red-600 hover:text-red-700"
+                    className="h-10 gap-1 text-red-600 hover:text-red-700 sm:h-9"
                   >
                     <Trash2 className="h-3 w-3" />
                     Deletar
@@ -409,7 +409,7 @@ export default function AdminTemplatesPage() {
               </div>
 
               {/* Status */}
-              <div className="flex items-center gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
                 <span className={`px-2 py-1 rounded-full ${
                   template.isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
                 }`}>

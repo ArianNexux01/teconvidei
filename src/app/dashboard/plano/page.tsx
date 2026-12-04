@@ -194,8 +194,8 @@ function PlanoContent() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">O meu plano</h1>
-        <p className="mt-1 text-ink-soft">Pagamento único por evento. Se mudar de pacote, paga só a diferença.</p>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl">O meu plano</h1>
+        <p className="mt-1 text-sm text-ink-soft sm:text-base">Pagamento único por evento. Se mudar de pacote, paga só a diferença.</p>
       </div>
 
       {pendingId && payment && <PaymentBanner payment={payment} onDismiss={dismissPayment} />}
@@ -205,10 +205,10 @@ function PlanoContent() {
       ) : (
         <>
           {entitlements && (
-            <section className="grid gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:grid-cols-[1.2fr_1fr_1fr]">
-              <div>
+            <section className="grid gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:grid-cols-[1.2fr_1fr_1fr] sm:p-5">
+              <div className="min-w-0">
                 <h2 className="text-sm font-medium text-ink-soft">Plano atual</h2>
-                <p className="mt-1 text-2xl font-semibold text-ink">{entitlements.plan.name}</p>
+                <p className="mt-1 break-words text-xl font-semibold text-ink sm:text-2xl">{entitlements.plan.name}</p>
               </div>
               <div className="flex items-start gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blush text-brand">
@@ -237,7 +237,7 @@ function PlanoContent() {
             </section>
           )}
 
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => {
               const isCurrent = plan.code === currentCode;
               const problem = plan.priceKz > current.priceKz ? coverageProblem(plan, current) : null;
@@ -250,18 +250,18 @@ function PlanoContent() {
               return (
                 <article
                   key={plan.code}
-                  className={`relative flex flex-col overflow-hidden rounded-[1.75rem] border p-6 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] ${isCurrent ? 'border-blush-deep bg-gradient-to-b from-blush-soft to-white' : 'border-hairline/70 bg-white'}`}
+                  className={`relative flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] border p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] ${isCurrent ? 'border-blush-deep bg-gradient-to-b from-blush-soft to-white' : 'border-hairline/70 bg-white'}`}
                 >
                   {plan.includedPrints > 0 && (
                     <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-blush px-3 py-1 text-xs font-medium text-brand">
                       <Printer className="h-3.5 w-3.5" aria-hidden /> Digital + papel
                     </span>
                   )}
-                  <h3 className="font-display text-2xl text-ink">{plan.name}</h3>
-                  <p className="mt-3 font-display text-4xl text-brand">
+                  <h3 className="break-words font-display text-2xl text-ink">{plan.name}</h3>
+                  <p className="mt-3 font-display text-3xl text-brand sm:text-4xl">
                     {plan.priceKz === 0 ? 'Grátis' : formatKz(plan.priceKz)}
                   </p>
-                  {plan.description && <p className="mt-2 min-h-[2.5rem] text-sm text-ink-soft">{plan.description}</p>}
+                  {plan.description && <p className="mt-2 text-sm text-ink-soft md:min-h-[2.5rem]">{plan.description}</p>}
 
                   <ul className="mt-4 flex-1 space-y-2 border-t border-hairline/70 pt-4 text-sm text-ink-soft">
                     {plan.features.map((feature) => (
@@ -286,7 +286,7 @@ function PlanoContent() {
                     <button
                       type="button"
                       onClick={() => choose({ kind: 'plan', plan, amountKz: toPay })}
-                      className="mt-5 rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                      className="mt-5 min-h-[44px] rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                       Pagar {formatKz(toPay)}
                     </button>
@@ -305,9 +305,9 @@ function PlanoContent() {
             />
           )}
 
-          <section className="flex flex-col gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display text-2xl text-ink">Convites impressos avulso</h2>
+          <section className="flex flex-col gap-4 rounded-[1.5rem] border border-hairline/70 bg-white p-4 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="min-w-0">
+              <h2 className="font-display text-xl text-ink sm:text-2xl">Convites impressos avulso</h2>
               <p className="mt-1 text-sm text-ink-soft">
                 Sem mudar de pacote: encomende convites em papel para os convidados que quiser, a {formatKz(printUnitPrice)}{' '}
                 cada.
@@ -316,7 +316,7 @@ function PlanoContent() {
             </div>
             <Link
               href="/dashboard/convites-impressos"
-              className="shrink-0 rounded-full border border-brand px-5 py-2.5 text-center text-sm font-semibold text-brand hover:bg-blush-soft"
+              className="w-full shrink-0 rounded-full border border-brand px-5 py-2.5 text-center sm:w-auto text-sm font-semibold text-brand hover:bg-blush-soft"
             >
               Encomendar
             </Link>
@@ -326,10 +326,10 @@ function PlanoContent() {
 
       {selected && (
         <section
-          className="rounded-[1.5rem] border border-brand/40 bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]"
+          className="scroll-mb-28 rounded-[1.5rem] border border-brand/40 bg-white p-4 sm:p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]"
           aria-labelledby="checkout-title"
         >
-          <h2 id="checkout-title" className="font-display text-2xl text-ink">
+          <h2 id="checkout-title" className="break-words font-display text-xl text-ink sm:text-2xl">
             {selected.kind === 'plan'
               ? `Plano ${selected.plan.name}`
               : `Pacote personalizado: ${selected.guests} convidados e ${selected.prints} impressos`}
@@ -378,7 +378,7 @@ function PlanoContent() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                 placeholder="923456789"
-                className="mt-1 h-10 w-full max-w-xs rounded-xl border border-hairline/70 px-3 text-sm focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
+                className="mt-1 h-11 w-full rounded-xl sm:h-10 sm:max-w-xs border border-hairline/70 px-3 text-sm focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
               />
               <p className="mt-1 text-xs text-ink-soft/80">9 dígitos. Para Multicaixa Express tem de ser um número com a app ativa.</p>
             </div>
@@ -389,11 +389,11 @@ function PlanoContent() {
               </p>
             )}
 
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <button
                 type="submit"
                 disabled={submitting || phone.length !== 9}
-                className="inline-flex items-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white sm:py-2.5 hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
                 Continuar para o pagamento
@@ -401,7 +401,7 @@ function PlanoContent() {
               <button
                 type="button"
                 onClick={() => setSelected(null)}
-                className="rounded-full border border-hairline/70 px-5 py-2.5 text-sm font-medium text-ink-soft hover:bg-blush-soft"
+                className="rounded-full border border-hairline/70 px-5 py-3 text-sm font-medium text-ink-soft hover:bg-blush-soft sm:py-2.5"
               >
                 Cancelar
               </button>
@@ -453,14 +453,14 @@ function CustomBuilder({
   const clamp = (value: number, min: number, max: number) => Math.min(Math.max(Number.isFinite(value) ? value : min, min), max);
 
   return (
-    <section className={`${softHeroClass} p-6 sm:p-8`} aria-labelledby="custom-title">
+    <section className={`${softHeroClass} p-5 sm:p-8`} aria-labelledby="custom-title">
       <Petal className="pointer-events-none absolute -right-10 -top-12 h-48 w-48 rotate-12 text-blush-deep/50" />
       <Petal className="pointer-events-none absolute -bottom-16 right-24 h-36 w-36 -rotate-45 text-blush-deep/30" />
 
       <div className="relative grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-[0.25em] text-brand">À sua medida</p>
-          <h2 id="custom-title" className="mt-2 font-display text-3xl text-ink">
+          <h2 id="custom-title" className="mt-2 font-display text-2xl text-ink sm:text-3xl">
             Monte o seu pacote
           </h2>
           <p className="mt-2 max-w-xl text-sm text-ink-soft">
@@ -497,7 +497,7 @@ function CustomBuilder({
           </div>
         </div>
 
-        <div className="self-start rounded-[1.5rem] border border-blush-deep/60 bg-white/85 p-5 backdrop-blur-sm">
+        <div className="min-w-0 self-start rounded-[1.5rem] border border-blush-deep/60 bg-white/85 p-4 backdrop-blur-sm sm:p-5">
           <dl className="space-y-2 text-sm text-ink-soft">
             <div className="flex justify-between gap-4">
               <dt>Base</dt>
@@ -519,7 +519,7 @@ function CustomBuilder({
             )}
           </dl>
           <p className="mt-4 border-t border-hairline/70 pt-4 text-sm text-ink-soft">A pagar</p>
-          <p className="font-display text-4xl text-brand">{formatKz(Math.max(toPay, 0))}</p>
+          <p className="font-display text-3xl text-brand sm:text-4xl">{formatKz(Math.max(toPay, 0))}</p>
           {problem ? (
             <p className="mt-4 text-sm text-ink-soft">{problem}</p>
           ) : (
@@ -566,8 +566,8 @@ function Quantity({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <label htmlFor={id} className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand shadow-sm">{icon}</span>
+        <label htmlFor={id} className="flex min-w-0 items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-sm">{icon}</span>
           <span>
             <span className="block font-medium text-ink">{label}</span>
             <span className="block text-xs text-ink-soft">{hint}</span>
@@ -583,7 +583,7 @@ function Quantity({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), commit())}
-          className="h-11 w-28 rounded-xl border border-hairline/70 bg-white px-3 text-right text-lg font-semibold text-ink focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
+          className="h-11 w-full rounded-xl border sm:w-28 border-hairline/70 bg-white px-3 text-right text-lg font-semibold text-ink focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-blush"
         />
       </div>
       <input
@@ -594,20 +594,20 @@ function Quantity({
         step={step}
         value={value}
         onChange={(e) => onChange(Number.parseInt(e.target.value, 10))}
-        className="mt-3 w-full accent-[#A83A5A]"
+        className="mt-3 h-8 w-full accent-[#A83A5A]"
       />
     </div>
   );
 }
 
 function PaymentBanner({ payment, onDismiss }: { payment: Payment; onDismiss: () => void }) {
-  const base = 'rounded-[1.5rem] border px-5 py-4 text-sm';
+  const base = 'rounded-[1.5rem] border px-4 py-4 text-sm sm:px-5';
 
   if (payment.status === 'PENDING') {
     return (
       <div className={`${base} border-amber-300 bg-amber-50 text-amber-900`} role="status">
-        <p className="flex items-center gap-2 font-medium">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        <p className="flex items-start gap-2 font-medium">
+          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden />
           A aguardar a confirmação do pagamento de {formatKz(payment.amountKz)}
         </p>
         {payment.method === 'GPO' ? (
@@ -628,7 +628,7 @@ function PaymentBanner({ payment, onDismiss }: { payment: Payment; onDismiss: ()
     return (
       <div className={`${base} flex items-start justify-between gap-4 border-blush-deep/60 bg-gradient-to-r from-blush to-blush-soft text-ink`} role="status">
         <p className="font-medium">Pagamento confirmado. O seu plano já está ativo.</p>
-        <button type="button" onClick={onDismiss} className="font-medium underline">Fechar</button>
+        <button type="button" onClick={onDismiss} className="-my-2 shrink-0 px-1 py-2 font-medium underline">Fechar</button>
       </div>
     );
   }
@@ -645,7 +645,7 @@ function PaymentBanner({ payment, onDismiss }: { payment: Payment; onDismiss: ()
       <p>
         <span className="font-medium">{text}</span> Pode tentar novamente abaixo.
       </p>
-      <button type="button" onClick={onDismiss} className="font-medium underline">Fechar</button>
+      <button type="button" onClick={onDismiss} className="-my-2 shrink-0 px-1 py-2 font-medium underline">Fechar</button>
     </div>
   );
 }

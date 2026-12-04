@@ -98,7 +98,7 @@ export function EventGallery({
   return (
     <div className="space-y-8">
       {photos.length === 0 ? (
-        <p className="rounded-2xl border border-ev-ink/15 bg-ev-card p-8 text-center text-ev-ink/70">
+        <p className="rounded-2xl border border-ev-ink/15 bg-ev-card p-6 text-center text-ev-ink/70 sm:p-8">
           {uploadsOpen ? 'Ainda não há fotos. Seja o primeiro a partilhar um momento.' : 'Ainda não há fotos nesta galeria.'}
         </p>
       ) : (
@@ -133,7 +133,7 @@ export function EventGallery({
             type="button"
             onClick={loadMore}
             disabled={loading}
-            className="rounded-full border border-ev-ink/15 bg-ev-card px-5 py-2.5 text-sm font-medium text-ev-ink hover:bg-ev-ink/5 disabled:opacity-50"
+            className="w-full rounded-full border border-ev-ink/15 bg-ev-card px-5 py-2.5 text-sm font-medium text-ev-ink hover:bg-ev-ink/5 disabled:opacity-50 sm:w-auto"
           >
             {loading ? 'A carregar...' : `Ver mais (${total - photos.length})`}
           </button>
@@ -151,7 +151,7 @@ export function EventGallery({
           role="dialog"
           aria-modal="true"
           aria-label="Foto ampliada"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 px-3 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))] sm:p-4"
           onClick={close}
         >
           <button
@@ -159,7 +159,7 @@ export function EventGallery({
             onClick={close}
             aria-label="Fechar"
             autoFocus
-            className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+            className="absolute right-3 top-[calc(0.75rem+env(safe-area-inset-top))] rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25 sm:right-4 sm:top-4 sm:p-2"
           >
             <X className="h-6 w-6" />
           </button>
@@ -172,7 +172,7 @@ export function EventGallery({
                 setOpenIndex(openIndex - 1);
               }}
               aria-label="Foto anterior"
-              className="absolute left-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+              className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] left-6 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25 sm:bottom-auto sm:left-3 sm:p-2"
             >
               <ChevronLeft className="h-7 w-7" />
             </button>
@@ -185,7 +185,7 @@ export function EventGallery({
                 setOpenIndex(openIndex + 1);
               }}
               aria-label="Foto seguinte"
-              className="absolute right-3 rounded-full bg-white/15 p-2 text-white hover:bg-white/25"
+              className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] right-6 rounded-full bg-white/15 p-2.5 text-white hover:bg-white/25 sm:bottom-auto sm:right-3 sm:p-2"
             >
               <ChevronRight className="h-7 w-7" />
             </button>
@@ -196,10 +196,10 @@ export function EventGallery({
             <img
               src={mediaUrl(current.url)}
               alt={current.caption || 'Foto partilhada por um convidado'}
-              className="mx-auto max-h-[80vh] max-w-full rounded-lg object-contain"
+              className="mx-auto max-h-[calc(100dvh-11rem)] max-w-full rounded-lg object-contain sm:max-h-[80vh]"
             />
             {(current.caption || current.uploadedBy) && (
-              <figcaption className="mt-3 text-sm text-white/85">
+              <figcaption className="mt-3 break-words px-2 text-sm text-white/85">
                 {current.caption}
                 {current.uploadedBy && <span className="ml-2 text-white/60">por {current.uploadedBy}</span>}
               </figcaption>

@@ -36,7 +36,7 @@ const FILTERS: { id: Filter; label: string; test: (g: Guest, state: InviteState)
 ];
 
 const inlineSelect =
-  'h-8 w-full max-w-[11rem] truncate rounded-xl border border-transparent bg-transparent px-2 text-sm text-ink hover:border-hairline/80 focus:border-hairline/80 focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
+  'w-full max-w-[11rem] truncate rounded-xl border border-transparent bg-transparent px-2 text-sm text-ink hover:border-hairline/80 focus:border-hairline/80 focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40';
 
 export default function GuestsPage() {
   return (
@@ -179,19 +179,19 @@ function GuestsAndInvitations() {
     <div className="space-y-6 pb-24">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl leading-tight sm:text-4xl">Convidados e convites</h1>
+          <h1 className="font-display text-2xl leading-tight sm:text-4xl">Convidados e convites</h1>
           <p className="mt-1 text-ink-soft">
             {guests.length === 0
               ? 'Junte a lista, envie os convites e acompanhe as respostas, tudo aqui.'
               : `${guests.length} ${guests.length === 1 ? 'convidado' : 'convidados'}, ${people} ${people === 1 ? 'pessoa esperada' : 'pessoas esperadas'} com acompanhantes.`}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setBulkAddOpen(true)}>
+        <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap">
+          <Button variant="outline" className="w-full sm:w-auto" onClick={() => setBulkAddOpen(true)}>
             <Users className="mr-2 h-4 w-4" />
             Adicionar vários
           </Button>
-          <Button onClick={openNew}>
+          <Button className="w-full sm:w-auto" onClick={openNew}>
             <Plus className="mr-2 h-4 w-4" />
             Adicionar convidado
           </Button>
@@ -225,17 +225,17 @@ function GuestsAndInvitations() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Procurar por nome, contacto ou grupo"
                 aria-label="Procurar convidados"
-                className="h-11 w-full rounded-full border border-hairline/80 bg-paper/50 pl-10 pr-3 text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
+                className="h-11 w-full rounded-full border border-hairline/80 bg-paper/50 pl-10 pr-3 text-base sm:text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
               />
             </div>
-            <div className="-mx-1 flex gap-1 overflow-x-auto px-1 sm:hidden" role="tablist" aria-label="Filtrar">
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 sm:hidden" role="tablist" aria-label="Filtrar">
               {FILTERS.map((f) => (
                 <button
                   key={f.id}
                   role="tab"
                   aria-selected={filter === f.id}
                   onClick={() => setFilter(f.id)}
-                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-medium ${
                     filter === f.id ? 'bg-ink text-white' : 'bg-paper text-ink-soft'
                   }`}
                 >
@@ -396,11 +396,11 @@ function Funnel({
 
       {notInvited > 0 && (
         <div className="flex flex-col gap-3 rounded-[1.5rem] border border-blush-deep/60 bg-gradient-to-r from-blush to-blush-soft px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm">
+          <p className="min-w-0 text-sm">
             <span className="font-semibold">{notInvited}</span> {notInvited === 1 ? 'convidado ainda não recebeu' : 'convidados ainda não receberam'} o
             convite.
           </p>
-          <Button size="sm" onClick={onInviteAll}>
+          <Button size="sm" className="w-full sm:w-auto" onClick={onInviteAll}>
             <Send className="mr-2 h-4 w-4" />
             Enviar a todos por convidar
           </Button>
@@ -465,7 +465,7 @@ function GuestRow({
         aria-label={`Selecionar ${name}`}
         checked={selected}
         onChange={onToggle}
-        className="mt-2.5 h-4 w-4 accent-[#A83A5A] lg:mt-0"
+        className="mt-2.5 h-5 w-5 accent-[#A83A5A] lg:mt-0 lg:h-4 lg:w-4"
       />
 
       <button type="button" onClick={onEdit} className="flex min-w-0 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
@@ -485,7 +485,7 @@ function GuestRow({
             size="sm"
             variant="ghost"
             onClick={onSend}
-            className="h-8 px-2 text-brand hover:bg-brand/10 hover:text-brand"
+            className="h-10 w-10 px-0 text-brand hover:bg-brand/10 hover:text-brand lg:h-8 lg:w-auto lg:px-2"
             title={state === 'sent' ? 'Reenviar convite' : 'Enviar convite'}
           >
             <Send className="h-4 w-4" />
@@ -502,7 +502,7 @@ function GuestRow({
             {guest.email && <span className="block truncate text-xs">{guest.email}</span>}
           </>
         ) : (
-          <button type="button" onClick={onEdit} className="text-xs text-amber-800 underline underline-offset-2">
+          <button type="button" onClick={onEdit} className="py-1 text-xs text-amber-800 underline underline-offset-2">
             Acrescentar contacto
           </button>
         )}
@@ -528,7 +528,7 @@ function GuestRow({
             id={`rsvp-${guest.id}`}
             value={guest.rsvpStatus}
             onChange={(e) => onRsvp(e.target.value as RsvpStatus)}
-            className={`${inlineSelect} rounded-full ring-1 ring-inset ${RSVP[guest.rsvpStatus].className} h-7 w-auto font-medium`}
+            className={`${inlineSelect} h-9 w-auto rounded-full font-medium ring-1 ring-inset lg:h-7 ${RSVP[guest.rsvpStatus].className}`}
           >
             {(Object.keys(RSVP) as RsvpStatus[]).map((status) => (
               <option key={status} value={status}>
@@ -542,14 +542,14 @@ function GuestRow({
           <label className="sr-only" htmlFor={`table-${guest.id}`}>
             Mesa de {name}
           </label>
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 items-center gap-1">
             <Table2 className={`h-4 w-4 shrink-0 ${table ? 'text-ink-soft' : 'text-ink-soft/60'}`} aria-hidden />
             <select
               id={`table-${guest.id}`}
               value={guest.tableId ?? ''}
               onChange={(e) => onTable(e.target.value)}
               disabled={tables.length === 0}
-              className={`${inlineSelect} ${table ? '' : 'text-ink-soft'}`}
+              className={`${inlineSelect} h-9 lg:h-8 ${table ? '' : 'text-ink-soft'}`}
               title={tables.length === 0 ? 'Crie mesas na página Mesas' : undefined}
             >
               <TableOptions tables={tables} guest={guest} seatsNeeded={guest.plusOne ? 2 : 1} />
@@ -565,16 +565,16 @@ function RowMenu({ onEdit, onDelete, name }: { onEdit: () => void; onDelete: () 
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
-      <Button size="sm" variant="ghost" className="h-8 px-2" aria-label={`Mais ações para ${name}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <Button size="sm" variant="ghost" className="h-10 w-10 px-0 lg:h-8 lg:w-auto lg:px-2" aria-label={`Mais ações para ${name}`} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <MoreHorizontal className="h-4 w-4" />
       </Button>
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute right-0 z-20 mt-1 w-40 overflow-hidden rounded-2xl border border-hairline/70 bg-white py-1.5 shadow-xl" role="menu">
+          <div className="absolute right-0 z-20 mt-1 w-40 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-hairline/70 bg-white py-1.5 shadow-xl" role="menu">
             <button
               role="menuitem"
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-paper"
+              className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-paper lg:py-2"
               onClick={() => {
                 setOpen(false);
                 onEdit();
@@ -584,7 +584,7 @@ function RowMenu({ onEdit, onDelete, name }: { onEdit: () => void; onDelete: () 
             </button>
             <button
               role="menuitem"
-              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-rose-700 hover:bg-blush-soft"
+              className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm text-rose-700 hover:bg-blush-soft lg:py-2"
               onClick={() => {
                 setOpen(false);
                 onDelete();
@@ -615,26 +615,32 @@ function BulkBar({
   onDelete: () => void;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4" role="region" aria-label="Ações para os selecionados">
-      <div className="flex w-full max-w-2xl flex-wrap items-center gap-2 rounded-2xl bg-ink px-4 py-3 text-white shadow-2xl">
+    <div
+      className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:px-4 lg:bottom-4"
+      role="region"
+      aria-label="Ações para os selecionados"
+    >
+      <div className="flex w-full max-w-2xl flex-wrap items-center gap-2 rounded-2xl bg-ink px-3 py-3 text-white shadow-2xl sm:px-4">
         <span className="mr-auto text-sm font-medium">
           {count} {count === 1 ? 'selecionado' : 'selecionados'}
         </span>
-        <Button size="sm" className="bg-white text-ink hover:bg-white/90" onClick={onSend}>
-          <Send className="mr-2 h-4 w-4" /> Enviar convite
-        </Button>
-        <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" onClick={onSeat}>
-          <Table2 className="mr-2 h-4 w-4" /> Sentar
-        </Button>
-        <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" onClick={onPrint}>
-          <Printer className="mr-2 h-4 w-4" /> Imprimir
-        </Button>
-        <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" onClick={onDelete}>
-          <Trash2 className="mr-2 h-4 w-4" /> Remover
-        </Button>
-        <Button size="sm" variant="ghost" className="px-2 text-white hover:bg-white/10 hover:text-white" onClick={onClear} aria-label="Limpar seleção">
+        <Button size="sm" variant="ghost" className="h-9 w-9 px-0 text-white hover:bg-white/10 hover:text-white sm:order-last" onClick={onClear} aria-label="Limpar seleção">
           <X className="h-4 w-4" />
         </Button>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <Button size="sm" className="bg-white text-ink hover:bg-white/90" onClick={onSend}>
+            <Send className="mr-2 h-4 w-4" /> Enviar convite
+          </Button>
+          <Button size="sm" variant="ghost" className="bg-white/5 text-white hover:bg-white/10 hover:text-white sm:bg-transparent" onClick={onSeat}>
+            <Table2 className="mr-2 h-4 w-4" /> Sentar
+          </Button>
+          <Button size="sm" variant="ghost" className="bg-white/5 text-white hover:bg-white/10 hover:text-white sm:bg-transparent" onClick={onPrint}>
+            <Printer className="mr-2 h-4 w-4" /> Imprimir
+          </Button>
+          <Button size="sm" variant="ghost" className="bg-white/5 text-white hover:bg-white/10 hover:text-white sm:bg-transparent" onClick={onDelete}>
+            <Trash2 className="mr-2 h-4 w-4" /> Remover
+          </Button>
+        </div>
       </div>
     </div>
   );
@@ -651,8 +657,8 @@ function SendStatus({ invitations }: { invitations: { id: string; status: string
     const sent = sending.reduce((s, inv) => s + inv.sendSent, 0);
     return (
       <div className="rounded-[1.5rem] border border-sky-200 bg-sky-50 px-4 py-3" role="status" aria-live="polite">
-        <p className="flex items-center gap-2 text-sm text-sky-900">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+        <p className="flex items-start gap-2 text-sm text-sky-900">
+          <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin" aria-hidden />
           A enviar convites: {sent} de {total} enviados. Pode continuar a trabalhar.
         </p>
         <div className="mt-2 h-1.5 rounded-full bg-sky-100" aria-hidden>
@@ -667,11 +673,11 @@ function SendStatus({ invitations }: { invitations: { id: string; status: string
 
   return (
     <div role="alert" className="flex items-start justify-between gap-4 rounded-[1.5rem] border border-blush-deep/60 bg-blush-soft px-4 py-3 text-sm text-rose-900">
-      <p>
+      <p className="min-w-0 break-words">
         {last.sendError ??
           `No último envio, ${last.sendFailed} ${last.sendFailed === 1 ? 'convite falhou' : 'convites falharam'} (${last.sendSent} enviados). Os que falharam continuam "Por convidar": pode tentar de novo.`}
       </p>
-      <button onClick={() => setDismissed(last.id)} className="shrink-0 text-rose-900/70 hover:text-rose-900" aria-label="Fechar aviso">
+      <button onClick={() => setDismissed(last.id)} className="-m-2 shrink-0 p-2 text-rose-900/70 hover:text-rose-900" aria-label="Fechar aviso">
         <X className="h-4 w-4" />
       </button>
     </div>
@@ -680,7 +686,7 @@ function SendStatus({ invitations }: { invitations: { id: string; status: string
 
 function EmptyList({ onAdd, onBulk }: { onAdd: () => void; onBulk: () => void }) {
   return (
-    <div className="rounded-[1.5rem] border border-hairline/70 border-dashed bg-white px-6 py-14 text-center shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
+    <div className="rounded-[1.5rem] border border-hairline/70 border-dashed bg-white px-4 py-10 text-center sm:px-6 sm:py-14 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)]">
       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blush text-brand">
         <UserPlus className="h-6 w-6 text-brand" aria-hidden />
       </div>

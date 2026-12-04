@@ -101,7 +101,7 @@ export default function VendorContractsPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+          <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
           <p className="text-ink-soft">Gerencie seus contratos com casais</p>
         </div>
         <Card>
@@ -116,7 +116,7 @@ export default function VendorContractsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
+        <h1 className="font-display text-2xl leading-tight text-ink sm:text-4xl mb-2">Meus Contratos</h1>
         <p className="text-ink-soft">Gerencie seus contratos com casais</p>
       </div>
 
@@ -135,12 +135,12 @@ export default function VendorContractsPage() {
           {contracts.map((contract: any) => (
             <Card key={contract.id} className="overflow-hidden">
               <CardHeader className="bg-blush-soft">
-                <div className="flex items-start justify-between">
-                  <div>
-                    <CardTitle className="text-xl">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
+                  <div className="min-w-0">
+                    <CardTitle className="break-words text-lg sm:text-xl">
                       {contract.wedding.coupleName1} & {contract.wedding.coupleName2}
                     </CardTitle>
-                    <CardDescription className="mt-1">
+                    <CardDescription className="mt-1 break-words">
                       {contract.name} - {contract.category}
                     </CardDescription>
                   </div>
@@ -148,31 +148,31 @@ export default function VendorContractsPage() {
                 </div>
               </CardHeader>
               
-              <CardContent className="pt-6">
+              <CardContent className="pt-4 sm:pt-6">
                 {/* Main Info */}
-                <div className="grid md:grid-cols-3 gap-4 mb-4">
+                <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 mb-4">
                   {contract.wedding.weddingDate && (
                     <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-brand" />
-                      <div>
+                      <Calendar className="h-4 w-4 shrink-0 text-brand" />
+                      <div className="min-w-0">
                         <p className="text-xs text-ink-soft/80">Data do Evento</p>
-                        <p className="font-medium">{formatDate(contract.wedding.weddingDate)}</p>
+                        <p className="font-medium break-words">{formatDate(contract.wedding.weddingDate)}</p>
                       </div>
                     </div>
                   )}
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-4 w-4 text-brand" />
-                    <div>
+                    <DollarSign className="h-4 w-4 shrink-0 text-brand" />
+                    <div className="min-w-0">
                       <p className="text-xs text-ink-soft/80">Valor Proposto</p>
-                      <p className="font-medium">{formatCurrency(contract.proposedPrice || 0)}</p>
+                      <p className="font-medium break-words">{formatCurrency(contract.proposedPrice || 0)}</p>
                     </div>
                   </div>
                   {(contract.wedding.ceremonyCity || contract.wedding.receptionCity) && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-brand" />
-                      <div>
+                      <MapPin className="h-4 w-4 shrink-0 text-brand" />
+                      <div className="min-w-0">
                         <p className="text-xs text-ink-soft/80">Local</p>
-                        <p className="font-medium">
+                        <p className="font-medium break-words">
                           {contract.wedding.ceremonyCity || contract.wedding.receptionCity}, {contract.wedding.ceremonyState || contract.wedding.receptionState}
                         </p>
                       </div>
@@ -184,7 +184,7 @@ export default function VendorContractsPage() {
                 {contract.proposedMessage && (
                   <div className="mb-4 p-3 bg-blue-50 rounded-md border border-blue-200">
                     <p className="text-xs font-semibold text-blue-900 mb-1">Mensagem do Casal:</p>
-                    <p className="text-sm text-blue-800">{contract.proposedMessage}</p>
+                    <p className="text-sm text-blue-800 whitespace-pre-line break-words">{contract.proposedMessage}</p>
                   </div>
                 )}
 
@@ -192,7 +192,7 @@ export default function VendorContractsPage() {
                 {contract.responseMessage && (
                   <div className="mb-4 p-3 bg-green-50 rounded-md border border-green-200">
                     <p className="text-xs font-semibold text-green-900 mb-1">Sua Resposta:</p>
-                    <p className="text-sm text-green-800">{contract.responseMessage}</p>
+                    <p className="text-sm text-green-800 whitespace-pre-line break-words">{contract.responseMessage}</p>
                   </div>
                 )}
 
@@ -201,7 +201,7 @@ export default function VendorContractsPage() {
                   variant="ghost"
                   size="sm"
                   onClick={() => setExpandedContract(expandedContract === contract.id ? null : contract.id)}
-                  className="w-full mb-4"
+                  className="h-10 w-full mb-4"
                 >
                   {expandedContract === contract.id ? (
                     <>
@@ -218,7 +218,7 @@ export default function VendorContractsPage() {
 
                 {/* Expanded Details */}
                 {expandedContract === contract.id && (
-                  <div className="p-4 bg-paper rounded-md mb-4 space-y-2 text-sm">
+                  <div className="p-3 sm:p-4 bg-paper rounded-md mb-4 space-y-2 text-sm break-words">
                     {contract.wedding.ceremonyVenue && (
                       <div>
                         <p className="font-semibold">Cerimônia:</p>
@@ -253,7 +253,7 @@ export default function VendorContractsPage() {
                         Responder Proposta
                       </Button>
                     ) : (
-                      <div className="space-y-3 p-4 bg-paper rounded-md">
+                      <div className="space-y-3 p-3 sm:p-4 bg-paper rounded-md">
                         <div>
                           <Label htmlFor="final-cost">Valor Final (R$) *</Label>
                           <Input
@@ -276,7 +276,7 @@ export default function VendorContractsPage() {
                             rows={3}
                           />
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
                           <Button
                             onClick={() => handleAccept(contract.id)}
                             disabled={respondMutation.isPending}
@@ -301,6 +301,7 @@ export default function VendorContractsPage() {
                               setFinalCost('');
                             }}
                             variant="outline"
+                            className="w-full sm:w-auto"
                           >
                             Cancelar
                           </Button>
@@ -319,7 +320,7 @@ export default function VendorContractsPage() {
                 )}
 
                 {/* Chat Section */}
-                <div className="mt-6 pt-6 border-t">
+                <div className="mt-4 pt-4 border-t sm:mt-6 sm:pt-6">
                   <ContractChat contractId={contract.id} />
                 </div>
               </CardContent>

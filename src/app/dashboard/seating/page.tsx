@@ -141,24 +141,24 @@ export default function SeatingPage() {
     <div className="space-y-6 pb-24">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-3xl leading-tight sm:text-4xl">Mesas</h1>
+          <h1 className="font-display text-2xl leading-tight sm:text-4xl">Mesas</h1>
           <p className="mt-1 text-ink-soft">
             Arraste os convidados para as mesas, ou toque num convidado e depois na mesa.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={() => setAutoOpen(true)} disabled={tables.length === 0 || unseated.length === 0}>
+        <div className="flex flex-col gap-2 min-[420px]:flex-row min-[420px]:flex-wrap sm:justify-end">
+          <Button variant="outline" className="w-full min-[420px]:w-auto" onClick={() => setAutoOpen(true)} disabled={tables.length === 0 || unseated.length === 0}>
             <Sparkles className="mr-2 h-4 w-4" />
             Distribuir automaticamente
           </Button>
-          <Button onClick={() => setAddOpen(true)}>
+          <Button className="w-full min-[420px]:w-auto" onClick={() => setAddOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Adicionar mesas
           </Button>
         </div>
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat label="Lugares ocupados" value={`${occupied} / ${capacity}`} bar={capacity ? occupied / capacity : 0} />
         <Stat label="Por sentar" value={String(seatsTaken(unseated))} hint={`${confirmedUnseated.length} já confirmaram`} />
         <Stat
@@ -195,11 +195,11 @@ export default function SeatingPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Procurar"
                 aria-label="Procurar convidados por sentar"
-                className="h-9 w-full rounded-xl border border-hairline/80 bg-paper/50 pl-9 pr-3 text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
+                className="h-11 w-full rounded-xl border border-hairline/80 bg-paper/50 pl-9 pr-3 text-base sm:h-9 sm:text-sm focus:bg-white focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm text-ink-soft">
-              <input type="checkbox" checked={onlyConfirmed} onChange={(e) => setOnlyConfirmed(e.target.checked)} className="accent-[#A83A5A]" />
+            <label className="flex min-h-[2.5rem] items-center gap-2 text-sm text-ink-soft sm:min-h-0">
+              <input type="checkbox" checked={onlyConfirmed} onChange={(e) => setOnlyConfirmed(e.target.checked)} className="h-5 w-5 accent-[#A83A5A] sm:h-auto sm:w-auto" />
               Só quem confirmou
             </label>
           </div>
@@ -225,12 +225,12 @@ export default function SeatingPage() {
                 const allOn = ids.every((id) => selected.has(id));
                 return (
                   <div key={group} className="mb-2">
-                    <div className="flex items-center justify-between px-2 py-1.5">
-                      <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
+                    <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                      <span className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-ink-soft">
                         {group} <span className="font-normal">· {seatsTaken(members)} lug.</span>
                       </span>
                       {members.length > 1 && (
-                        <button onClick={() => toggle(ids)} className="text-xs font-medium text-brand hover:underline">
+                        <button onClick={() => toggle(ids)} className="shrink-0 py-2 text-xs font-medium text-brand hover:underline sm:py-0">
                           {allOn ? 'Desmarcar' : 'Escolher grupo'}
                         </button>
                       )}
@@ -272,7 +272,7 @@ export default function SeatingPage() {
               </Button>
             </div>
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {tables.map((table) => (
                 <TableCard
                   key={table.id}
@@ -300,19 +300,23 @@ export default function SeatingPage() {
       </div>
 
       {selected.size > 0 && (
-        <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4" role="status" aria-live="polite">
-          <div className="flex w-full max-w-xl items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-white shadow-2xl">
+        <div
+          className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 sm:px-4 lg:bottom-4"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="flex w-full max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl bg-ink px-3 py-3 text-sm text-white shadow-2xl sm:flex-nowrap sm:px-4">
             <Users className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="mr-auto">
+            <span className="min-w-0 flex-1">
               {selected.size} {selected.size === 1 ? 'convidado' : 'convidados'} ({selectedSeats} {selectedSeats === 1 ? 'lugar' : 'lugares'}).
               Toque numa mesa para os sentar.
             </span>
             {selectedGuests.some((g) => g.tableId) && (
-              <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 hover:text-white" onClick={() => unseat(selectedGuests.filter((g) => g.tableId).map((g) => g.id))}>
+              <Button size="sm" variant="ghost" className="order-last w-full bg-white/5 text-white hover:bg-white/10 hover:text-white sm:order-none sm:w-auto sm:bg-transparent" onClick={() => unseat(selectedGuests.filter((g) => g.tableId).map((g) => g.id))}>
                 Tirar da mesa
               </Button>
             )}
-            <button onClick={() => setSelected(new Set())} aria-label="Limpar seleção" className="rounded p-1 hover:bg-white/10">
+            <button onClick={() => setSelected(new Set())} aria-label="Limpar seleção" className="shrink-0 rounded-lg p-2 hover:bg-white/10 sm:p-1">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -344,9 +348,9 @@ export default function SeatingPage() {
 
 function Stat({ label, value, hint, bar, tone }: { label: string; value: string; hint?: string; bar?: number; tone?: 'ok' | 'warn' }) {
   return (
-    <div className={`rounded-2xl border bg-white px-4 py-3 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] ${tone === 'warn' ? 'border-amber-300' : 'border-hairline'}`}>
+    <div className={`min-w-0 rounded-2xl border bg-white px-3 py-3 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] last:col-span-2 sm:px-4 sm:last:col-span-1 ${tone === 'warn' ? 'border-amber-300' : 'border-hairline'}`}>
       <p className="text-xs font-medium text-ink-soft">{label}</p>
-      <p className={`mt-1 font-display text-3xl leading-none ${tone === 'warn' ? 'text-amber-700' : 'text-ink'}`}>{value}</p>
+      <p className={`mt-1 font-display text-2xl leading-none sm:text-3xl ${tone === 'warn' ? 'text-amber-700' : 'text-ink'}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
       {bar !== undefined && (
         <div className="mt-2 h-1.5 rounded-full bg-paper" aria-hidden>
@@ -380,7 +384,7 @@ function GuestChip({
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className={`group flex cursor-grab items-center gap-2 rounded-full border px-2 py-1.5 transition-colors active:cursor-grabbing ${
+      className={`group flex cursor-grab items-center gap-2 rounded-full border px-2 py-2 transition-colors sm:py-1.5 active:cursor-grabbing ${
         selected ? 'border-brand bg-brand/10' : 'border-transparent hover:border-hairline hover:bg-paper'
       }`}
     >
@@ -462,7 +466,7 @@ function TableCard({
         setOver(false);
         onDropIds(readDrag(e));
       }}
-      className={`relative flex flex-col rounded-[1.5rem] border bg-white p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] transition-all ${
+      className={`relative flex min-w-0 flex-col rounded-[1.5rem] border bg-white p-4 sm:p-5 shadow-[0_12px_40px_-30px_rgba(34,28,26,0.35)] transition-all ${
         over ? (highlight === 'fits' ? 'border-sage ring-2 ring-sage/40' : 'border-rose-400 ring-2 ring-blush-deep/60') : 'border-hairline'
       }`}
     >
@@ -473,12 +477,12 @@ function TableCard({
             {full ? 'Cheia' : `${free} ${free === 1 ? 'lugar livre' : 'lugares livres'}`}
           </p>
         </div>
-        <Button size="sm" variant="ghost" className="h-8 px-2" onClick={onEdit} aria-label={`Editar ${table.name}`}>
+        <Button size="sm" variant="ghost" className="h-10 w-10 shrink-0 px-0 sm:h-8 sm:w-auto sm:px-2" onClick={onEdit} aria-label={`Editar ${table.name}`}>
           <Pencil className="h-4 w-4" />
         </Button>
       </div>
 
-      <div className="my-3 flex justify-center">
+      <div className="my-3 flex justify-center overflow-hidden">
         <TableVisual table={table} highlight={highlight} />
       </div>
 
@@ -497,7 +501,7 @@ function TableCard({
                   <button
                     onClick={() => onUnseat(guest.id)}
                     aria-label={`Tirar ${guestName(guest)} da ${table.name}`}
-                    className="rounded p-1 text-ink-soft opacity-60 hover:bg-white hover:text-rose-700 group-hover:opacity-100"
+                    className="shrink-0 rounded p-2 text-ink-soft opacity-60 hover:bg-white hover:text-rose-700 group-hover:opacity-100 sm:p-1"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

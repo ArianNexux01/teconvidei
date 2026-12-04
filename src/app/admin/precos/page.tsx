@@ -60,7 +60,7 @@ export default function AdminPricingPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Preços e pacotes</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">Preços e pacotes</h1>
         <p className="mt-1 text-gray-600">
           Os preços novos valem para as compras seguintes. Quem já pagou mantém o que comprou.
         </p>
@@ -69,8 +69,8 @@ export default function AdminPricingPage() {
       {pricing && <PricingForm settings={pricing} />}
 
       <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <h2 className="text-xl font-semibold text-gray-900">Planos</h2>
             <p className="text-sm text-gray-600">
               Um plano pode incluir convites impressos: o cliente encomenda-os sem pagar à parte.
@@ -80,7 +80,7 @@ export default function AdminPricingPage() {
             <button
               type="button"
               onClick={() => setCreating(true)}
-              className="inline-flex items-center gap-2 rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+              className="inline-flex min-h-10 items-center justify-center gap-2 self-start whitespace-nowrap rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
             >
               <Plus className="h-4 w-4" aria-hidden /> Novo plano
             </button>
@@ -144,7 +144,7 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
 
   return (
     <form onSubmit={save} className="grid gap-4 lg:grid-cols-2">
-      <section className="rounded-lg border border-gray-200 bg-white p-5">
+      <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
         <h2 className="text-lg font-semibold text-gray-900">Convite impresso avulso</h2>
         <p className="mt-1 text-sm text-gray-600">Preço de cada convite em papel encomendado à parte do pacote.</p>
         <label className="mt-4 block max-w-xs">
@@ -153,9 +153,9 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
         </label>
       </section>
 
-      <section className="rounded-lg border border-gray-200 bg-white p-5">
+      <section className="min-w-0 rounded-lg border border-gray-200 bg-white p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-lg font-semibold text-gray-900">Pacote personalizado</h2>
             <p className="mt-1 text-sm text-gray-600">
               O cliente escolhe quantos convidados digitais e quantos convites impressos quer.
@@ -219,7 +219,7 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="inline-flex min-h-10 w-full items-center justify-center whitespace-nowrap rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50 sm:w-auto"
         >
           {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
           Guardar preços
@@ -305,7 +305,7 @@ function PlanEditor({ plan, onDone }: { plan?: AdminPlan; onDone?: () => void })
   return (
     <form
       onSubmit={save}
-      className={`h-full rounded-lg border bg-white p-5 ${plan && !plan.isActive ? 'border-dashed border-gray-300 opacity-80' : 'border-gray-200'}`}
+      className={`h-full min-w-0 rounded-lg border bg-white p-4 sm:p-5 ${plan && !plan.isActive ? 'border-dashed border-gray-300 opacity-80' : 'border-gray-200'}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -395,13 +395,13 @@ function PlanEditor({ plan, onDone }: { plan?: AdminPlan; onDone?: () => void })
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="inline-flex min-h-10 items-center whitespace-nowrap rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
         >
           {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />}
           {plan ? 'Guardar' : 'Criar plano'}
         </button>
         {!plan && (
-          <button type="button" onClick={onDone} className="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
+          <button type="button" onClick={onDone} className="min-h-10 whitespace-nowrap rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">
             Cancelar
           </button>
         )}

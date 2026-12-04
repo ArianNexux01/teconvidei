@@ -84,7 +84,7 @@ export function BulkAddDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-xl"
+        className="sm:max-w-xl"
         title="Adicionar vários convidados"
         description="Escreva ou cole um convidado por linha. Pode juntar o telemóvel ou o email depois de uma vírgula."
       >
@@ -97,7 +97,7 @@ export function BulkAddDialog({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={'Maria Fernandes, 923 456 789\nJoão Kiala, joao@exemplo.com\nAvó Teresa'}
-          className="w-full rounded-xl border border-hairline/80 bg-white px-3 py-2 font-mono text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
+          className="w-full rounded-xl border border-hairline/80 bg-white px-3 py-2 font-mono text-base sm:text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
         />
 
         <div className="mt-4">
@@ -110,7 +110,7 @@ export function BulkAddDialog({
             value={group}
             onChange={(e) => setGroup(e.target.value)}
             placeholder="Ex.: Colegas do noivo"
-            className="mt-1 h-10 w-full rounded-xl border border-hairline/80 bg-white px-3 text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
+            className="mt-1 h-11 w-full rounded-xl border border-hairline/80 bg-white px-3 text-base sm:h-10 sm:text-sm focus:outline-none focus:ring-4 focus:ring-blush focus:border-brand/40"
           />
           <datalist id="bulk-groups">
             {groups.map((g) => (
@@ -131,7 +131,7 @@ export function BulkAddDialog({
           </p>
         )}
 
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
