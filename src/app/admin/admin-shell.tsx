@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, FileText, Users, Heart, LogOut, Menu, X, Settings, Loader2, Printer, BadgeDollarSign } from 'lucide-react';
+import { LayoutDashboard, FileText, Users, Heart, LogOut, Menu, X, Settings, Loader2, Printer, BadgeDollarSign, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth, UserRole } from '@/contexts/auth-context';
 
 const NAV_ITEMS = [
   { name: 'Visão geral', href: '/admin', icon: LayoutDashboard },
+  { name: 'Visitas ao site', href: '/admin/visitas', icon: Eye },
   { name: 'Utilizadores', href: '/admin/users', icon: Users },
   { name: 'Eventos', href: '/admin/weddings', icon: Heart },
   { name: 'Convites impressos', href: '/admin/print-orders', icon: Printer },

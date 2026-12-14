@@ -18,7 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HeroVisual, CheckInVisual } from '@/components/landing/visuals';
-import { BASE_OPEN_GRAPH, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
+import { BASE_OPEN_GRAPH, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
 
 // O canónico fica só nesta página: no layout seria herdado por todas as outras
 export const metadata: Metadata = {
@@ -181,6 +181,7 @@ export default async function HomePage() {
         '@type': 'Organization',
         '@id': `${SITE_URL}/#organization`,
         name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         url: SITE_URL,
         logo: `${SITE_URL}/images/logo.png`,
         areaServed: { '@type': 'Country', name: 'Angola' },
@@ -189,6 +190,7 @@ export default async function HomePage() {
         '@type': 'WebSite',
         '@id': `${SITE_URL}/#website`,
         name: SITE_NAME,
+        alternateName: SITE_ALTERNATE_NAMES,
         url: SITE_URL,
         inLanguage: 'pt-AO',
         publisher: { '@id': `${SITE_URL}/#organization` },
@@ -610,7 +612,7 @@ export default async function HomePage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-ink-soft sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <Image src="/images/logo.png" alt="Te Convidei" width={110} height={29} />
-            <p>&copy; {new Date().getFullYear()} Te Convidei</p>
+            <p>&copy; {new Date().getFullYear()} Te Convidei · convideite.com</p>
           </div>
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/auth/login" className={`rounded-sm hover:text-ink ${focus}`}>Entrar</Link>

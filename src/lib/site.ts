@@ -7,6 +7,9 @@ export const SITE_URL = (
 
 export const SITE_NAME = 'Te Convidei';
 
+/** Como as pessoas escrevem a marca ao pesquisar (o domínio é convideite.com). */
+export const SITE_ALTERNATE_NAMES = ['Convideite', 'convideite.com', 'TeConvidei'];
+
 export const SITE_DESCRIPTION =
   'Convites digitais e impressos com QR Code, confirmação de presença online, mesas, galeria de fotos e validação da entrada no telemóvel. Para casamentos e outros eventos em Angola. Comece grátis.';
 
