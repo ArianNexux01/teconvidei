@@ -10,15 +10,21 @@ import { Providers } from '@/components/providers';
 import { PageViewTracker } from '@/components/analytics/page-view-tracker';
 import { BASE_OPEN_GRAPH, BRAND_COLOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
+/** Código da Google Search Console (método "Etiqueta HTML"), definido como variável no GitHub. */
+const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Te Convidei | Convites digitais, confirmação de presença e entrada com QR Code',
+    default: 'Te Convidei (Convideite) | Convites digitais e confirmação de presença em Angola',
     template: '%s | Te Convidei',
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
+    'Te Convidei',
+    'Convideite',
+    'convideite.com',
     'convites digitais',
     'convite de casamento',
     'convites com QR Code',
@@ -41,6 +47,7 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
   },
   robots: { index: true, follow: true, 'max-image-preview': 'large' },
+  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   formatDetection: { telephone: false, email: false, address: false },
 };
 
