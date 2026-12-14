@@ -10,6 +10,7 @@ type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'IN_PRODUCTION' | 'READY' | 'DEL
 
 interface AdminPrintOrder {
   id: string;
+  kind: 'INVITATIONS' | 'VOICE_BOOK';
   status: OrderStatus;
   quantity: number;
   creditsUsed: number;
@@ -161,7 +162,7 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
       const url = URL.createObjectURL(data);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `convites-${eventName.replace(/[^\p{L}\d]+/gu, '-')}-${order.id.slice(-6)}.pdf`;
+      link.download = `${order.kind === 'VOICE_BOOK' ? 'livro-de-vozes' : 'convites'}-${eventName.replace(/[^\p{L}\d]+/gu, '-')}-${order.id.slice(-6)}.pdf`;
       link.click();
       URL.revokeObjectURL(url);
     } catch (e) {
@@ -182,8 +183,17 @@ function OrderRow({ order }: { order: AdminPrintOrder }) {
             )}
           </p>
           <p className="mt-1 text-sm text-gray-700">
-            {order.quantity} convites · {formatKz(order.totalKz)}
-            {order.creditsUsed > 0 && ` (${order.creditsUsed} do pacote)`} · modelo {order.template}
+            {order.kind === 'VOICE_BOOK' ? (
+              <>
+                <span className="mr-1 rounded bg-rose-50 px-1.5 py-0.5 text-xs font-medium text-rose-800">Livro de vozes</span>
+                {order.quantity} {order.quantity === 1 ? 'exemplar' : 'exemplares'} (A5) · {formatKz(order.totalKz)}
+              </>
+            ) : (
+              <>
+                {order.quantity} convites · {formatKz(order.totalKz)}
+                {order.creditsUsed > 0 && ` (${order.creditsUsed} do pacote)`} · modelo {order.template}
+              </>
+            )}
           </p>
           <p className="mt-1 text-xs text-gray-500">
             Pedida a {formatDate(order.createdAt)}

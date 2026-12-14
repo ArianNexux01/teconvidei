@@ -1,4 +1,6 @@
 import { api } from './api';
+import type { SeatingConflicts, SeatingPlan, SeatingRule, SeatingRuleKind } from './seating-rules';
+import type { VoiceBookOverview } from './voice-book';
 
 export { api };
 
@@ -81,6 +83,14 @@ export const seatingApi = {
     api.post('/seating/auto-assign', { weddingId, onlyConfirmed }),
   autoSuggest: (weddingId: string) => 
     api.get(`/seating/auto-suggest?weddingId=${weddingId}`),
+  // Mesas sem conflitos
+  rules: (weddingId: string) => api.get<SeatingRule[]>('/seating/rules', { params: { weddingId } }),
+  saveRule: (data: { weddingId: string; guestAId: string; guestBId: string; kind: SeatingRuleKind; note?: string }) =>
+    api.post('/seating/rules', data),
+  deleteRule: (id: string) => api.delete(`/seating/rules/${id}`),
+  conflicts: (weddingId: string) => api.get<SeatingConflicts>('/seating/conflicts', { params: { weddingId } }),
+  optimize: (data: { weddingId: string; mode: 'fill' | 'reorganize'; onlyConfirmed: boolean; apply: boolean }) =>
+    api.post<SeatingPlan>('/seating/optimize', data),
 };
 
 // Budget API
@@ -153,12 +163,34 @@ export const vendorMessagesApi = {
     api.get('/vendor-messages/unread-count'),
 };
 
+// Livro de vozes
+export const voiceBookApi = {
+  overview: (weddingId: string) => api.get<VoiceBookOverview>('/voice-book', { params: { weddingId } }),
+  setOpen: (weddingId: string, open: boolean) => api.put('/voice-book/settings', { weddingId, open }),
+  updateMessage: (id: string, data: { includeInBook?: boolean; transcript?: string; authorName?: string; photoId?: string | null }) =>
+    api.patch(`/voice-book/messages/${id}`, data),
+  deleteMessage: (id: string) => api.delete(`/voice-book/messages/${id}`),
+  transcribe: (id: string) => api.post(`/voice-book/messages/${id}/transcribe`),
+  previewPdf: (weddingId: string) => api.get<Blob>('/voice-book/preview.pdf', { params: { weddingId }, responseType: 'blob' }),
+  qrCardsPdf: (weddingId: string) => api.get<Blob>('/voice-book/qr-cards.pdf', { params: { weddingId }, responseType: 'blob' }),
+};
+
 // Convites impressos
 export const printOrdersApi = {
-  pricing: () => api.get<{ unitPriceKz: number }>('/print-orders/pricing'),
+  pricing: () => api.get<{ unitPriceKz: number; voiceBookPriceKz: number }>('/print-orders/pricing'),
   credits: (weddingId: string) =>
     api.get<{ included: number; used: number; available: number }>('/print-orders/credits', { params: { weddingId } }),
-  list: (weddingId: string) => api.get('/print-orders', { params: { weddingId } }),
+  list: (weddingId: string, kind: 'INVITATIONS' | 'VOICE_BOOK' = 'INVITATIONS') =>
+    api.get('/print-orders', { params: { weddingId, kind } }),
+  createVoiceBook: (data: {
+    weddingId: string;
+    copies: number;
+    deliveryMethod: 'DELIVERY' | 'PICKUP';
+    recipientName: string;
+    recipientPhone: string;
+    deliveryAddress?: string;
+    notes?: string;
+  }) => api.post('/print-orders/voice-book', data),
   create: (data: {
     weddingId: string;
     guestIds: string[];
@@ -187,4 +219,5 @@ export const apiClient = {
   vendorContractsApi,
   vendorMessagesApi,
   printOrdersApi,
+  voiceBookApi,
 };

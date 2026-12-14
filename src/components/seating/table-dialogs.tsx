@@ -284,7 +284,7 @@ export function AutoAssignDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         title="Distribuir automaticamente"
-        description="Senta quem ainda não tem mesa nos lugares livres. Cada grupo ou família fica na mesma mesa sempre que couber. Quem já está sentado não muda."
+        description="Senta quem ainda não tem mesa nos lugares livres. Cada grupo ou família fica na mesma mesa sempre que couber, e as regras “juntos” e “separados” são respeitadas. Quem já está sentado não muda."
       >
         <fieldset className="space-y-2">
           <legend className="sr-only">Quem sentar</legend>

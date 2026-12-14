@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import {
   Heart, Users, Table2, DollarSign, Calendar, Image, Briefcase, Store, LogOut, Loader2,
   CreditCard, Menu, X, Globe, Home,
-  Printer,
+  Printer, Mic,
 } from 'lucide-react';
 import { useAuth, UserRole } from '@/contexts/auth-context';
 import { Button } from '@/components/ui/button';
@@ -156,6 +156,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     </NavLink>
                     <NavLink href="/dashboard/gallery" pathname={pathname} icon={<Image className="h-5 w-5" />}>
                       Galeria
+                    </NavLink>
+                    <NavLink href="/dashboard/livro-de-vozes" pathname={pathname} icon={<Mic className="h-5 w-5" />}>
+                      Livro de vozes
                     </NavLink>
                     <NavLink href="/dashboard/plano" pathname={pathname} icon={<CreditCard className="h-5 w-5" />}>
                       O meu plano
