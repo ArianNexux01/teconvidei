@@ -7,6 +7,7 @@ import '@fontsource-variable/fraunces/wght.css';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import './globals.css';
 import { Providers } from '@/components/providers';
+import { PageViewTracker } from '@/components/analytics/page-view-tracker';
 import { BASE_OPEN_GRAPH, BRAND_COLOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -58,6 +59,7 @@ export default function RootLayout({
     <html lang="pt-AO" suppressHydrationWarning>
       <body className="font-sans">
         <Providers>{children}</Providers>
+        <PageViewTracker />
       </body>
     </html>
   );
