@@ -24,6 +24,7 @@ interface RsvpData {
     attendingReception: boolean | null;
     dietaryRestrictions: string | null;
     allergies: string | null;
+    seatingWish: string | null;
   };
   wedding: {
     coupleName1: string;
@@ -132,6 +133,7 @@ export default function RsvpPage() {
   const [reception, setReception] = useState(true);
   const [dietary, setDietary] = useState('');
   const [allergies, setAllergies] = useState('');
+  const [seatingWish, setSeatingWish] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -153,6 +155,7 @@ export default function RsvpPage() {
           setReception(data.guest.attendingReception ?? true);
           setDietary(data.guest.dietaryRestrictions ?? '');
           setAllergies(data.guest.allergies ?? '');
+          setSeatingWish(data.guest.seatingWish ?? '');
         }
       })
       .catch((error) => {
@@ -186,6 +189,8 @@ export default function RsvpPage() {
         attendingReception: attending ? reception : false,
         dietaryRestrictions: attending && dietary.trim() ? dietary.trim() : undefined,
         allergies: attending && allergies.trim() ? allergies.trim() : undefined,
+        // Enviado mesmo vazio, para quem apaga o pedido anterior
+        seatingWish: attending ? seatingWish.trim() : undefined,
       });
       setPass(result?.pass ?? null);
       setSaved(true);
@@ -348,6 +353,24 @@ export default function RsvpPage() {
                         Alergias <span className="font-normal text-ink-soft">(opcional)</span>
                       </label>
                       <input id="allergies" value={allergies} onChange={(e) => setAllergies(e.target.value)} maxLength={500} className={field} />
+                    </div>
+
+                    <div>
+                      <label htmlFor="seatingWish" className="text-sm font-medium">
+                        Com quem gostaria de ficar à mesa? <span className="font-normal text-ink-soft">(opcional)</span>
+                      </label>
+                      <input
+                        id="seatingWish"
+                        value={seatingWish}
+                        onChange={(e) => setSeatingWish(e.target.value)}
+                        maxLength={300}
+                        placeholder="Ex.: a minha prima Rosa e o Paulo Neto"
+                        aria-describedby="seatingWish-hint"
+                        className={field}
+                      />
+                      <p id="seatingWish-hint" className="mt-1 text-xs text-ink-soft">
+                        Só os noivos veem. Fazem o possível, mas não é garantido.
+                      </p>
                     </div>
                   </div>
                 )}

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { Check, Loader2, Pencil, Plus, Search, Sparkles, Table2, Users, X } from 'lucide-react';
+import { AlertTriangle, Check, Loader2, Pencil, Plus, Search, Sparkles, Table2, Users, Wand2, X } from 'lucide-react';
 import { seatingApi } from '@/lib/api-client';
 import { apiErrorMessage } from '@/lib/api';
 import { useGuests, useMyWedding, useRefreshEventData, useTables } from '@/hooks/use-event-data';
@@ -12,14 +12,24 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { TableVisual } from '@/components/seating/table-visual';
 import { AddTablesDialog, AutoAssignDialog, EditTableDialog } from '@/components/seating/table-dialogs';
+import { AffinityPanel, useRefreshRules, useSeatingConflicts } from '@/components/seating/affinity-panel';
+import { OptimizeDialog } from '@/components/seating/optimize-dialog';
 
 const DRAG_TYPE = 'application/x-guest-ids';
 
 export default function SeatingPage() {
-  const refresh = useRefreshEventData();
+  const refreshEvent = useRefreshEventData();
+  const refreshRules = useRefreshRules();
+  // Mexer nas mesas muda também os conflitos das regras
+  const refresh = () => {
+    refreshEvent();
+    refreshRules();
+  };
   const { data: wedding, isLoading: loadingWedding } = useMyWedding();
   const { data: guests = [] } = useGuests(wedding?.id);
   const { data: tables = [], isLoading } = useTables(wedding?.id);
+  const { data: conflicts } = useSeatingConflicts(wedding?.id);
+  const conflictTables = useMemo(() => new Set((conflicts?.apartTogether ?? []).map((c) => c.tableId)), [conflicts]);
 
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [search, setSearch] = useState('');
@@ -29,6 +39,7 @@ export default function SeatingPage() {
 
   const [addOpen, setAddOpen] = useState(false);
   const [autoOpen, setAutoOpen] = useState(false);
+  const [optimizeOpen, setOptimizeOpen] = useState(false);
   const [editing, setEditing] = useState<Table | null>(null);
   const [deleting, setDeleting] = useState<Table | null>(null);
 
@@ -76,9 +87,13 @@ export default function SeatingPage() {
     if (moving.length === 0) return;
     setBusyTable(table.id);
     try {
-      await seatingApi.assignGuests(table.id, moving);
+      const { data } = await seatingApi.assignGuests(table.id, moving);
       const names = moving.map((id) => guestById.get(id)).filter(Boolean) as Guest[];
       toast.success(names.length === 1 ? `${guestName(names[0])} na ${table.name}.` : `${names.length} convidados na ${table.name}.`);
+      // Sentar não é impedido, mas o casal fica a saber que juntou quem devia ficar separado
+      for (const conflict of (data?.conflicts ?? []) as Array<{ guestA: string; guestB: string }>) {
+        toast.warning(`${conflict.guestA} e ${conflict.guestB} ficaram juntos na ${table.name}, mas marcou que devem ficar separados.`);
+      }
       setSelected(new Set());
     } catch (e) {
       toast.error(apiErrorMessage(e, 'Não foi possível sentar.'));
@@ -151,6 +166,10 @@ export default function SeatingPage() {
             <Sparkles className="mr-2 h-4 w-4" />
             Distribuir automaticamente
           </Button>
+          <Button variant="outline" className="w-full min-[420px]:w-auto" onClick={() => setOptimizeOpen(true)} disabled={tables.length === 0}>
+            <Wand2 className="mr-2 h-4 w-4" />
+            Organizar com regras
+          </Button>
           <Button className="w-full min-[420px]:w-auto" onClick={() => setAddOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Adicionar mesas
@@ -168,6 +187,8 @@ export default function SeatingPage() {
           tone={seatsMissing > 0 ? 'warn' : 'ok'}
         />
       </div>
+
+      <AffinityPanel weddingId={wedding.id} guests={guests} onChanged={refresh} />
 
       <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         {/* Por sentar */}
@@ -278,6 +299,7 @@ export default function SeatingPage() {
                   key={table.id}
                   table={table}
                   busy={busyTable === table.id}
+                  conflict={conflictTables.has(table.id)}
                   selected={selected}
                   selectedSeats={selectedSeats}
                   dragSeats={dragSeats}
@@ -333,6 +355,7 @@ export default function SeatingPage() {
         freeSeats={freeSeats}
         onDone={refresh}
       />
+      <OptimizeDialog open={optimizeOpen} onOpenChange={setOptimizeOpen} weddingId={wedding.id} onApplied={refresh} />
       <EditTableDialog table={editing} onOpenChange={(open) => !open && setEditing(null)} onSaved={refresh} onDelete={(t) => setDeleting(t)} />
       <ConfirmDialog
         open={deleting !== null}
@@ -415,6 +438,7 @@ function GuestChip({
 function TableCard({
   table,
   busy,
+  conflict,
   selected,
   selectedSeats,
   dragSeats,
@@ -429,6 +453,8 @@ function TableCard({
 }: {
   table: Table;
   busy: boolean;
+  /** Há nesta mesa duas pessoas marcadas como "separados". */
+  conflict: boolean;
   selected: Set<string>;
   selectedSeats: number;
   dragSeats: number | null;
@@ -476,6 +502,11 @@ function TableCard({
           <p className={`text-xs ${full ? 'text-rose-700' : 'text-ink-soft'}`}>
             {full ? 'Cheia' : `${free} ${free === 1 ? 'lugar livre' : 'lugares livres'}`}
           </p>
+          {conflict && (
+            <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-medium text-rose-800">
+              <AlertTriangle className="h-3 w-3" aria-hidden /> Regra quebrada
+            </p>
+          )}
         </div>
         <Button size="sm" variant="ghost" className="h-10 w-10 shrink-0 px-0 sm:h-8 sm:w-auto sm:px-2" onClick={onEdit} aria-label={`Editar ${table.name}`}>
           <Pencil className="h-4 w-4" />

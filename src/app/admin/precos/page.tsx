@@ -23,6 +23,7 @@ interface AdminPlan {
 
 interface PricingSettings {
   printedInvitePriceKz: number;
+  voiceBookPriceKz: number;
   customEnabled: boolean;
   customBaseKz: number;
   customGuestPriceKz: number;
@@ -124,6 +125,7 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
     try {
       await api.put('/admin/billing/pricing', {
         printedInvitePriceKz: toInt(values.printedInvitePriceKz),
+        voiceBookPriceKz: toInt(values.voiceBookPriceKz),
         customEnabled: values.customEnabled,
         customBaseKz: toInt(values.customBaseKz),
         customGuestPriceKz: toInt(values.customGuestPriceKz),
@@ -150,6 +152,12 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
         <label className="mt-4 block max-w-xs">
           <span className={label}>Preço por convite (Kz)</span>
           <input className={field} inputMode="numeric" value={values.printedInvitePriceKz} onChange={set('printedInvitePriceKz')} />
+        </label>
+        <h2 className="mt-6 text-lg font-semibold text-gray-900">Livro de vozes impresso</h2>
+        <p className="mt-1 text-sm text-gray-600">Preço de cada exemplar do livro com as mensagens de voz dos convidados.</p>
+        <label className="mt-4 block max-w-xs">
+          <span className={label}>Preço por exemplar (Kz)</span>
+          <input className={field} inputMode="numeric" value={values.voiceBookPriceKz} onChange={set('voiceBookPriceKz')} />
         </label>
       </section>
 
@@ -232,6 +240,7 @@ function PricingForm({ settings }: { settings: PricingSettings }) {
 function toForm(s: PricingSettings) {
   return {
     printedInvitePriceKz: String(s.printedInvitePriceKz),
+    voiceBookPriceKz: String(s.voiceBookPriceKz),
     customEnabled: s.customEnabled,
     customBaseKz: String(s.customBaseKz),
     customGuestPriceKz: String(s.customGuestPriceKz),

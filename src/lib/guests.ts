@@ -13,6 +13,8 @@ export interface Guest {
   plusOne: boolean;
   plusOneName: string | null;
   familyGroup: string | null;
+  /** Com quem gostaria de ficar à mesa (pedido feito no RSVP). */
+  seatingWish?: string | null;
   dietaryRestrictions: string | null;
   allergies: string | null;
   notes: string | null;

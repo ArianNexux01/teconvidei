@@ -123,3 +123,60 @@
   font-weight: var(--ev-label-weight);
   color: rgb(var(--ev-label));
 }
+
+/* Convite pessoal (/convite/[token]): pétalas a cair e o envelope que se abre. */
+.invite-petal {
+  border-radius: 80% 0 80% 0;
+  opacity: 0;
+  animation-name: invite-petal-fall;
+  animation-timing-function: linear;
+  /* Duas passagens e param: o suficiente para encantar sem distrair */
+  animation-iteration-count: 2;
+}
+
+@keyframes invite-petal-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  50% { transform: translate3d(var(--sway), 55vh, 0) rotate(calc(var(--spin) / 2)); }
+  90% { opacity: 0.85; }
+  100% { transform: translate3d(calc(var(--sway) * -0.4), 110vh, 0) rotate(var(--spin)); opacity: 0; }
+}
+
+.invite-flap {
+  transform-origin: 50% 0;
+  transition: transform 0.9s cubic-bezier(0.55, 0, 0.3, 1);
+  backface-visibility: visible;
+}
+.invite-open .invite-flap { transform: rotateX(180deg); }
+
+.invite-letter {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.75s;
+}
+.invite-open .invite-letter { transform: translateY(-58%); }
+
+.invite-seal { transition: transform 0.45s ease, opacity 0.45s ease; }
+.invite-open .invite-seal { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+
+@keyframes invite-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.invite-float { animation: invite-float 4.5s ease-in-out infinite; }
+
+@keyframes invite-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--ev-accent) / 0.45); }
+  50% { box-shadow: 0 0 0 14px rgb(var(--ev-accent) / 0); }
+}
+.invite-pulse { animation: invite-pulse 2.2s ease-in-out infinite; }
+
+@keyframes invite-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.invite-rise { animation: invite-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-flap, .invite-letter, .invite-seal { transition: none; }
+  .invite-float, .invite-pulse, .invite-rise, .invite-petal { animation: none; }
+  .invite-petals { display: none; }
+}

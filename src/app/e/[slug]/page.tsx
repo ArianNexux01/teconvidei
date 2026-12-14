@@ -6,6 +6,7 @@ import { EventGallery, type EventPhoto } from '@/components/event/event-gallery'
 import { LiveCountdown, Reveal, SaveTheDate, ShareButton } from '@/components/event/event-interactions';
 import { mediaUrl, serverApiUrl } from '@/lib/media';
 import { BASE_OPEN_GRAPH, SITE_URL, jsonLd } from '@/lib/site';
+import { daysUntil, eventWindow, formatDate } from '@/lib/event-dates';
 import { type EventTheme, namesFontSize, themeStyle } from './theme';
 
 // A página muda pouco: serve-se de cache e renova-se ao fim de um minuto
@@ -53,62 +54,6 @@ async function getEvent(slug: string): Promise<PublicEvent | null> {
 const names = (e: PublicEvent) => (e.coupleName2 ? `${e.coupleName1} e ${e.coupleName2}` : e.coupleName1);
 const initials = (e: PublicEvent) =>
   [e.coupleName1, e.coupleName2].filter((n) => n?.trim()).map((n) => n.trim()[0].toUpperCase());
-
-function formatDate(iso: string | null, withWeekday = false) {
-  if (!iso) return null;
-  return new Date(iso).toLocaleDateString('pt-PT', {
-    weekday: withWeekday ? 'long' : undefined,
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
-
-/** "16:00", "16h30", "16h" passam a [16, 0], [16, 30], [16, 0]. */
-function parseTime(value: string | null): [number, number] | null {
-  const match = value?.match(/(\d{1,2})\s*[:hH.]\s*(\d{2})?/);
-  if (!match) return null;
-  const [h, m] = [Number(match[1]), Number(match[2] ?? 0)];
-  return h <= 23 && m <= 59 ? [h, m] : null;
-}
-
-/** Hora de Luanda (UTC+1, sem horário de verão) convertida para um instante UTC. */
-const LUANDA_UTC_OFFSET = 1;
-function instant(dateIso: string, time: [number, number]) {
-  const d = new Date(dateIso);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), time[0] - LUANDA_UTC_OFFSET, time[1]));
-}
-
-/** Início e fim do evento para a contagem e o calendário. */
-function eventWindow(e: PublicEvent) {
-  if (!e.weddingDate) return { start: null, end: null, day: null };
-  const day = e.weddingDate.slice(0, 10);
-  const ceremony = parseTime(e.ceremonyTime);
-  const reception = parseTime(e.receptionTime);
-  const first = ceremony ?? reception;
-  if (!first) return { start: null, end: null, day };
-
-  const start = instant(e.weddingDate, first);
-  const receptionStart = reception ? instant(e.weddingDate, reception) : null;
-  // A festa costuma durar umas horas depois de a receção começar
-  const end =
-    receptionStart && receptionStart > start
-      ? new Date(receptionStart.getTime() + 5 * 3_600_000)
-      : new Date(start.getTime() + 6 * 3_600_000);
-  return { start: start.toISOString(), end: end.toISOString(), day };
-}
-
-function daysUntil(iso: string | null) {
-  if (!iso) return null;
-  const target = new Date(iso);
-  const today = new Date();
-  return Math.ceil(
-    (Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), target.getUTCDate()) -
-      Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) /
-      86_400_000,
-  );
-}
 
 const KICKER: Record<string, string> = {
   WEDDING: 'Vamos casar',
