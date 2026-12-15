@@ -16,6 +16,15 @@ export const SITE_DESCRIPTION =
 /** Campos de Open Graph comuns. O Next substitui o openGraph do layout pelo da página, não os junta. */
 export const BASE_OPEN_GRAPH = { type: 'website' as const, locale: 'pt_AO', siteName: 'Te Convidei' };
 
+/** Contactos oficiais. O número é o mesmo para chamadas e WhatsApp. */
+export const CONTACT = {
+  phoneDisplay: '+244 958 639 746',
+  phoneE164: '+244958639746',
+  whatsappUrl: `https://wa.me/244958639746?text=${encodeURIComponent('Olá! Vim pelo site convideite.com e gostava de saber mais.')}`,
+  facebookName: 'Convideite',
+  facebookUrl: 'https://www.facebook.com/convideite',
+};
+
 export const BRAND_COLOR = '#A83A5A';
 export const PAPER_COLOR = '#FBF7F2';
 
