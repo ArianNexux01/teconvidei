@@ -11,6 +11,7 @@ import {
   Mail,
   MessageCircle,
   Facebook,
+  Instagram,
   Phone,
   Palette,
   ScanLine,
@@ -22,7 +23,8 @@ import {
 } from 'lucide-react';
 import { HeroVisual, CheckInVisual } from '@/components/landing/visuals';
 import { WhatsAppButton } from '@/components/landing/whatsapp-button';
-import { BASE_OPEN_GRAPH, CONTACT, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
+import { contactLinks, getSiteContacts, type ContactKind } from '@/lib/site-contacts';
+import { BASE_OPEN_GRAPH, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
 
 // O canónico fica só nesta página: no layout seria herdado por todas as outras
 export const metadata: Metadata = {
@@ -173,8 +175,26 @@ const FAQ = [
   },
 ];
 
+const CONTACT_STYLE: Record<ContactKind, { icon: typeof Phone; tone: string }> = {
+  whatsapp: { icon: MessageCircle, tone: 'bg-[#25D366] text-white' },
+  phone: { icon: Phone, tone: 'bg-brand text-white' },
+  email: { icon: Mail, tone: 'bg-ink text-paper' },
+  instagram: { icon: Instagram, tone: 'bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white' },
+  facebook: { icon: Facebook, tone: 'bg-[#1877F2] text-white' },
+};
+
+const CONTACT_GRID: Record<number, string> = {
+  1: 'max-w-xs',
+  2: 'max-w-2xl sm:grid-cols-2',
+  3: 'max-w-4xl sm:grid-cols-3',
+  4: 'max-w-5xl sm:grid-cols-2 lg:grid-cols-4',
+  5: 'max-w-6xl sm:grid-cols-2 lg:grid-cols-5',
+};
+
 export default async function HomePage() {
-  const plans = await getPlans();
+  const [plans, contacts] = await Promise.all([getPlans(), getSiteContacts()]);
+  const contactItems = contactLinks(contacts);
+  const sameAs = [contacts.facebookUrl, contacts.instagramUrl].filter((url): url is string => Boolean(url));
   const highlighted = plans.length >= 3 ? plans[1].code : null;
 
   // Dados estruturados: a organização, o site, o serviço com os preços e as perguntas frequentes
@@ -188,10 +208,11 @@ export default async function HomePage() {
         alternateName: SITE_ALTERNATE_NAMES,
         url: SITE_URL,
         logo: `${SITE_URL}/images/logo.png`,
-        sameAs: [CONTACT.facebookUrl],
+        ...(sameAs.length ? { sameAs } : {}),
         contactPoint: {
           '@type': 'ContactPoint',
-          telephone: CONTACT.phoneE164,
+          ...(contacts.phone || contacts.whatsapp ? { telephone: `+${contacts.phone || contacts.whatsapp}` } : {}),
+          ...(contacts.email ? { email: contacts.email } : {}),
           contactType: 'customer service',
           areaServed: 'AO',
           availableLanguage: ['Portuguese'],
@@ -251,7 +272,9 @@ export default async function HomePage() {
             <a href="#funcionalidades" className={`rounded-sm hover:text-ink ${focus}`}>Funcionalidades</a>
             <a href="#precos" className={`rounded-sm hover:text-ink ${focus}`}>Preços</a>
             <a href="#perguntas" className={`rounded-sm hover:text-ink ${focus}`}>Perguntas</a>
-            <a href="#contactos" className={`rounded-sm hover:text-ink ${focus}`}>Contactos</a>
+            {contactItems.length > 0 && (
+              <a href="#contactos" className={`rounded-sm hover:text-ink ${focus}`}>Contactos</a>
+            )}
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -594,44 +617,49 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* Contactos */}
-        <section id="contactos" className="scroll-mt-16 border-y border-hairline bg-sand">
-          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
-            <div className="text-center">
-              <p className={eyebrow}>Contactos</p>
-              <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">Fale connosco</h2>
-              <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
-                Tem dúvidas sobre os convites, os preços ou o dia do evento? Envie-nos uma mensagem pelo WhatsApp, ligue-nos ou escreva-nos no
-                Facebook.
-              </p>
+        {/* Contactos (editados no painel de administração) */}
+        {contactItems.length > 0 && (
+          <section id="contactos" className="scroll-mt-16 border-y border-hairline bg-sand">
+            <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+              <div className="text-center">
+                <p className={eyebrow}>Contactos</p>
+                <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">Fale connosco</h2>
+                <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
+                  Tem dúvidas sobre os convites, os preços ou o dia do evento? Escolha a forma que lhe der mais jeito e
+                  respondemos o mais depressa possível.
+                </p>
+              </div>
+              <ul className={`mx-auto mt-12 grid gap-4 ${CONTACT_GRID[contactItems.length] ?? CONTACT_GRID[5]}`}>
+                {contactItems.map((item) => {
+                  // No telemóvel o cartão é uma linha (ícone, texto, seta); a partir de sm fica em coluna
+                  const { icon: Icon, tone } = CONTACT_STYLE[item.kind];
+                  return (
+                    <li key={item.kind}>
+                      <a
+                        href={item.href}
+                        {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        className={`group flex h-full items-center gap-4 rounded-2xl border border-hairline bg-white px-5 py-4 text-left transition-all sm:flex-col sm:gap-0 sm:py-8 sm:text-center hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_rgba(34,28,26,0.5)] ${focus}`}
+                      >
+                        <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${tone}`}>
+                          <Icon className="h-5 w-5" aria-hidden />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col sm:items-center">
+                          <span className="font-medium text-ink sm:mt-4">{item.title}</span>
+                          <span className="mt-0.5 break-all text-sm text-ink-soft sm:mt-1">{item.detail}</span>
+                          <span className="mt-4 hidden items-center gap-1 text-sm font-semibold text-brand sm:inline-flex">
+                            {item.action}
+                            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                          </span>
+                        </span>
+                        <ArrowRight className="h-5 w-5 shrink-0 text-brand sm:hidden" aria-hidden />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
-            <ul className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
-              {[
-                { href: CONTACT.whatsappUrl, icon: MessageCircle, title: 'WhatsApp', detail: CONTACT.phoneDisplay, action: 'Enviar mensagem', external: true, tone: 'bg-[#25D366] text-white' },
-                { href: `tel:${CONTACT.phoneE164}`, icon: Phone, title: 'Telefone', detail: CONTACT.phoneDisplay, action: 'Ligar agora', external: false, tone: 'bg-brand text-white' },
-                { href: CONTACT.facebookUrl, icon: Facebook, title: 'Facebook', detail: CONTACT.facebookName, action: 'Visitar a página', external: true, tone: 'bg-[#1877F2] text-white' },
-              ].map(({ href, icon: Icon, title, detail, action, external, tone }) => (
-                <li key={title}>
-                  <a
-                    href={href}
-                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className={`group flex h-full flex-col items-center rounded-2xl border border-hairline bg-white px-6 py-8 text-center transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_rgba(34,28,26,0.5)] ${focus}`}
-                  >
-                    <span className={`flex h-12 w-12 items-center justify-center rounded-full ${tone}`}>
-                      <Icon className="h-5 w-5" aria-hidden />
-                    </span>
-                    <span className="mt-4 font-medium text-ink">{title}</span>
-                    <span className="mt-1 text-sm text-ink-soft">{detail}</span>
-                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-                      {action}
-                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
+          </section>
+        )}
 
         {/* Chamada final */}
         <section className="px-5 pb-20 sm:px-8 lg:pb-28">
@@ -671,17 +699,23 @@ export default async function HomePage() {
             <Link href="/auth/register" className={`rounded-sm hover:text-ink ${focus}`}>Criar conta</Link>
             <Link href="/auth/register-vendor" className={`rounded-sm hover:text-ink ${focus}`}>Sou fornecedor</Link>
             <Link href="/scan-invite" className={`rounded-sm hover:text-ink ${focus}`}>Validar entrada</Link>
-            <a href={CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`rounded-sm hover:text-ink ${focus}`}>
-              WhatsApp {CONTACT.phoneDisplay}
-            </a>
-            <a href={CONTACT.facebookUrl} target="_blank" rel="noopener noreferrer" className={`rounded-sm hover:text-ink ${focus}`}>
-              Facebook
-            </a>
+            {contactItems
+              .filter((item) => item.kind !== 'phone')
+              .map((item) => (
+                <a
+                  key={item.kind}
+                  href={item.href}
+                  {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className={`rounded-sm hover:text-ink ${focus}`}
+                >
+                  {item.kind === 'whatsapp' ? `WhatsApp ${item.detail}` : item.kind === 'email' ? item.detail : item.title}
+                </a>
+              ))}
           </nav>
         </div>
       </footer>
 
-      <WhatsAppButton />
+      <WhatsAppButton number={contacts.whatsapp} />
     </div>
   );
 }
