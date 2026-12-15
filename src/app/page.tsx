@@ -9,6 +9,9 @@ import {
   Camera,
   Globe,
   Mail,
+  MessageCircle,
+  Facebook,
+  Phone,
   Palette,
   ScanLine,
   Smartphone,
@@ -18,7 +21,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { HeroVisual, CheckInVisual } from '@/components/landing/visuals';
-import { BASE_OPEN_GRAPH, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
+import { WhatsAppButton } from '@/components/landing/whatsapp-button';
+import { BASE_OPEN_GRAPH, CONTACT, SITE_ALTERNATE_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from '@/lib/site';
 
 // O canónico fica só nesta página: no layout seria herdado por todas as outras
 export const metadata: Metadata = {
@@ -184,6 +188,14 @@ export default async function HomePage() {
         alternateName: SITE_ALTERNATE_NAMES,
         url: SITE_URL,
         logo: `${SITE_URL}/images/logo.png`,
+        sameAs: [CONTACT.facebookUrl],
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone: CONTACT.phoneE164,
+          contactType: 'customer service',
+          areaServed: 'AO',
+          availableLanguage: ['Portuguese'],
+        },
         areaServed: { '@type': 'Country', name: 'Angola' },
       },
       {
@@ -239,6 +251,7 @@ export default async function HomePage() {
             <a href="#funcionalidades" className={`rounded-sm hover:text-ink ${focus}`}>Funcionalidades</a>
             <a href="#precos" className={`rounded-sm hover:text-ink ${focus}`}>Preços</a>
             <a href="#perguntas" className={`rounded-sm hover:text-ink ${focus}`}>Perguntas</a>
+            <a href="#contactos" className={`rounded-sm hover:text-ink ${focus}`}>Contactos</a>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4">
@@ -581,6 +594,45 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* Contactos */}
+        <section id="contactos" className="scroll-mt-16 border-y border-hairline bg-sand">
+          <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-24">
+            <div className="text-center">
+              <p className={eyebrow}>Contactos</p>
+              <h2 className="mt-3 text-balance font-display text-3xl leading-tight tracking-tight sm:text-5xl">Fale connosco</h2>
+              <p className="mx-auto mt-4 max-w-xl leading-relaxed text-ink-soft">
+                Tem dúvidas sobre os convites, os preços ou o dia do evento? Envie-nos uma mensagem pelo WhatsApp, ligue-nos ou escreva-nos no
+                Facebook.
+              </p>
+            </div>
+            <ul className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-3">
+              {[
+                { href: CONTACT.whatsappUrl, icon: MessageCircle, title: 'WhatsApp', detail: CONTACT.phoneDisplay, action: 'Enviar mensagem', external: true, tone: 'bg-[#25D366] text-white' },
+                { href: `tel:${CONTACT.phoneE164}`, icon: Phone, title: 'Telefone', detail: CONTACT.phoneDisplay, action: 'Ligar agora', external: false, tone: 'bg-brand text-white' },
+                { href: CONTACT.facebookUrl, icon: Facebook, title: 'Facebook', detail: CONTACT.facebookName, action: 'Visitar a página', external: true, tone: 'bg-[#1877F2] text-white' },
+              ].map(({ href, icon: Icon, title, detail, action, external, tone }) => (
+                <li key={title}>
+                  <a
+                    href={href}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className={`group flex h-full flex-col items-center rounded-2xl border border-hairline bg-white px-6 py-8 text-center transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-28px_rgba(34,28,26,0.5)] ${focus}`}
+                  >
+                    <span className={`flex h-12 w-12 items-center justify-center rounded-full ${tone}`}>
+                      <Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="mt-4 font-medium text-ink">{title}</span>
+                    <span className="mt-1 text-sm text-ink-soft">{detail}</span>
+                    <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+                      {action}
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         {/* Chamada final */}
         <section className="px-5 pb-20 sm:px-8 lg:pb-28">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-dark via-brand to-[#C2587A] px-6 py-16 text-center text-white sm:px-12 lg:py-24">
@@ -619,9 +671,17 @@ export default async function HomePage() {
             <Link href="/auth/register" className={`rounded-sm hover:text-ink ${focus}`}>Criar conta</Link>
             <Link href="/auth/register-vendor" className={`rounded-sm hover:text-ink ${focus}`}>Sou fornecedor</Link>
             <Link href="/scan-invite" className={`rounded-sm hover:text-ink ${focus}`}>Validar entrada</Link>
+            <a href={CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className={`rounded-sm hover:text-ink ${focus}`}>
+              WhatsApp {CONTACT.phoneDisplay}
+            </a>
+            <a href={CONTACT.facebookUrl} target="_blank" rel="noopener noreferrer" className={`rounded-sm hover:text-ink ${focus}`}>
+              Facebook
+            </a>
           </nav>
         </div>
       </footer>
+
+      <WhatsAppButton />
     </div>
   );
 }
